@@ -1,0 +1,89 @@
+---
+title: Motion
+description: Two easings, five durations and five patterns, with a fade in place of movement under reduced motion.
+order: 4
+---
+
+import { MotionPatterns } from "@ashlar-ui-docs/components/site/motion-demo.tsx";
+
+Motion here explains a change of state; it never decorates one. Short by default: anything a person waits for stays under a quarter second, and exits run a little faster than entrances. Each component uses one eye-catching motion at most.
+
+## Easing
+
+| Token         | Value                               | Use                                                                     |
+| ------------- | ----------------------------------- | ----------------------------------------------------------------------- |
+| `ease-ash`    | `cubic-bezier(0.22, 1, 0.36, 1)`    | Everything that moves. Strong deceleration, no overshoot.               |
+| `ease-spring` | `cubic-bezier(0.34, 1.56, 0.64, 1)` | Only for a pop: a small overshoot, never on movement across the screen. |
+| `ease-exit`   | `cubic-bezier(0.4, 0, 1, 1)`        | Exits, so leaving UI gets out of the way.                               |
+
+## Durations
+
+| Token               | Time  | Use                                                                    |
+| ------------------- | ----- | ---------------------------------------------------------------------- |
+| `duration-instant`  | 120ms | Hover and press colours, a pressed button's dip                        |
+| `duration-quick`    | 160ms | Fades, a chevron turning, a tooltip appearing                          |
+| `duration-standard` | 220ms | Menus and popovers opening, a highlight gliding, a branch folding open |
+| `duration-calm`     | 320ms | Larger morphs: a card moving to its new place, a panel resizing        |
+| `duration-slow`     | 420ms | Whole lists entering, staggered 30–60ms per item                       |
+
+In code, `DURATION` and `EASE_OUT` / `EASE_SPRING` from `lib/motion` carry the same values for `animate()`.
+
+## Patterns
+
+Hover a row to play it.
+
+<div class="not-typeset" data-slot="motion-patterns">
+  <MotionPatterns />
+</div>
+
+```tsx
+<li class="animate-rise stagger" style={{ "--stagger": String(index) }}>…</li>
+<span class="animate-pop">12</span>
+<div class="sheen animate-sheen h-3 w-32 rounded-full" />
+```
+
+Glide is a spring rather than a keyframe: `animate(el, { x }, SPRING_THUMB)`, as the Segmented Control's thumb does.
+
+## Overlays: in and out
+
+Every overlay opens and closes with one of four recipes from `lib/motion`, so menus, popovers, pickers and dialogs all move alike:
+
+| Recipe           | Used by                                              | In                                              | Out                               |
+| ---------------- | ---------------------------------------------------- | ----------------------------------------------- | --------------------------------- |
+| `popupMotion`    | Menu, Popover, Select, Combobox, Hover Card, pickers | fade and scale from 96%, `standard`, `ease-ash` | the reverse, `quick`, `ease-exit` |
+| `tooltipMotion`  | Tooltip                                              | fade and scale from 98%, `quick`                | `instant`                         |
+| `dialogMotion`   | Dialog, Alert Dialog, Command palette                | fade, scale and rise 8px, `standard`            | fade, scale and sink 4px, `quick` |
+| `backdropMotion` | Dialog backdrops                                     | fade, `standard`                                | fade, `quick`                     |
+
+Popups scale from their trigger through the primitive's transform-origin variable. Exits are a step faster than entrances and accelerate away, so closing never holds the user up.
+
+Kobalte removes an overlay's content the moment it closes, which would cut every exit short. Overlay roots therefore keep their state in `createOverlayState` from `lib/presence`: it holds the content mounted, marked `data-closed`, until its exit animation finishes, then lets it go. If you build an overlay on a Kobalte root yourself, do the same:
+
+```tsx
+const state = createOverlayState(props);
+<KPopover open={state.open()} onOpenChange={state.setOpen} forceMount={state.forceMount()}>
+  …
+  <KPopover.Content class={cn("…", popupMotion)} />
+</KPopover>;
+```
+
+## Removing an item
+
+A tag, chip or file row that is removed shrinks and fades where it stands (`itemExitMotion`, or `rowExitMotion` for full-width rows), and only then leaves; the items after it glide into the gap. `removeWithExit` from `lib/presence` does all three:
+
+```tsx
+<button onClick={(e) => removeWithExit(e.currentTarget.closest("li"), () => setFiles((f) => f.filter((x) => x !== file)))}>
+```
+
+## Rules
+
+- Movement uses `ease-ash`; only a pop overshoots.
+- Press feedback is a colour step, never a shrink.
+- Animate `opacity` and `transform` (plus `background-position` for the sheen), never layout properties.
+- A list staggers by 40ms per item with `stagger` and `--stagger`, and stops staggering after about eight items. A looping wave like Twinkle sets a longer `--stagger-step`.
+- Infinite animations are for work in progress only, and they stop when the work does.
+- Anything that appears also leaves: no overlay, chip or row may vanish in a single frame.
+
+## Reduced motion
+
+Under `prefers-reduced-motion: reduce`, every component turns its movement off and keeps only the change of state, a fade at most. `animate-rise` and `animate-pop` become a plain fade; `animate-sheen` and `animate-twinkle` stop. In code, check `reducedMotion()` and use `FADE_REDUCED`.

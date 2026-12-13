@@ -1,6 +1,7 @@
 packages:
   - apps/*
   - packages/*
+  - sites/*
 
 # Vite+ replaces vite and vitest in the whole tree with its own core.
 overrides:

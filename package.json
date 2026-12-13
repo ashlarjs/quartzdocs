@@ -10,8 +10,11 @@
     "check": "pnpm -r exec vp check",
     "typecheck": "pnpm -r typecheck",
     "sync:ashlar-ui": "node scripts/sync-ashlar-ui.mjs",
-    "verify": "pnpm check && pnpm typecheck && pnpm build && pnpm e2e",
-    "e2e": "pnpm --filter @quartzdocs/docs e2e"
+    "e2e": "pnpm --filter @quartzdocs/docs e2e",
+    "site:ashlar-ui": "pnpm --filter @quartzdocs/ashlar-ui-site dev",
+    "build:ashlar-ui": "pnpm --filter @quartzdocs/ashlar-ui-site build",
+    "e2e:ashlar-ui": "pnpm --filter @quartzdocs/ashlar-ui-site e2e",
+    "verify": "pnpm check && pnpm typecheck && pnpm build && pnpm e2e && pnpm build:ashlar-ui && pnpm e2e:ashlar-ui"
   },
   "devDependencies": {
     "typescript": "^7.0.2"

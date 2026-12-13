@@ -1,0 +1,34 @@
+---
+title: Introduction
+description: SolidJS 2 components you own and edit.
+order: 1
+---
+
+AshlarUI is a set of dense, calm and accessible components for **SolidJS 2.0**. The components aren't a dependency you upgrade blindly: you copy each one into your app with the shadcn CLI, so the code is yours to read and change.
+
+<Callout title="Built for SolidJS 2.0">
+  Every component uses Solid 2's signals and `@solidjs/web`. They don't run on Solid 1.
+</Callout>
+
+## Principles
+
+- **Open code.** A shadcn-compatible registry: add a component and its source lands in your project.
+- **Native desktop density.** 32px default controls, a 13px UI type scale and flat fills, for dense app screens rather than marketing pages.
+- **Tokens only.** Every colour, radius and shadow comes from the theme. Tailwind's default palette is removed, so a stray `bg-zinc-100` produces no CSS.
+- **Neutral by default.** The default accent is near-black in light mode and near-white in dark mode. Selected states stay neutral under every accent.
+- **Motion with restraint.** Springs settle without bounce, and cross-fade under reduced motion. Buttons don't shrink when pressed.
+- **Accessible.** Real roles, roving focus with the arrow keys, Home and End, and visible focus rings.
+
+## Stack
+
+| Layer        | Choice                                                                    |
+| ------------ | ------------------------------------------------------------------------- |
+| Components   | SolidJS 2.0 and `@solidjs/web`                                            |
+| Styling      | Tailwind CSS 4, with tokens in `@theme inline` and CSS variables per mode |
+| Motion       | `motion`'s vanilla `animate()`, driving refs directly                     |
+| Distribution | The shadcn CLI, from this site's `/r/<name>.json` registry                |
+| Docs         | Quartzdocs, on AshlarJS: every page prerendered and hydrated, demos live  |
+
+## Use it with AI
+
+Every page has a Markdown copy at the same address ending in `.md`, and [/llms.txt](/llms.txt) lists them all. Use **Copy page** at the top of any page to paste it into an assistant.

@@ -55,6 +55,14 @@
   --shell: #131312;
 }
 
+/* A scrolling <pre> ignores its end padding, so the code carries it: long lines stop
+   short of the copy button instead of running under it. */
+pre > code {
+  display: inline-block;
+  min-width: 100%;
+  padding-inline-end: 2rem;
+}
+
 /* Highlighted code: Shiki emits both themes as CSS variables; pick one per mode. */
 .shiki,
 .shiki span {

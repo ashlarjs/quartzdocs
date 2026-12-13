@@ -1,0 +1,66 @@
+---
+title: Theming
+description: Tokens, accents, radii, shadows and type.
+order: 3
+---
+
+import { AccentPicker } from "../../components/accent-picker.tsx";
+import { Swatches } from "../../components/swatches.tsx";
+
+Every component reads these tokens. Change them in one place and every component follows, in both modes.
+
+## Accent
+
+Ten accent roles swap together: the solid, its hover and pressed states, its label, subtle fills, border, text, ring and selection. Neutral, the default, is near-black in light mode and near-white in dark mode. Selected states stay neutral under every accent; the accent colours primary actions and links.
+
+<AccentPicker />
+
+```html
+<html data-accent="blue">
+  <!-- neutral | blue | green | orange | rose | violet -->
+</html>
+```
+
+The attribute also works on any element, to give one section its own accent.
+
+## Colour roles
+
+<Swatches part="colors" />
+
+## Focus
+
+Focus shows only when someone moves with the keyboard. A mouse click or a tap shows nothing, including on text fields and on menus that take focus on hover. There are no rings, outlines or glows. Each kind of part marks keyboard focus in its own way:
+
+- **Bordered parts** (inputs, selects, cards, checkboxes, switches, outlined buttons, a single table cell) turn their own border the focus colour, so nothing moves.
+- **List items** (menu, command and listbox options, calendar days, rows) take the same fill as hover.
+- **Text links** get an underline.
+- **Solid buttons** get a 1px inner border in a contrasting tone.
+
+Four tokens drive all of it, in light and dark:
+
+```css
+--focus-border        /* the border colour on bordered parts */
+--focus-border-solid  /* the inner border on solid fills */
+--focus-highlight     /* the fill on list items */
+--focus-underline     /* the underline on links */
+```
+
+Use them through the `focus-key:` variant, which matches keyboard focus only, with `focus-key:focus-border`, `focus-key:border-focus` (for parts with a real `border`), `focus-key:focus-border-solid`, `focus-key:bg-focus-highlight` and `focus-key:focus-underline`. `focus-key-within:` and `peer-focus-key:` cover wrappers and hidden inputs. The variants rely on a small script in `lib/utils`, which every component imports, that tells keyboard focus from pointer focus.
+
+## Elevation
+
+Each level carries its own hairline, so never add a border on top. Dividers inside a surface use `border-border`.
+
+<Swatches part="shadows" />
+
+## Radius
+
+Every radius is a multiple of `--radius`, capped at `--radius-max`. Containers use `frame-*` with `frame-p-*`, and their children use `rounded-inner`, so nested corners stay concentric at every radius.
+
+<Swatches part="radius" />
+
+## Type
+
+A desktop UI scale: 13px (`text-ui`) is the default for controls and body text in app screens.
+
+<Swatches part="type" />
