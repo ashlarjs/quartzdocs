@@ -127,6 +127,23 @@
   margin-bottom: var(--typeset-flow-block, 1.875em);
 }
 
+/* Tables (mdx.tsx Table): as wide as the column, scrolling once cells can't shrink further.
+   Inline code in a cell stays on one line, so `"node"` never splits. */
+.typeset .table-fit > table {
+  width: auto;
+  max-width: none;
+}
+.typeset :is(td, th) code {
+  white-space: nowrap;
+}
+
+/* Code in a heading reads as the heading, without a chip. */
+.typeset :is(h2, h3, h4) code {
+  background: none;
+  padding: 0;
+  font-size: 0.92em;
+}
+
 /* Display headings in the heading face. */
 main :is(h1, h2) {
   --heading-font: "Plus Jakarta Sans Variable", "Onest Variable", system-ui, sans-serif;

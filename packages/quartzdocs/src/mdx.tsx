@@ -1,5 +1,6 @@
 // Components every .mdx page renders with (wired by the quartzdocs() preset as
-// ashlar's `mdx.components`): heading anchors, code blocks with a copy button, and
+// ashlar's `mdx.components`): heading anchors, code blocks with a copy button,
+// tables that scroll when narrow, and
 // the components pages use without importing them: <Callout>, <Steps>/<Step>,
 // <PmCommand>. After AshlarUI's docs site (components/astro/*.astro).
 
@@ -125,11 +126,21 @@ export function PmCommand(props: { command: string }) {
   );
 }
 
+/** Tables fit the column; past the narrowest they can be, they scroll instead of overflowing. */
+function Table(props: Props) {
+  return (
+    <div class="typeset-scroll table-fit">
+      <table {...props} />
+    </div>
+  );
+}
+
 export const components = {
   h2: heading("h2"),
   h3: heading("h3"),
   h4: heading("h4"),
   pre: Pre,
+  table: Table,
   Callout,
   Steps,
   Step,
