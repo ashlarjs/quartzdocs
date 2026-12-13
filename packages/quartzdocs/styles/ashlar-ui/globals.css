@@ -1,0 +1,1074 @@
+/* AshlarUI design tokens. Neutral accent by default; switch with data-accent. */
+@import "tailwindcss";
+@import "./strict-tokens.css";
+@import "tw-animate-css";
+@import "./typeset.css";
+@import "./motion.css";
+@import "./theme-accents.css";
+
+/* The desktop example has its own install; never scan it for classes. */
+@source not "../apps";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Visual direction: pure achromatic surfaces (#fff light canvas with #f7f7f7 secondary shell, oklch(14.5% 0 0) dark canvas),
+ * high-contrast monochrome ink, translucent black/white hairlines, royal blue & semantic accents read through ten roles,
+ * quiet shadow depth and a 0.625rem (10px) circular base radius capped at 1.375rem (22px), scaling to 1rem / 2.2rem under corner-shape: squircle.
+ * The role of each token is in the comments below.
+ */
+@theme inline {
+  /* gen-theme:inline:start (tooling/scripts/gen-theme.mjs; do not edit) */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-active: var(--primary-active);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-subtle: var(--primary-subtle);
+  --color-primary-subtle-hover: var(--primary-subtle-hover);
+  --color-primary-border: var(--primary-border);
+  --color-primary-text: var(--primary-text);
+  --color-ring: var(--ring);
+  --color-selection: var(--selection);
+  --color-fill-hover: var(--fill-hover);
+  --color-fill-active: var(--fill-active);
+  --color-fill-strong: var(--fill-strong);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-fg-tertiary: var(--fg-tertiary);
+  --color-fg-disabled: var(--fg-disabled);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-hover: var(--destructive-hover);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-subtle: var(--destructive-subtle);
+  --color-destructive-border: var(--destructive-border);
+  --color-destructive-text: var(--destructive-text);
+  --color-success: var(--success);
+  --color-success-hover: var(--success-hover);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-subtle: var(--success-subtle);
+  --color-success-border: var(--success-border);
+  --color-success-text: var(--success-text);
+  --color-warning: var(--warning);
+  --color-warning-hover: var(--warning-hover);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-warning-border: var(--warning-border);
+  --color-warning-text: var(--warning-text);
+  --color-info: var(--info);
+  --color-info-hover: var(--info-hover);
+  --color-info-foreground: var(--info-foreground);
+  --color-info-subtle: var(--info-subtle);
+  --color-info-border: var(--info-border);
+  --color-info-text: var(--info-text);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-surface-standout: var(--surface-standout);
+  --color-standout-foreground: var(--standout-foreground);
+  --color-border: var(--border);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
+  --color-border-control: var(--border-control);
+  --color-input: var(--input);
+  --color-code: var(--code);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-chart-7: var(--chart-7);
+  --color-chart-8: var(--chart-8);
+  --color-tag-default-text: var(--tag-default-text);
+  --color-tag-default-bg: var(--tag-default-bg);
+  --color-tag-default-fill: var(--tag-default-fill);
+  --color-tag-gray-text: var(--tag-gray-text);
+  --color-tag-gray-bg: var(--tag-gray-bg);
+  --color-tag-gray-fill: var(--tag-gray-fill);
+  --color-tag-brown-text: var(--tag-brown-text);
+  --color-tag-brown-bg: var(--tag-brown-bg);
+  --color-tag-brown-fill: var(--tag-brown-fill);
+  --color-tag-orange-text: var(--tag-orange-text);
+  --color-tag-orange-bg: var(--tag-orange-bg);
+  --color-tag-orange-fill: var(--tag-orange-fill);
+  --color-tag-yellow-text: var(--tag-yellow-text);
+  --color-tag-yellow-bg: var(--tag-yellow-bg);
+  --color-tag-yellow-fill: var(--tag-yellow-fill);
+  --color-tag-green-text: var(--tag-green-text);
+  --color-tag-green-bg: var(--tag-green-bg);
+  --color-tag-green-fill: var(--tag-green-fill);
+  --color-tag-blue-text: var(--tag-blue-text);
+  --color-tag-blue-bg: var(--tag-blue-bg);
+  --color-tag-blue-fill: var(--tag-blue-fill);
+  --color-tag-purple-text: var(--tag-purple-text);
+  --color-tag-purple-bg: var(--tag-purple-bg);
+  --color-tag-purple-fill: var(--tag-purple-fill);
+  --color-tag-pink-text: var(--tag-pink-text);
+  --color-tag-pink-bg: var(--tag-pink-bg);
+  --color-tag-pink-fill: var(--tag-pink-fill);
+  --color-tag-red-text: var(--tag-red-text);
+  --color-tag-red-bg: var(--tag-red-bg);
+  --color-tag-red-fill: var(--tag-red-fill);
+  /* App chrome: the window band/sidebar tone and the hairline of the inset content panel. */
+  --color-shell: var(--shell);
+  --color-shell-border: var(--shell-border);
+  /* gen-theme:inline:end */
+  /* Keyboard focus (see "Keyboard focus" below): border-focus, bg-focus-highlight. */
+  --color-focus: var(--focus-border);
+  --color-focus-highlight: var(--focus-highlight);
+
+  /* Onest for interface text (system UI faces, with CJK, behind it), Maple Mono for code, Newsreader for reading (with Noto Serif SC); mono and serif fall back to system faces when the font files are not installed. */
+  --font-sans:
+    "Onest Variable", "Onest", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "PingFang TC", "PingFang SC",
+    "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Microsoft JhengHei", "Microsoft YaHei", "Meiryo", sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
+  --font-sans--font-feature-settings: normal;
+  --font-mono:
+    "Maple Mono", ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas,
+    "Liberation Mono", "PingFang SC", "Microsoft YaHei", monospace;
+  --font-mono--font-feature-settings: normal;
+  --font-serif:
+    "Newsreader Variable", "Newsreader", "Noto Serif SC Variable", "Noto Serif SC", ui-serif, Georgia, "Songti SC",
+    "SimSun", serif;
+  /* Titles (card, dialog, page): the UI face by default. */
+  --font-heading:
+    var(
+      --heading-font,
+      "Onest Variable", "Onest", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "PingFang SC", "Microsoft YaHei", sans-serif
+    );
+  --font-heading--font-feature-settings: var(--heading-font-features, normal);
+
+  /*
+   * Every radius is a multiple of --radius (0.625rem circular / 1rem squircle):
+   * xs 2.5 (4), sm 6 (9.6), md 8 (12.8), lg 10 (16), xl 14 (22.4), 2xl 18 (28.8), 3xl 22px (35.2px),
+   * clamped at --radius-max (22px circular; 35.2px squircle). 4xl and 5xl stay as names for old code at the cap.
+   */
+  --radius-2xs: min(calc(var(--radius) * 0.25), var(--radius-max));
+  --radius-xs: min(calc(var(--radius) * 0.25), var(--radius-max));
+  --radius-sm: min(calc(var(--radius) * 0.6), var(--radius-max));
+  --radius-md: min(calc(var(--radius) * 0.8), var(--radius-max));
+  --radius-lg: min(var(--radius), var(--radius-max));
+  --radius-xl: min(calc(var(--radius) * 1.4), var(--radius-max));
+  --radius-2xl: min(calc(var(--radius) * 1.8), var(--radius-max));
+  --radius-3xl: min(calc(var(--radius) * 2.2), var(--radius-max));
+  --radius-4xl: min(calc(var(--radius) * 2.6), var(--radius-max));
+  --radius-5xl: min(calc(var(--radius) * 3), var(--radius-max));
+  --radius-shell: min(calc(var(--radius) * 1.8), var(--radius-max));
+  /*
+   * Controls (buttons, toggles, tabs, badges and segmented wells): rounded-lg at default/lg,
+   * clamped at 12px for sm (rounded-control-md) and 10px for xs/badges (rounded-control-sm)
+   * so compact controls never turn into pills under squircle scaling.
+   */
+  --radius-control: var(--control-radius, min(var(--radius), var(--radius-max)));
+  --radius-control-md: var(--control-radius-md, min(calc(var(--radius) * 0.8), 0.75rem));
+  --radius-control-sm: var(--control-radius-sm, min(calc(var(--radius) * 0.8), 0.625rem));
+
+  /* Shadow scale: xs a 1px ring, sm resting controls, md/lg floating menus, xl dialogs. */
+  --shadow-xs: var(--shadow-border);
+  --shadow-sm: var(--shadow-default);
+  --shadow-md: var(--shadow-lg);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-xl: var(--shadow-xl);
+  --shadow-border: var(--shadow-border);
+  --shadow-default: var(--shadow-default);
+
+  /* Named elevation used by the components; each reads the scale above. */
+  --shadow-raised: var(--skeuo-raised);
+  --shadow-raised-hover: var(--skeuo-raised-hover);
+  --shadow-pressed: var(--skeuo-pressed);
+  --shadow-primary: var(--skeuo-primary);
+  --shadow-well: var(--skeuo-well);
+  --shadow-surface: var(--skeuo-surface);
+  --shadow-chip: var(--skeuo-chip);
+}
+
+/* Desktop type scale (text-ui is the default UI size, 13px) and the weight scale. */
+@theme {
+  --text-ui-2xs: 0.625rem;
+  --text-ui-2xs--line-height: 0.875rem;
+  --text-ui-xs: 0.6875rem;
+  --text-ui-xs--line-height: 0.875rem;
+  --text-ui-sm: 0.75rem;
+  --text-ui-sm--line-height: 1rem;
+  --text-ui: 0.8125rem;
+  --text-ui--line-height: 1.125rem;
+  --text-ui-lg: 0.875rem;
+  --text-ui-lg--line-height: 1.25rem;
+  --font-weight-normal: 400;
+  --font-weight-semimedium: 450;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+}
+
+/* gen-theme:tokens:start (tooling/scripts/gen-theme.mjs; do not edit) */
+:root {
+  --radius: 0.625rem;
+  /* The largest radius any token reaches (22px circular; 35.2px squircle under @supports). */
+  --radius-max: 1.375rem;
+
+  /* Surfaces: pure white light canvas and deep achromatic dark canvas, elevated container (card) and modal (popover), opaque. */
+  --background: oklch(100% 0 0);
+  --card: oklch(100% 0 0);
+  --popover: oklch(100% 0 0);
+  /* Sunken wells, and the inverted standout surface (neutral callouts, toasts). */
+  --surface-sunken: oklch(0% 0 0 / 0.04);
+  --surface-standout: oklch(10% 0 0);
+  --standout-foreground: oklch(100% 0 0);
+  /* Text: primary, secondary (≥ 4.5:1), tertiary (≥ 3:1, meta and placeholders) and disabled. */
+  --foreground: oklch(10% 0 0);
+  --card-foreground: oklch(10% 0 0);
+  --popover-foreground: oklch(10% 0 0);
+  --muted-foreground: oklch(51% 0 0);
+  --fg-tertiary: oklch(10% 0 0 / 0.44);
+  --fg-disabled: oklch(10% 0 0 / 0.299);
+  /* Accent: solid, hover, active and its label (≥ 4.5:1), subtle fills, border, text (links, active items: ≥ 4.5:1 on the page and the subtle fill), focus ring (≥ 3:1) and text selection. Presets swap these ten. */
+  --primary: oklch(10% 0 0);
+  --primary-hover: oklch(22% 0 0);
+  --primary-active: oklch(30% 0 0);
+  --primary-foreground: oklch(100% 0 0);
+  --primary-subtle: oklch(10% 0 0 / 0.04);
+  --primary-subtle-hover: oklch(10% 0 0 / 0.08);
+  --primary-border: oklch(10% 0 0 / 0.14);
+  --primary-text: oklch(10% 0 0);
+  --ring: oklch(66% 0 0);
+  --selection: oklch(10% 0 0 / 0.14);
+  /* Fills, translucent ink: hover (a filled control at rest, hovered rows), active (pressed, open, selected), strong (pressed on hover). Never surfaces. */
+  --fill-hover: oklch(10% 0 0 / 0.04);
+  --fill-active: oklch(10% 0 0 / 0.08);
+  --fill-strong: oklch(10% 0 0 / 0.14);
+  /* The shadcn fill names read the fills above. */
+  --secondary: var(--fill-hover);
+  --secondary-foreground: oklch(10% 0 0);
+  --muted: var(--fill-hover);
+  --accent: var(--fill-active);
+  --accent-foreground: oklch(10% 0 0);
+  /* Status: solid, hover, label on the solid (≥ 4.5:1), subtle fill, border and text (≥ 4.5:1 on the page and the subtle fill). */
+  --destructive: oklch(59% 0.237 25.33);
+  --destructive-hover: oklch(55.5% 0.2257 25.33);
+  --destructive-foreground: oklch(100% 0 0);
+  --destructive-subtle: oklch(59% 0.237 25.33 / 0.1);
+  --destructive-border: oklch(59% 0.237 25.33 / 0.3);
+  --destructive-text: oklch(50.5% 0.2068 27.52);
+  --success: oklch(54.5% 0.1191 162.48);
+  --success-hover: oklch(51% 0.1115 162.48);
+  --success-foreground: oklch(100% 0 0);
+  --success-subtle: oklch(54.5% 0.1191 162.48 / 0.1);
+  --success-border: oklch(54.5% 0.1191 162.48 / 0.3);
+  --success-text: oklch(49% 0.1064 165.61);
+  --warning: oklch(76.9% 0.1668 70.08);
+  --warning-hover: oklch(80.4% 0.1589 70.08);
+  --warning-foreground: oklch(14.5% 0 0);
+  --warning-subtle: oklch(76.9% 0.1668 70.08 / 0.1);
+  --warning-border: oklch(76.9% 0.1668 70.08 / 0.3);
+  --warning-text: oklch(55.5% 0.1495 49);
+  --info: oklch(54.61% 0.2152 262.88);
+  --info-hover: oklch(51.11% 0.2152 262.88);
+  --info-foreground: oklch(100% 0 0);
+  --info-subtle: oklch(54.61% 0.2152 262.88 / 0.1);
+  --info-border: oklch(54.61% 0.2152 262.88 / 0.3);
+  --info-text: oklch(49% 0.215 262.88);
+  /* Borders: whisper-quiet translucent hairlines (beUI / HeroUI borderless-first elevation). */
+  --border: oklch(10% 0 0 / 0.05);
+  --border-subtle: oklch(10% 0 0 / 0.03);
+  --border-strong: oklch(10% 0 0 / 0.1);
+  --border-control: oklch(10% 0 0 / 0.36);
+  --input: oklch(10% 0 0 / 0.07);
+  /* Charts: chart-1…8, each ≥ 3:1 on the page and card. Never follow the accent. */
+  --chart-1: oklch(64.6% 0.1988 41.12);
+  --chart-2: oklch(60% 0.1062 184.7);
+  --chart-3: oklch(39.8% 0.07 227.39);
+  --chart-4: oklch(55.5% 0.1495 49);
+  --chart-5: oklch(59% 0.1328 65);
+  --chart-6: oklch(55.8% 0.288 302.32);
+  --chart-7: oklch(58.6% 0.2352 17.59);
+  --chart-8: oklch(55.6% 0 0);
+  /* Code well; scrollbar thumb at rest and hovered. */
+  --code: oklch(98.5% 0 0);
+  --scrollbar: oklch(10% 0 0 / 0.16);
+  --scrollbar-hover: oklch(10% 0 0 / 0.28);
+  /* Shell band (sidebar chrome, rail, tile wells) and its hairline border. */
+  --shell: oklch(97.6% 0 0);
+  --shell-border: oklch(10% 0 0 / 0.035);
+  /* Tags and highlights: per colour, text, a highlight background and a pill fill; text is ≥ 4.5:1 on all three. They never follow the accent. */
+  --tag-default-text: oklch(10% 0 0);
+  --tag-default-bg: transparent;
+  --tag-default-fill: oklch(10% 0 0 / 0.05);
+  --tag-gray-text: oklch(48.5% 0 0);
+  --tag-gray-bg: oklch(96.5% 0 0);
+  --tag-gray-fill: oklch(93% 0 0);
+  --tag-brown-text: oklch(48.5% 0.07 48);
+  --tag-brown-bg: oklch(96.5% 0.0126 48);
+  --tag-brown-fill: oklch(93% 0.0245 48);
+  --tag-orange-text: oklch(46.5% 0.116 55);
+  --tag-orange-bg: oklch(96.5% 0.0204 55);
+  --tag-orange-fill: oklch(93% 0.0419 55);
+  --tag-yellow-text: oklch(46.5% 0.096 85);
+  --tag-yellow-bg: oklch(96.5% 0.0234 85);
+  --tag-yellow-fill: oklch(93% 0.0455 85);
+  --tag-green-text: oklch(48.5% 0.1 155);
+  --tag-green-bg: oklch(96.5% 0.018 155);
+  --tag-green-fill: oklch(93% 0.035 155);
+  --tag-blue-text: oklch(48.5% 0.12 245);
+  --tag-blue-bg: oklch(96.5% 0.0179 245);
+  --tag-blue-fill: oklch(93% 0.0362 245);
+  --tag-purple-text: oklch(48.5% 0.14 305);
+  --tag-purple-bg: oklch(96.5% 0.0207 305);
+  --tag-purple-fill: oklch(93% 0.0419 305);
+  --tag-pink-text: oklch(48.5% 0.15 350);
+  --tag-pink-bg: oklch(96.5% 0.0204 350);
+  --tag-pink-fill: oklch(93% 0.042 350);
+  --tag-red-text: oklch(48.5% 0.17 25);
+  --tag-red-bg: oklch(96.5% 0.0173 25);
+  --tag-red-fill: oklch(93% 0.0355 25);
+  /* Shadow scale: flat, non-skeuomorphic ambient depth (borderless-first). */
+  --shadow-border: none;
+  --shadow-default: 0 1px 2px oklch(0% 0 0 / 0.04);
+  --shadow-lg: 0 10px 30px -6px oklch(0% 0 0 / 0.08), 0 4px 10px -4px oklch(0% 0 0 / 0.04);
+  --shadow-xl: 0 24px 48px -12px oklch(0% 0 0 / 0.12), 0 8px 18px -6px oklch(0% 0 0 / 0.05);
+  /* Named elevation (components use these), restated in .dark so they resolve per mode. */
+  --skeuo-raised: var(--shadow-default);
+  --skeuo-raised-hover: 0 4px 12px -2px oklch(0% 0 0 / 0.08);
+  --skeuo-pressed: none;
+  --skeuo-primary: none;
+  --skeuo-well: inset 0 0 0 1px oklch(10% 0 0 / 0.06);
+  --skeuo-surface: var(--shadow-lg);
+  --skeuo-chip: none;
+}
+
+.dark {
+  /* Surfaces: pure white light canvas and deep achromatic dark canvas, elevated container (card) and modal (popover), opaque. */
+  --background: oklch(14.5% 0 0);
+  --card: oklch(22.5% 0 0);
+  /* Floating surfaces (menus, popovers, dialogs, drawers, the command palette): #121212, a step above
+     the page and below cards, so overlays read as one dark layer held apart by their hairline edge. */
+  --popover: oklch(18.22% 0 0);
+  /* Sunken wells, and the inverted standout surface (neutral callouts, toasts). */
+  --surface-sunken: oklch(0% 0 0 / 0.36);
+  --surface-standout: oklch(98.5% 0 0);
+  --standout-foreground: oklch(10% 0 0);
+  /* Text: primary, secondary (≥ 4.5:1), tertiary (≥ 3:1, meta and placeholders) and disabled. */
+  --foreground: oklch(98.5% 0 0);
+  --card-foreground: oklch(98.5% 0 0);
+  --popover-foreground: oklch(98.5% 0 0);
+  --muted-foreground: oklch(70% 0 0);
+  --fg-tertiary: oklch(98.5% 0 0 / 0.36);
+  --fg-disabled: oklch(98.5% 0 0 / 0.245);
+  /* Accent: solid, hover, active and its label (≥ 4.5:1), subtle fills, border, text (links, active items: ≥ 4.5:1 on the page and the subtle fill), focus ring (≥ 3:1) and text selection. Presets swap these ten. */
+  --primary: oklch(98.5% 0 0);
+  --primary-hover: oklch(91% 0 0);
+  --primary-active: oklch(84% 0 0);
+  --primary-foreground: oklch(10% 0 0);
+  --primary-subtle: oklch(98.5% 0 0 / 0.06);
+  --primary-subtle-hover: oklch(98.5% 0 0 / 0.1);
+  --primary-border: oklch(98.5% 0 0 / 0.16);
+  --primary-text: oklch(98.5% 0 0);
+  --ring: oklch(58% 0 0);
+  --selection: oklch(98.5% 0 0 / 0.22);
+  /* Fills, translucent ink: hover (a filled control at rest, hovered rows), active (pressed, open, selected), strong (pressed on hover). Never surfaces. */
+  --fill-hover: oklch(98.5% 0 0 / 0.06);
+  --fill-active: oklch(98.5% 0 0 / 0.1);
+  --fill-strong: oklch(98.5% 0 0 / 0.16);
+  /* The shadcn fill names read the fills above. */
+  --secondary: var(--fill-hover);
+  --secondary-foreground: oklch(98.5% 0 0);
+  --muted: var(--fill-hover);
+  --accent: var(--fill-active);
+  --accent-foreground: oklch(98.5% 0 0);
+  /* Status: solid, hover, label on the solid (≥ 4.5:1), subtle fill, border and text (≥ 4.5:1 on the page and the subtle fill). */
+  --destructive: oklch(65.51% 0.2212 23.35);
+  --destructive-hover: oklch(69.01% 0.1996 23.35);
+  --destructive-foreground: oklch(14.5% 0 0);
+  --destructive-subtle: oklch(65.51% 0.2212 23.35 / 0.16);
+  --destructive-border: oklch(65.51% 0.2212 23.35 / 0.4);
+  --destructive-text: oklch(70.4% 0.1878 22.22);
+  --success: oklch(69.6% 0.1518 162.48);
+  --success-hover: oklch(73.1% 0.1518 162.48);
+  --success-foreground: oklch(14.5% 0 0);
+  --success-subtle: oklch(69.6% 0.1518 162.48 / 0.16);
+  --success-border: oklch(69.6% 0.1518 162.48 / 0.4);
+  --success-text: oklch(76.5% 0.165 163.22);
+  --warning: oklch(76.9% 0.1668 70.08);
+  --warning-hover: oklch(80.4% 0.1589 70.08);
+  --warning-foreground: oklch(14.5% 0 0);
+  --warning-subtle: oklch(76.9% 0.1668 70.08 / 0.16);
+  --warning-border: oklch(76.9% 0.1668 70.08 / 0.4);
+  --warning-text: oklch(82.8% 0.17 84.43);
+  --info: oklch(69% 0.1626 262.88);
+  --info-hover: oklch(72.5% 0.1423 262.88);
+  --info-foreground: oklch(10% 0 0);
+  --info-subtle: oklch(69% 0.1626 262.88 / 0.16);
+  --info-border: oklch(69% 0.1626 262.88 / 0.4);
+  --info-text: oklch(69% 0.155 262.88);
+  /* Borders: whisper-quiet translucent hairlines (beUI / HeroUI borderless-first elevation). */
+  --border: oklch(98.5% 0 0 / 0.055);
+  --border-subtle: oklch(98.5% 0 0 / 0.03);
+  --border-strong: oklch(98.5% 0 0 / 0.11);
+  --border-control: oklch(98.5% 0 0 / 0.3);
+  --input: oklch(98.5% 0 0 / 0.07);
+  /* Charts: chart-1…8, each ≥ 3:1 on the page and card. Never follow the accent. */
+  --chart-1: oklch(62.3% 0.2039 259.82);
+  --chart-2: oklch(69.6% 0.1518 162.48);
+  --chart-3: oklch(76.9% 0.1668 70.08);
+  --chart-4: oklch(62.7% 0.25 303.9);
+  --chart-5: oklch(64.5% 0.2439 16.44);
+  --chart-6: oklch(71.5% 0.1266 215.22);
+  --chart-7: oklch(70.5% 0.1936 47.6);
+  --chart-8: oklch(70.8% 0 0);
+  /* Code well; scrollbar thumb at rest and hovered. */
+  --code: oklch(18.5% 0 0);
+  --scrollbar: oklch(98.5% 0 0 / 0.16);
+  --scrollbar-hover: oklch(98.5% 0 0 / 0.28);
+  /* Shell band (sidebar chrome, rail, tile wells) and its hairline border. */
+  --shell: oklch(18% 0 0);
+  --shell-border: oklch(98.5% 0 0 / 0.04);
+  /* Tags and highlights: per colour, text, a highlight background and a pill fill; text is ≥ 4.5:1 on all three. They never follow the accent. */
+  --tag-default-text: oklch(98.5% 0 0);
+  --tag-default-bg: transparent;
+  --tag-default-fill: oklch(98.5% 0 0 / 0.08);
+  --tag-gray-text: oklch(77% 0 0);
+  --tag-gray-bg: oklch(27% 0 0);
+  --tag-gray-fill: oklch(36% 0 0);
+  --tag-brown-text: oklch(77% 0.056 48);
+  --tag-brown-bg: oklch(27% 0.014 48);
+  --tag-brown-fill: oklch(36% 0.0385 48);
+  --tag-orange-text: oklch(77% 0.12 55);
+  --tag-orange-bg: oklch(27% 0.03 55);
+  --tag-orange-fill: oklch(36% 0.0825 55);
+  --tag-yellow-text: oklch(77% 0.104 85);
+  --tag-yellow-bg: oklch(27% 0.026 85);
+  --tag-yellow-fill: oklch(36% 0.0715 85);
+  --tag-green-text: oklch(77% 0.08 155);
+  --tag-green-bg: oklch(27% 0.02 155);
+  --tag-green-fill: oklch(36% 0.055 155);
+  --tag-blue-text: oklch(77% 0.096 245);
+  --tag-blue-bg: oklch(27% 0.024 245);
+  --tag-blue-fill: oklch(36% 0.066 245);
+  --tag-purple-text: oklch(77% 0.112 305);
+  --tag-purple-bg: oklch(27% 0.028 305);
+  --tag-purple-fill: oklch(36% 0.077 305);
+  --tag-pink-text: oklch(77% 0.12 350);
+  --tag-pink-bg: oklch(27% 0.03 350);
+  --tag-pink-fill: oklch(36% 0.0825 350);
+  --tag-red-text: oklch(77% 0.1357 25);
+  --tag-red-bg: oklch(27% 0.03 25);
+  --tag-red-fill: oklch(36% 0.085 25);
+  /* Shadow scale: flat, non-skeuomorphic ambient depth (borderless-first). */
+  --shadow-border: none;
+  --shadow-default: none;
+  --shadow-lg: 0 14px 32px -6px oklch(0% 0 0 / 0.55), 0 4px 12px -4px oklch(0% 0 0 / 0.38);
+  --shadow-xl: 0 24px 56px -12px oklch(0% 0 0 / 0.68), 0 10px 22px -8px oklch(0% 0 0 / 0.45);
+  /* Named elevation (components use these), restated in .dark so they resolve per mode. */
+  --skeuo-raised: none;
+  --skeuo-raised-hover: 0 6px 18px -4px oklch(0% 0 0 / 0.42);
+  --skeuo-pressed: none;
+  --skeuo-primary: none;
+  --skeuo-well: none;
+  --skeuo-surface: var(--shadow-lg);
+  --skeuo-chip: none;
+}
+/* gen-theme:tokens:end */
+
+/* gen-theme:accents:start (tooling/scripts/gen-theme.mjs; do not edit) */
+/*
+ * Accent presets: `data-accent` on <html> swaps the ten accent roles (default, no attribute, is neutral).
+ * Every preset meets the same contrast floor: label on the solid, hover and active ≥ 4.5:1, primary-text ≥ 4.5:1 on
+ * the page and the subtle fill, ring ≥ 3:1. Coloured solids take white text in light mode and dark neutral ink in dark mode;
+ * neutral is the inverted neutral-800 / neutral-100 solid. The docs header persists the pick in localStorage["accent"];
+ * registry items theme-<name> ship the same values.
+ */
+html[data-accent="blue"] {
+  --primary: oklch(54.61% 0.2152 262.88);
+  --primary-hover: oklch(51.11% 0.2152 262.88);
+  --primary-active: oklch(47.61% 0.2152 262.88);
+  --primary-foreground: oklch(100% 0 0);
+  --primary-subtle: oklch(54.61% 0.2152 262.88 / 0.1);
+  --primary-subtle-hover: oklch(54.61% 0.2152 262.88 / 0.16);
+  --primary-border: oklch(54.61% 0.2152 262.88 / 0.32);
+  --primary-text: oklch(53.5% 0.1937 262.88);
+  --ring: oklch(54.61% 0.2152 262.88);
+  --selection: oklch(54.61% 0.2152 262.88 / 0.22);
+}
+html[data-accent="blue"].dark {
+  --primary: oklch(69% 0.1626 262.88);
+  --primary-hover: oklch(72.5% 0.1423 262.88);
+  --primary-active: oklch(76% 0.1225 262.88);
+  --primary-foreground: oklch(10% 0 0);
+  --primary-subtle: oklch(69% 0.1626 262.88 / 0.16);
+  --primary-subtle-hover: oklch(69% 0.1626 262.88 / 0.24);
+  --primary-border: oklch(69% 0.1626 262.88 / 0.42);
+  --primary-text: oklch(69% 0.1544 262.88);
+  --ring: oklch(69% 0.1626 262.88);
+  --selection: oklch(69% 0.1626 262.88 / 0.4);
+}
+html[data-accent="green"] {
+  --primary: oklch(54.5% 0.1191 162.48);
+  --primary-hover: oklch(51% 0.1115 162.48);
+  --primary-active: oklch(47.5% 0.1039 162.48);
+  --primary-foreground: oklch(100% 0 0);
+  --primary-subtle: oklch(54.5% 0.1191 162.48 / 0.1);
+  --primary-subtle-hover: oklch(54.5% 0.1191 162.48 / 0.16);
+  --primary-border: oklch(54.5% 0.1191 162.48 / 0.32);
+  --primary-text: oklch(51.5% 0.1072 162.48);
+  --ring: oklch(54.5% 0.1191 162.48);
+  --selection: oklch(54.5% 0.1191 162.48 / 0.22);
+}
+html[data-accent="green"].dark {
+  --primary: oklch(76.5% 0.165 163.22);
+  --primary-hover: oklch(80% 0.165 163.22);
+  --primary-active: oklch(83.5% 0.165 163.22);
+  --primary-foreground: oklch(10% 0 0);
+  --primary-subtle: oklch(76.5% 0.165 163.22 / 0.16);
+  --primary-subtle-hover: oklch(76.5% 0.165 163.22 / 0.24);
+  --primary-border: oklch(76.5% 0.165 163.22 / 0.42);
+  --primary-text: oklch(76.5% 0.1568 163.22);
+  --ring: oklch(76.5% 0.165 163.22);
+  --selection: oklch(76.5% 0.165 163.22 / 0.4);
+}
+html[data-accent="orange"] {
+  --primary: oklch(58% 0.1787 41.12);
+  --primary-hover: oklch(54.5% 0.1681 41.12);
+  --primary-active: oklch(51% 0.1574 41.12);
+  --primary-foreground: oklch(100% 0 0);
+  --primary-subtle: oklch(58% 0.1787 41.12 / 0.1);
+  --primary-subtle-hover: oklch(58% 0.1787 41.12 / 0.16);
+  --primary-border: oklch(58% 0.1787 41.12 / 0.32);
+  --primary-text: oklch(54.5% 0.1608 41.12);
+  --ring: oklch(58% 0.1787 41.12);
+  --selection: oklch(58% 0.1787 41.12 / 0.22);
+}
+html[data-accent="orange"].dark {
+  --primary: oklch(75% 0.1753 55.93);
+  --primary-hover: oklch(78.5% 0.1461 55.93);
+  --primary-active: oklch(82% 0.1187 55.93);
+  --primary-foreground: oklch(10% 0 0);
+  --primary-subtle: oklch(75% 0.1753 55.93 / 0.16);
+  --primary-subtle-hover: oklch(75% 0.1753 55.93 / 0.24);
+  --primary-border: oklch(75% 0.1753 55.93 / 0.42);
+  --primary-text: oklch(75% 0.1666 55.93);
+  --ring: oklch(75% 0.1753 55.93);
+  --selection: oklch(75% 0.1753 55.93 / 0.4);
+}
+html[data-accent="rose"] {
+  --primary: oklch(58.6% 0.2352 17.59);
+  --primary-hover: oklch(55.1% 0.2212 17.59);
+  --primary-active: oklch(51.6% 0.2073 17.59);
+  --primary-foreground: oklch(100% 0 0);
+  --primary-subtle: oklch(58.6% 0.2352 17.59 / 0.1);
+  --primary-subtle-hover: oklch(58.6% 0.2352 17.59 / 0.16);
+  --primary-border: oklch(58.6% 0.2352 17.59 / 0.32);
+  --primary-text: oklch(54.5% 0.2117 17.59);
+  --ring: oklch(58.6% 0.2352 17.59);
+  --selection: oklch(58.6% 0.2352 17.59 / 0.22);
+}
+html[data-accent="rose"].dark {
+  --primary: oklch(71.2% 0.1844 13.43);
+  --primary-hover: oklch(74.7% 0.1557 13.43);
+  --primary-active: oklch(78.2% 0.1292 13.43);
+  --primary-foreground: oklch(10% 0 0);
+  --primary-subtle: oklch(71.2% 0.1844 13.43 / 0.16);
+  --primary-subtle-hover: oklch(71.2% 0.1844 13.43 / 0.24);
+  --primary-border: oklch(71.2% 0.1844 13.43 / 0.42);
+  --primary-text: oklch(71.2% 0.1752 13.43);
+  --ring: oklch(71.2% 0.1844 13.43);
+  --selection: oklch(71.2% 0.1844 13.43 / 0.4);
+}
+html[data-accent="violet"] {
+  --primary: oklch(55.8% 0.288 302.32);
+  --primary-hover: oklch(52.3% 0.2763 302.32);
+  --primary-active: oklch(48.8% 0.258 302.32);
+  --primary-foreground: oklch(100% 0 0);
+  --primary-subtle: oklch(55.8% 0.288 302.32 / 0.1);
+  --primary-subtle-hover: oklch(55.8% 0.288 302.32 / 0.16);
+  --primary-border: oklch(55.8% 0.288 302.32 / 0.32);
+  --primary-text: oklch(55.5% 0.2592 302.32);
+  --ring: oklch(55.8% 0.288 302.32);
+  --selection: oklch(55.8% 0.288 302.32 / 0.22);
+}
+html[data-accent="violet"].dark {
+  --primary: oklch(71.4% 0.1889 305.5);
+  --primary-hover: oklch(74.9% 0.1633 305.5);
+  --primary-active: oklch(78.4% 0.1384 305.5);
+  --primary-foreground: oklch(10% 0 0);
+  --primary-subtle: oklch(71.4% 0.1889 305.5 / 0.16);
+  --primary-subtle-hover: oklch(71.4% 0.1889 305.5 / 0.24);
+  --primary-border: oklch(71.4% 0.1889 305.5 / 0.42);
+  --primary-text: oklch(71.4% 0.1794 305.5);
+  --ring: oklch(71.4% 0.1889 305.5);
+  --selection: oklch(71.4% 0.1889 305.5 / 0.4);
+}
+/* gen-theme:accents:end */
+
+/*
+ * Keyboard focus. No rings, outlines, glows or offset shadows, and nothing for mouse or touch:
+ * components use the focus-key: variant (and focus-key-within:, peer-focus-key:), which need
+ * :focus-visible and skip focus a pointer caused, including triggers that call focus() on hover
+ * (lib/focus-modality.ts marks those). Each kind of part gets one cue, all set by the tokens below:
+ *   bordered parts    the part's own border turns --focus-border: border-focus on a CSS border,
+ *                     focus-border on the 1px hairline most parts draw as an inset shadow. Borderless
+ *                     controls (ghost buttons, tabs) have that hairline transparent at rest.
+ *   solid buttons     focus-border-solid: a 1px inner border in --focus-border-solid, a tone that
+ *                     contrasts with the fill. focus-gap-<colour> (the part's fill) sets it 2px in
+ *                     from the edge, so it reads on a solid part whose own edge meets the page.
+ *   list items        bg-focus-highlight: the same --focus-highlight fill the item shows on hover.
+ *   text links        focus-underline, in --focus-underline.
+ * Restyle focus everywhere by changing these tokens.
+ */
+:root {
+  --focus-border: color-mix(in oklab, var(--foreground) 62%, transparent);
+  /* currentColor is the label colour on the fill, so the inner border contrasts with any solid. */
+  --focus-border-solid: color-mix(in oklab, currentColor 80%, transparent);
+  --focus-highlight: var(--accent);
+  --focus-underline: currentColor;
+}
+
+@custom-variant focus-key (&:focus-visible:not([data-pointer-focus]));
+@custom-variant focus-key-within (&:has(:focus-visible:not([data-pointer-focus])));
+@custom-variant peer-focus-key (:where(.peer):focus-visible:not([data-pointer-focus]) ~ &);
+
+/* The 1px hairline in the focus colour, over the part's own shadows so its elevation stays. */
+@utility focus-border {
+  box-shadow: inset 0 0 0 1px var(--focus-border), var(--tw-inset-shadow, 0 0 #0000), var(--tw-shadow, 0 0 #0000);
+}
+@utility focus-border-solid {
+  box-shadow:
+    var(--tw-inset-shadow, 0 0 #0000), var(--tw-shadow, 0 0 #0000),
+    inset 0 0 0 var(--focus-solid-inset, 0px) var(--focus-solid-gap, #0000),
+    inset 0 0 0 calc(var(--focus-solid-inset, 0px) + 1px) var(--focus-border-solid);
+}
+/* The fill between a solid part's edge and its focus border: the part's own background colour. */
+@utility focus-gap-* {
+  --focus-solid-gap: --value(--color-*);
+  --focus-solid-inset: 2px;
+}
+@utility focus-underline {
+  text-decoration-line: underline;
+  text-decoration-color: var(--focus-underline);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+@layer base {
+  /* No browser focus outline anywhere: components show keyboard focus with the focus tokens. */
+  :focus-visible {
+    outline: none;
+  }
+  /*
+   * Plain controls with no focus style of their own still show keyboard focus: a link gets the
+   * underline, a button the hairline. Anything with a focus-key class draws its own and opts out.
+   */
+  :where(a[href]):focus-visible:not([data-pointer-focus], [class*="focus-key"]) {
+    text-decoration-line: underline;
+    text-decoration-color: var(--focus-underline);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  :where(button, summary, [role="button"], [tabindex="0"]:not(input, textarea, select, a)):focus-visible:not([data-pointer-focus], [class*="focus-key"]) {
+    box-shadow: inset 0 0 0 1px var(--focus-border);
+  }
+  /* Scroll regions the browser makes focusable on its own (no tabindex) get the same hairline. */
+  :focus-visible:not([tabindex], [role], [contenteditable], [data-pointer-focus], [class*="focus-key"], a, button, input, textarea, select, summary, iframe) {
+    box-shadow: inset 0 0 0 1px var(--focus-border);
+  }
+  * {
+    @apply border-border;
+  }
+  /* Paint the document canvas too, so overscroll and rubber-banding never show white behind a dark page. */
+  html {
+    background-color: var(--background);
+    color-scheme: light;
+    scrollbar-gutter: stable;
+  }
+  /* Full-viewport app shells never scroll the document, so a reserved gutter would only show as an empty strip. */
+  html[data-fullscreen] {
+    scrollbar-gutter: auto;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  ::selection {
+    background-color: var(--selection);
+  }
+  /* The block being read aloud (media-bar's markSpeaking): the accent fill, widened by a halo, and a soft ring. */
+  [data-speaking] {
+    border-radius: var(--radius-sm);
+    background-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent), 0 0 0 5px color-mix(in oklab, var(--ring) 20%, transparent);
+    scroll-margin-bottom: calc(var(--bottom-overlay-offset, 0px) + 1rem);
+    transition: background-color 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    letter-spacing: normal;
+  }
+  /* Code faces never take the UI font's stylistic set. */
+  code,
+  kbd,
+  pre,
+  samp {
+    font-feature-settings: normal;
+  }
+
+  /* Scrollbars: thin, rounded, token-colored pill thumb on a transparent track. */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar) transparent;
+    }
+  }
+  ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 9999px;
+    background-color: var(--scrollbar);
+    background-clip: padding-box;
+    min-height: 40px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--scrollbar-hover);
+  }
+  ::-webkit-scrollbar-thumb:active {
+    border-width: 2px;
+  }
+}
+
+/* Continuous superellipse corners where supported. A squircle reads tighter than a circular arc of the same radius, so base and cap scale up together. */
+@supports (corner-shape: squircle) {
+  :root {
+    --radius: 1rem;
+    --radius-max: 2.2rem;
+  }
+  :is([class*="rounded"], [class*="frame-"], .shell-inset, .shell-cap):not(.rounded-full):not(.rounded-l-full):not(.rounded-r-full):not(.rounded-none),
+  :is([class*="before:rounded"], [class*="before:frame-"]):not([class*="before:rounded-full"]):not([class*="before:rounded-none"])::before,
+  :is([class*="after:rounded"], [class*="after:frame-"]):not([class*="after:rounded-full"]):not([class*="after:rounded-none"])::after {
+    corner-shape: squircle;
+  }
+}
+
+/* Prevent iOS Safari input focus auto-zoom globally without disabling pinch zoom. */
+@supports (-webkit-touch-callout: none) {
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="color"], [type="hidden"], [type="image"]),
+  textarea,
+  select {
+    font-size: max(1rem, 1em);
+  }
+}
+
+/* Slimmer bars for inner panels (code blocks, lists). */
+@utility scrollbar-thin {
+  scrollbar-width: thin;
+  &::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+}
+
+/* Thumb only appears while the pointer is over the area (sidebars, popups). */
+@utility scrollbar-hover {
+  scrollbar-color: transparent transparent;
+  &::-webkit-scrollbar-thumb {
+    background-color: transparent;
+  }
+  &:hover {
+    scrollbar-color: var(--scrollbar) transparent;
+  }
+  &:hover::-webkit-scrollbar-thumb {
+    background-color: var(--scrollbar);
+  }
+  &:hover::-webkit-scrollbar-thumb:hover {
+    background-color: var(--scrollbar-hover);
+  }
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/*
+ * Rail layout: the window band and sidebar sit on `bg-shell`; the content is an inset panel
+ * with a 0.5px hairline (one device pixel on Retina), a 1.5x radius and a 3px gap to the
+ * window's right and bottom edges.
+ */
+@utility shell-inset {
+  background-color: var(--background);
+  border: 0.5px solid var(--shell-border);
+  border-radius: var(--radius-shell);
+  margin-inline-end: 3px;
+  margin-bottom: 3px;
+}
+
+/* Desktop shells: an area that drags the window, and controls inside it that stay clickable. No effect in a browser. */
+@utility window-drag {
+  -webkit-app-region: drag;
+  user-select: none;
+}
+
+@utility window-no-drag {
+  -webkit-app-region: no-drag;
+}
+
+/*
+ * Fade the edge of a plain overflow list only on the side that has more to scroll (a scroll-driven
+ * animation flips each edge on once the list leaves it). Browsers without scroll timelines show hard edges.
+ * ScrollArea has its own `fade` prop.
+ */
+@utility scroll-fade-y {
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--scroll-fade-top, 0px), #000 calc(100% - var(--scroll-fade-bottom, 0px)), transparent);
+  animation: var(--scroll-fade-y-animation, none);
+  animation-timeline: scroll(self), scroll(self);
+  animation-range: 0 2px, calc(100% - 2px) 100%;
+}
+
+/* Pads a page or footer by the height the bottom stack covers, so the last content scrolls clear of it. */
+@utility pb-bottom-overlay {
+  padding-bottom: var(--bottom-overlay-offset, 0px);
+}
+
+@utility scroll-fade-x {
+  mask-image: linear-gradient(to right, transparent, #000 var(--scroll-fade-start, 0px), #000 calc(100% - var(--scroll-fade-end, 0px)), transparent);
+  animation: var(--scroll-fade-x-animation, none);
+  animation-timeline: scroll(self inline), scroll(self inline);
+  animation-range: 0 2px, calc(100% - 2px) 100%;
+}
+
+/*
+ * The animations switch on only where scroll timelines exist; elsewhere both edges stay at 0px, which
+ * leaves the mask fully opaque. The @supports block sits at the top level, not inside the utilities, so
+ * re-adding the `theme` item updates it in place instead of appending another copy.
+ */
+@supports (animation-timeline: scroll()) {
+  :root {
+    --scroll-fade-y-animation: scroll-fade-top linear both, scroll-fade-bottom linear both;
+    --scroll-fade-x-animation: scroll-fade-start linear both, scroll-fade-end linear both;
+  }
+}
+
+@keyframes scroll-fade-start {
+  from { --scroll-fade-start: 0px; }
+  to { --scroll-fade-start: 24px; }
+}
+
+@keyframes scroll-fade-end {
+  from { --scroll-fade-end: 24px; }
+  to { --scroll-fade-end: 0px; }
+}
+
+@keyframes scroll-fade-top {
+  from { --scroll-fade-top: 0px; }
+  to { --scroll-fade-top: 24px; }
+}
+
+@keyframes scroll-fade-bottom {
+  from { --scroll-fade-bottom: 24px; }
+  to { --scroll-fade-bottom: 0px; }
+}
+
+/*
+ * Hairline on images and video: pure black (white in dark) at 10%, inset so it adds no size.
+ * A neutral edge, never a palette grey, so it reads the same on any surface behind the image.
+ */
+@utility media-outline {
+  outline: 1px solid oklch(0 0 0 / 0.1);
+  outline-offset: -1px;
+  &:is(.dark *) {
+    outline-color: oklch(1 0 0 / 0.1);
+  }
+}
+
+/*
+ * Icon stroke tier: line icons inside take 1.2x their style's stroke, to match semibold or bold text
+ * beside them (rounded 1.75 -> 2.1, outline 1.6 -> 1.92). icon-regular resets it inside a bold area.
+ */
+@utility icon-bold {
+  --icon-stroke-scale: 1.2;
+}
+
+@utility icon-regular {
+  --icon-stroke-scale: 1;
+}
+
+/* Sticky top edge for a shell-inset panel that scrolls with the page (docs shell). */
+@utility shell-cap {
+  border-top-left-radius: var(--radius-shell);
+  border-top-right-radius: var(--radius-shell);
+}
+
+/*
+ * ───────────── Concentric radii: frame-* + rounded-inner ─────────────
+ *
+ * A rounded element inside a rounded, padded container must use the container's radius minus
+ * the inset, or the corners visibly drift apart: outer radius = inner radius + padding (+ border).
+ * Instead of computing that by hand in every component:
+ *
+ *   <div class="frame-lg frame-p-1">          radius lg (10px circular / 16px squircle), padding 4px
+ *     <button class="rounded-inner">…</button>   → 10 − 4 = 6px circular (16 − 4 = 12px squircle)
+ *   </div>
+ *
+ *   frame-{sm…5xl|shell|[len]}  the container: sets its border-radius and publishes the radius
+ *                               its children should use (--frame-inner-1).
+ *   frame-p-{n|[len]}           padding on all sides AND the inset used in the calculation.
+ *   frame-inset-{n|[len]}       only the inset (when the gap comes from px/py, a gap, or a
+ *                               wrapper): the frame's own padding is left alone.
+ *   frame-border                add the frame's 1px border to the inset.
+ *   rounded-inner               a child: border-radius = frame radius − inset (outer = inner + padding; 0 when the inset reaches the radius).
+ *   rounded-{t,b,s,e}-inner     the same for one side (first/last rows, segmented ends).
+ *   frame-inner                 a child that is itself a padded frame (second level): gets
+ *                               rounded-inner and publishes its own inner radius, so its
+ *                               children use rounded-inner too. Combine with frame-p-*.
+ *
+ * Two levels deep (frame → frame-inner → rounded-inner) is supported; beyond that, compute the
+ * value explicitly. `frame-xl` on an element that has no children to fit is just `rounded-xl`.
+ * Every element resets the inputs (in the base layer, under every utility), so a frame never picks up
+ * an ancestor's padding. A plain rule rather than @property, so reinstalling the theme stays idempotent.
+ */
+@layer base {
+  *, ::before, ::after {
+    --frame-r: 0px;
+    --frame-p: 0px;
+    --frame-b: 0px;
+  }
+}
+
+@utility frame-* {
+  --frame-r: --value(--radius-*, [length]);
+  border-radius: --value(--radius-*, [length]);
+  --frame-inner-1: max(calc(var(--frame-r) - var(--frame-p) - var(--frame-b)), 0px);
+  /* A fresh frame starts a new chain, even inside a frame-inner. */
+  --frame-inner-2: initial;
+}
+
+@utility frame-p-* {
+  --frame-p: --spacing(--value(integer, number));
+  padding: --spacing(--value(integer, number));
+  --frame-p: --value([length]);
+  padding: --value([length]);
+}
+
+@utility frame-inset-* {
+  --frame-p: --spacing(--value(integer, number));
+  --frame-p: --value([length]);
+}
+
+@utility frame-border {
+  --frame-b: 1px;
+}
+
+@utility rounded-inner {
+  border-radius: var(--frame-inner-2, var(--frame-inner-1, var(--radius-lg)));
+}
+@utility rounded-t-inner {
+  border-top-left-radius: var(--frame-inner-2, var(--frame-inner-1, var(--radius-lg)));
+  border-top-right-radius: var(--frame-inner-2, var(--frame-inner-1, var(--radius-lg)));
+}
+@utility rounded-b-inner {
+  border-bottom-left-radius: var(--frame-inner-2, var(--frame-inner-1, var(--radius-lg)));
+  border-bottom-right-radius: var(--frame-inner-2, var(--frame-inner-1, var(--radius-lg)));
+}
+@utility rounded-s-inner {
+  border-start-start-radius: var(--frame-inner-2, var(--frame-inner-1, var(--radius-lg)));
+  border-end-start-radius: var(--frame-inner-2, var(--frame-inner-1, var(--radius-lg)));
+}
+@utility rounded-e-inner {
+  border-start-end-radius: var(--frame-inner-2, var(--frame-inner-1, var(--radius-lg)));
+  border-end-end-radius: var(--frame-inner-2, var(--frame-inner-1, var(--radius-lg)));
+}
+
+/*
+ * rounded-inner-{token}: rounded-inner for a part whose own radius is not rounded-lg (a 6px row, a 4px
+ * tree row): concentric inside a frame, the token outside one.
+ * rounded-inner-or-{token}: a child whose inset can be too large for concentric (a key cap or a
+ * mark 8px into an 8px button): the frame's inner radius where it is usable, otherwise the token
+ * capped at rounded-sm, so it never ends up rounder than the corner it sits in.
+ */
+@utility rounded-inner-* {
+  border-radius: var(--frame-inner-2, var(--frame-inner-1, --value(--radius-*)));
+}
+@utility rounded-inner-or-* {
+  border-radius: max(var(--frame-inner-2, var(--frame-inner-1, 0px)), min(--value(--radius-*), var(--radius-sm)));
+}
+
+/* Second level: its own radius is the parent's inner radius; it publishes the next one. */
+@utility frame-inner {
+  --frame-r: var(--frame-inner-1, var(--radius-lg));
+  border-radius: var(--frame-inner-1, var(--radius-lg));
+  --frame-inner-2: max(calc(var(--frame-r) - var(--frame-p) - var(--frame-b)), 0px);
+}
+
+/* ───────────── Semantic surfaces: borderless-first single source of truth ───────────── */
+@utility surface-card {
+  border-radius: var(--radius-2xl);
+  background-color: var(--card);
+  color: var(--card-foreground);
+}
+
+@utility surface-tray {
+  background-color: color-mix(in oklab, var(--secondary) 65%, transparent);
+  color: var(--foreground);
+  &:where(.dark, .dark *) {
+    background-color: color-mix(in oklab, var(--card) 55%, var(--background));
+  }
+}
+
+@utility surface-panel {
+  border-radius: var(--frame-inner-1, var(--radius-xl));
+  background-color: var(--card);
+  color: var(--card-foreground);
+}
+
+@utility surface-kbd {
+  border-radius: var(--radius-md);
+  background-color: var(--secondary);
+  color: var(--foreground);
+}
+
+/* Dual-theme syntax highlighting (defaultColor: false). */
+.shiki,
+.shiki span {
+  color: var(--shiki-light);
+}
+.dark .shiki,
+.dark .shiki span {
+  color: var(--shiki-dark);
+}
+
+/* ───────────── Reading: container widths + long-form typography ───────────── */
+
+/* Hairline drawn inside content images: pure black/white so it never tints the edge. */
+:root {
+  --image-outline: oklch(0 0 0 / 0.1);
+}
+.dark {
+  --image-outline: oklch(1 0 0 / 0.1);
+}
+
+@theme {
+  /* max-w-reading: comfortable measure for articles; max-w-page: site content column. */
+  --container-reading: 68ch;
+  --container-page: 76rem;
+}
+
+
+/* Japanese text takes Japanese CJK faces first, so shared kanji get Japanese glyph shapes. */
+:lang(ja) {
+  --font-sans:
+    "Onest Variable", "Onest", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "Hiragino Sans",
+    "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
+}

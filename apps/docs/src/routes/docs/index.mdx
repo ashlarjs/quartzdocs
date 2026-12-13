@@ -1,0 +1,36 @@
+---
+title: Introduction
+description: What Quartzdocs is, and what it does for a folder of MDX files.
+order: 1
+---
+
+Quartzdocs builds documentation sites. You write pages as MDX files; it gives them a site
+around them: a header, a sidebar of every page, search, an outline beside each page, links
+to the pages before and after, and a Markdown copy of each page for assistants.
+
+It runs on [AshlarJS](https://ashlarjs.dev), a Solid 2 framework, and draws its interface
+with [AshlarUI](https://ashlarui.com) components. A page is a Solid component, so it can
+hold live examples next to the prose.
+
+## What you write
+
+- **Pages.** One `.mdx` file per page under `src/routes/docs`. Frontmatter sets the title,
+  description, sidebar group and order. The body holds no title: the layout draws it.
+- **A config.** Site name, header links and sidebar groups, in `vite.config.ts`.
+
+## What you get
+
+| Part            | Comes from                                                |
+| --------------- | --------------------------------------------------------- |
+| Sidebar         | Every page, grouped and ordered by frontmatter            |
+| Search          | Page titles and their `##` and `###` headings (⌘K or `/`) |
+| On this page    | The page's headings, following your scroll                |
+| Previous, next  | The sidebar order                                         |
+| `/docs/page.md` | The page as Markdown, with its title and description      |
+| `llms.txt`      | An index of every page for language models                |
+
+Every page is prerendered to HTML at build time and hydrates in the browser.
+
+<Callout title="Status">
+  Quartzdocs is at 0.1. Its parts are settling; expect names to change before 1.0.
+</Callout>

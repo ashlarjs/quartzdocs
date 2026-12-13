@@ -1,0 +1,54 @@
+---
+title: Pages
+description: Where pages live, their frontmatter, and how the sidebar is ordered.
+group: Writing
+order: 1
+---
+
+## Where pages live
+
+Every `.mdx` or `.md` file under `src/routes/docs` is a page. Its URL is its path:
+
+| File                                  | URL                    |
+| ------------------------------------- | ---------------------- |
+| `src/routes/docs/index.mdx`           | `/docs`                |
+| `src/routes/docs/installation.mdx`    | `/docs/installation`   |
+| `src/routes/docs/guides/theming.mdx`  | `/docs/guides/theming` |
+| `src/routes/docs/(intro)/welcome.mdx` | `/docs/welcome`        |
+
+A folder in parentheses groups files without adding to the URL.
+
+## Frontmatter
+
+```yaml
+---
+title: Theming
+description: One line under the title, and in search results.
+group: Guides
+order: 3
+draft: false
+---
+```
+
+- `title` is the page heading, the sidebar entry and the browser tab.
+- `description` is the line under the title, the meta description and the llms.txt entry.
+- `group` is the sidebar section. Without it, a page in a folder takes the folder's name
+  (`guides/` becomes "Guides"), and a top-level page goes to the default group.
+- `order` sorts pages inside their group; pages without one come last, by title.
+- `draft: true` leaves the page out of the sidebar, search and llms.txt.
+
+## Group order
+
+Groups follow the `groups` list in the config, then any others in the order of their first
+page. A group can name an icon:
+
+```ts
+quartzdocs({
+  title: "My docs",
+  groups: [
+    { title: "Getting started", icon: "book" },
+    { title: "Guides", icon: "sparkles" },
+    "Reference",
+  ],
+});
+```

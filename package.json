@@ -1,0 +1,19 @@
+{
+  "name": "quartzdocs-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.7.0",
+  "scripts": {
+    "dev": "pnpm --filter @quartzdocs/docs dev",
+    "build": "pnpm --filter @quartzdocs/docs build",
+    "check": "pnpm -r exec vp check",
+    "typecheck": "pnpm -r typecheck",
+    "sync:ashlar-ui": "node scripts/sync-ashlar-ui.mjs",
+    "verify": "pnpm check && pnpm typecheck && pnpm build && pnpm e2e",
+    "e2e": "pnpm --filter @quartzdocs/docs e2e"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}

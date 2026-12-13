@@ -1,0 +1,75 @@
+---
+title: Installation
+description: Add Quartzdocs to an AshlarJS app and write the first page.
+order: 2
+---
+
+Quartzdocs is a Vite preset and a layout for an AshlarJS app. Start from a new app, then
+swap its preset for Quartzdocs.
+
+<Steps>
+  <Step title="Create an AshlarJS app">
+    <PmCommand command="pnpm create ashlarjs my-docs" />
+    Pick **Static site** when it asks where the app will run.
+  </Step>
+  <Step title="Add Quartzdocs">
+    <PmCommand command="pnpm add quartzdocs" />
+  </Step>
+  <Step title="Use the preset">
+    In `vite.config.ts`, replace `ashlar()` with `quartzdocs()`. It includes `ashlar()`,
+    Tailwind and the MDX components; AshlarJS options go under `ashlar`.
+
+    ```ts
+    import { quartzdocs } from "quartzdocs/vite";
+    import { defineConfig } from "vite-plus";
+
+    export default defineConfig({
+      plugins: [
+        quartzdocs({
+          title: "My docs",
+          ashlar: { deploy: "static" },
+        }),
+      ],
+    });
+    ```
+
+  </Step>
+  <Step title="Load the styles and the theme">
+    Import the stylesheet once in `src/App.tsx`, and put the theme script in the
+    document's head so the page never flashes the wrong theme.
+
+    ```tsx
+    // src/Document.tsx
+    import { ThemeScript } from "quartzdocs";
+
+    <head>
+      <ThemeScript />
+      <HydrationScript />
+    </head>
+    ```
+
+  </Step>
+  <Step title="Add the docs layout">
+    A file next to the docs folder wraps every page in it:
+
+    ```ts
+    // src/routes/docs.tsx
+    export { DocsLayout as default } from "quartzdocs";
+    ```
+
+  </Step>
+  <Step title="Write a page">
+    ```mdx
+    ---
+    title: Introduction
+    description: What this project does.
+    order: 1
+    ---
+
+    The first paragraph. No `# Title`: the layout draws it from the frontmatter.
+    ```
+
+    Run `pnpm dev` and open `/docs`.
+
+  </Step>
+</Steps>

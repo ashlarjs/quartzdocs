@@ -1,0 +1,140 @@
+// Docs navigation: a filter, then one collapsible group per section with its icon
+// and page count; the current page is marked on the group's rail. Built from free
+// AshlarUI parts in the style of AshlarUI's docs sidebar.
+
+import { useLocation } from "@solidjs/router";
+import { createMemo, createSignal, For, Show } from "solid-js";
+import { sidebarGroups, type SidebarGroup } from "../site.ts";
+import type { GroupIcon } from "../types.ts";
+import {
+  Collapsible,
+  CollapsiblePanel,
+  CollapsibleTrigger,
+} from "../ui/components/collapsible.tsx";
+import { ChevronDownIcon, FolderIcon, SearchIcon } from "../ui/icons/index.tsx";
+import { cn } from "../ui/lib/utils.ts";
+import { GROUP_ICONS } from "./icons.tsx";
+
+const GROUPS = sidebarGroups();
+const normalize = (p: string) => p.replace(/(.)\/+$/, "$1");
+
+function Group(props: {
+  group: SidebarGroup;
+  current: string;
+  query: string;
+  onNavigate?: () => void;
+}) {
+  const Icon = GROUP_ICONS[props.group.icon as GroupIcon] ?? FolderIcon;
+  const visible = createMemo(() => {
+    const q = props.query.trim().toLowerCase();
+    if (!q || props.group.title.toLowerCase().includes(q)) return props.group.pages;
+    return props.group.pages.filter((p) => p.title.toLowerCase().includes(q));
+  });
+  const [open, setOpen] = createSignal(true);
+  return (
+    <Show when={visible().length > 0}>
+      <Collapsible open={open() || !!props.query} onOpenChange={setOpen} class="flex flex-col">
+        <CollapsibleTrigger
+          chevron={false}
+          data-focus="fill"
+          class="group/trigger flex w-full gap-2.5 px-2 font-semibold hover:bg-secondary focus-key:bg-focus-highlight data-expanded:bg-transparent data-expanded:hover:bg-secondary"
+        >
+          <Icon class="size-4 shrink-0 text-muted-foreground" />
+          <span class="truncate">{props.group.title}</span>
+          <span class="rounded-full bg-secondary px-1.5 text-[11px] leading-4.5 font-medium tabular-nums text-muted-foreground">
+            {props.group.pages.length}
+          </span>
+          <ChevronDownIcon class="ms-auto size-3.5! shrink-0 -rotate-90 text-muted-foreground transition-transform duration-quick group-data-expanded/trigger:rotate-0 motion-reduce:transition-none" />
+        </CollapsibleTrigger>
+        <CollapsiblePanel>
+          <ul class="relative ms-4 mt-1 mb-2 flex flex-col border-s border-border ps-3">
+            <For each={visible()}>
+              {(page) => {
+                const here = () => props.current === page.url;
+                return (
+                  <li class="relative">
+                    <span
+                      aria-hidden="true"
+                      class={cn(
+                        "absolute -start-3.25 top-1.5 bottom-1.5 w-0.5 rounded-full bg-foreground transition-opacity duration-quick",
+                        here() ? "opacity-100" : "opacity-0",
+                      )}
+                    />
+                    <a
+                      href={page.url}
+                      aria-current={here() ? "page" : undefined}
+                      onClick={() => props.onNavigate?.()}
+                      class="flex h-8 items-center rounded-lg px-2 text-ui text-muted-foreground outline-none transition-colors duration-instant hover:text-foreground focus-key:text-foreground focus-key:focus-underline aria-[current=page]:font-medium aria-[current=page]:text-foreground"
+                    >
+                      <span class="truncate">{page.title}</span>
+                    </a>
+                  </li>
+                );
+              }}
+            </For>
+          </ul>
+        </CollapsiblePanel>
+      </Collapsible>
+    </Show>
+  );
+}
+
+/** The navigation list; also used inside the mobile drawer. */
+export function DocsNav(props: { onNavigate?: () => void; class?: string }) {
+  const location = useLocation();
+  const [query, setQuery] = createSignal("");
+  const current = () => normalize(location.pathname);
+  const empty = () =>
+    !!query().trim() &&
+    !GROUPS.some(
+      (g) =>
+        g.title.toLowerCase().includes(query().trim().toLowerCase()) ||
+        g.pages.some((p) => p.title.toLowerCase().includes(query().trim().toLowerCase())),
+    );
+  return (
+    <div class={cn("flex min-h-0 flex-1 flex-col", props.class)}>
+      <label class="mx-3 mt-1 flex h-9 shrink-0 items-center gap-2 rounded-lg px-2.5 text-ui text-muted-foreground hover:bg-secondary focus-key-within:bg-focus-highlight focus-key-within:text-foreground">
+        <SearchIcon class="size-4 shrink-0" />
+        <input
+          type="search"
+          value={query()}
+          onInput={(e) => setQuery(e.currentTarget.value)}
+          placeholder="Filter navigation"
+          aria-label="Filter navigation"
+          class="h-full min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
+        />
+      </label>
+      <Show when={empty()}>
+        <p role="status" class="px-6 pt-5 text-ui text-muted-foreground">
+          No pages match.
+        </p>
+      </Show>
+      <nav
+        aria-label="Docs"
+        class="scroll-fade-y mt-2 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3 pt-2 pb-6 [scrollbar-width:none]"
+      >
+        <For each={GROUPS}>
+          {(group) => (
+            <Group
+              group={group}
+              current={current()}
+              query={query()}
+              onNavigate={props.onNavigate}
+            />
+          )}
+        </For>
+      </nav>
+    </div>
+  );
+}
+
+export function Sidebar() {
+  return (
+    <aside
+      data-docs-sidebar
+      class="sticky top-14 hidden h-[calc(100svh-3.5rem)] w-60 shrink-0 flex-col md:flex lg:w-66"
+    >
+      <DocsNav />
+    </aside>
+  );
+}

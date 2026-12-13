@@ -1,0 +1,137 @@
+// Components every .mdx page renders with (wired by the quartzdocs() preset as
+// ashlar's `mdx.components`): heading anchors, code blocks with a copy button, and
+// the components pages use without importing them: <Callout>, <Steps>/<Step>,
+// <PmCommand>. After AshlarUI's docs site (components/astro/*.astro).
+
+import { slugify } from "ashlarjs/slug";
+import { Dynamic, type JSX } from "@solidjs/web";
+import type { ParentProps } from "solid-js";
+import { CodeCopyButton } from "./ui/components/code-block.tsx";
+import { CommandGroup } from "./ui/components/command-copy.tsx";
+import { AlertTriangleIcon, InfoIcon } from "./ui/icons/index.tsx";
+import { cn } from "./ui/lib/utils.ts";
+
+type Props = Record<string, unknown> & { children?: JSX.Element; id?: string; class?: string };
+
+function heading(tag: "h2" | "h3" | "h4") {
+  return (props: Props) => (
+    // A string tag must go through Dynamic: <Tag> would compile to a component call.
+    <Dynamic component={tag} {...props} class={cn("group/heading scroll-mt-20", props.class)}>
+      {props.children}
+      {props.id && (
+        <a href={`#${props.id}`} class="heading-anchor" aria-label="Link to this section">
+          #
+        </a>
+      )}
+    </Dynamic>
+  );
+}
+
+/** Shiki's <pre>, with a copy button in the corner. */
+function Pre(props: Props) {
+  let pre: HTMLPreElement | undefined;
+  return (
+    <figure data-slot="code-block" class="not-typeset relative overflow-hidden rounded-xl bg-shell">
+      <div class="absolute end-1.5 top-1.5 z-10">
+        <CodeCopyButton value={() => pre?.textContent ?? ""} label="Copy code" />
+      </div>
+      <pre
+        ref={(el) => (pre = el)}
+        {...props}
+        class={cn(props.class, "overflow-x-auto px-4 py-3.5 pe-12")}
+      >
+        {props.children}
+      </pre>
+    </figure>
+  );
+}
+
+export function Callout(props: ParentProps<{ title?: string; type?: "info" | "warning" }>) {
+  return (
+    <div
+      data-slot="callout"
+      class={cn(
+        "flex gap-3 rounded-xl px-4 py-3.5 text-ui",
+        props.type === "warning" ? "bg-warning-subtle" : "bg-surface-sunken shadow-well",
+      )}
+    >
+      {props.type === "warning" ? (
+        <AlertTriangleIcon class="mt-0.5 size-4 shrink-0 text-warning-text" />
+      ) : (
+        <InfoIcon class="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+      )}
+      <div class="flex min-w-0 flex-col gap-1 [&_a]:font-medium [&_a]:underline [&_a]:underline-offset-2 [&_code]:rounded-sm [&_code]:bg-fill-hover [&_code]:px-1 [&_code]:font-mono [&_code]:text-[0.92em]">
+        {props.title && <span class="font-medium">{props.title}</span>}
+        <div class="text-muted-foreground [&_p]:m-0">{props.children}</div>
+      </div>
+    </div>
+  );
+}
+
+/** Numbered steps; wrap <Step title="…"> children. The counter and rail are CSS. */
+export function Steps(props: ParentProps) {
+  return (
+    <ol data-slot="steps" class="steps flex flex-col gap-10">
+      {props.children}
+    </ol>
+  );
+}
+
+export function Step(props: ParentProps<{ title: string; id?: string }>) {
+  const id = () => props.id ?? slugify(props.title);
+  return (
+    <li class="step relative flex flex-col gap-3 ps-10">
+      <h3
+        id={id()}
+        class="group/heading flex scroll-mt-20 items-center gap-2 text-lg font-semibold tracking-tight"
+      >
+        {props.title}
+        <a href={`#${id()}`} class="heading-anchor" aria-label="Link to this section">
+          #
+        </a>
+      </h3>
+      <div class="typeset flex flex-col gap-4 [&>*]:my-0">{props.children}</div>
+    </li>
+  );
+}
+
+const MANAGERS = ["pnpm", "npm", "yarn", "bun"] as const;
+type Manager = (typeof MANAGERS)[number];
+
+/** Rewrite a pnpm command for another package manager. */
+function convert(cmd: string, pm: Manager): string {
+  if (pm === "pnpm") return cmd;
+  const dlx = { npm: "npx", yarn: "yarn dlx", bun: "bunx --bun" }[pm];
+  const add = { npm: "npm install", yarn: "yarn add", bun: "bun add" }[pm];
+  const create = { npm: "npm create", yarn: "yarn create", bun: "bun create" }[pm];
+  return cmd
+    .replace(/^pnpm dlx /, `${dlx} `)
+    .replace(/^pnpm create /, `${create} `)
+    .replace(/^pnpm add -D /, `${add} -D `)
+    .replace(/^pnpm add /, `${add} `)
+    .replace(/^pnpm install$/, `${pm} install`)
+    .replace(/^pnpm /, pm === "npm" ? "npm run " : `${pm} `);
+}
+
+/** A shell command with pnpm / npm / yarn / bun tabs; the choice is shared across the site. */
+export function PmCommand(props: { command: string }) {
+  return (
+    <CommandGroup
+      data-slot="pm-command"
+      class="not-typeset bg-shell shadow-none [&_[role=tabpanel]>div]:bg-transparent [&_[role=tabpanel]>div]:shadow-none"
+      storageKey="package-manager"
+      items={MANAGERS.map((m) => ({ value: m, command: convert(props.command, m) }))}
+    />
+  );
+}
+
+export const components = {
+  h2: heading("h2"),
+  h3: heading("h3"),
+  h4: heading("h4"),
+  pre: Pre,
+  Callout,
+  Steps,
+  Step,
+  PmCommand,
+};

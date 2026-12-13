@@ -1,0 +1,23 @@
+---
+title: AshlarUI
+description: How Quartzdocs carries the AshlarUI components it draws with.
+group: Reference
+order: 4
+---
+
+AshlarUI is copied into a project, not installed: a project adds the components it uses
+to its own source, the way the AshlarUI registry hands them out. Quartzdocs does the same.
+Its interface uses a set of AshlarUI components (button, command, drawer, menu, outline
+and a few more), copied with everything they import into `quartzdocs/src/ui`.
+
+## Updating
+
+`pnpm sync:ashlar-ui` copies them again from an AshlarUI checkout and records its branch
+and commit in `src/ui/source.json`. The copies are never edited by hand, so a sync is the
+only change they see.
+
+## Theme
+
+The stylesheet carries AshlarUI's tokens and Tailwind theme. Your own components can use
+the same utilities: `bg-shell`, `text-muted-foreground`, `rounded-control-md`, the `ui`
+type sizes and the `focus-key` variants.

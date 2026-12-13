@@ -1,0 +1,426 @@
+import { Tabs as KTabs } from "@kobalte/core/tabs";
+import type { JSX } from "@solidjs/web";
+import { For, Show, createContext, createEffect, createSignal, omit, onCleanup, onSettled, useContext } from "solid-js";
+import { animate } from "motion";
+import { CheckIcon, CopyIcon, FileIcon } from "../icons";
+import { cn } from "../lib/utils";
+import { DURATION, EASE_OUT, FADE_REDUCED, reducedMotion } from "../lib/motion";
+import { ScrollArea } from "./scroll-area";
+
+/*
+ * Code surfaces. Pass `code` and `language` and the block highlights itself with shiki in the
+ * browser (plain text until it loads), or pass `html` that was highlighted at build time. Dual-theme
+ * output (light and dark colour custom properties on the spans) follows the `.dark` class; `.line`
+ * spans get numbers, highlight and diff fills. CodeGroup puts several blocks behind tabs in one frame.
+ */
+
+/** Copies text and reports `copied` for a moment afterwards. */
+export function useCopy(timeout = 1600) {
+  const [copied, setCopied] = createSignal(false);
+  let timer: number | undefined;
+  onCleanup(() => clearTimeout(timer));
+  async function copy(text: string) {
+    try {
+      await navigator.clipboard?.writeText(text);
+    } catch {
+      return false;
+    }
+    setCopied(true);
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => setCopied(false), timeout);
+    return true;
+  }
+  return { copied, copy };
+}
+
+/**
+ * Swaps one glyph for another with a short blur; a plain fade under reduced motion.
+ * Returns the ref; call it while rendering, since a ref callback cannot create effects.
+ */
+function swapIn() {
+  let el: HTMLElement | undefined;
+  onSettled(() => {
+    if (!el) return;
+    const a = reducedMotion()
+      ? animate(el, { opacity: [0, 1] }, FADE_REDUCED)
+      : animate(el, { opacity: [0, 1], scale: [0.25, 1], filter: ["blur(4px)", "blur(0px)"] }, { duration: DURATION.quick, ease: EASE_OUT });
+    return () => a.stop();
+  });
+  return (node: HTMLElement) => {
+    el = node;
+  };
+}
+
+export type CodeCopyButtonProps = {
+  value: string | (() => string);
+  class?: string;
+  /** Accessible name. Default "Copy code". */
+  label?: string;
+  onCopy?: (text: string) => void;
+};
+
+/** Small icon button that swaps to a check after copying, and announces it. */
+export function CodeCopyButton(props: CodeCopyButtonProps) {
+  const { copied, copy } = useCopy();
+  let first = true;
+  return (
+    <button
+      type="button"
+      data-slot="code-copy-button"
+      data-copied={copied() ? "" : undefined}
+      aria-label={copied() ? "Copied" : (props.label ?? "Copy code")}
+      onClick={async (e) => {
+        e.stopPropagation();
+        const text = typeof props.value === "function" ? props.value() : props.value;
+        if (await copy(text)) props.onCopy?.(text);
+      }}
+      class={cn(
+        "relative grid size-7 shrink-0 cursor-pointer place-items-center rounded-control text-muted-foreground transition-colors duration-quick ease-out outline-none after:absolute after:-inset-1 hover:bg-accent hover:text-foreground focus-key:focus-border data-copied:text-success-text pointer-coarse:after:-inset-2",
+        props.class,
+      )}
+    >
+      {/* Keyed on a truthy string so the icon remounts (and animates) on every change, false included. */}
+      <Show when={copied() ? "copied" : "idle"} keyed>
+        {(state) => {
+          const skip = first;
+          first = false;
+          return (
+            <span ref={skip ? undefined : swapIn()} class="grid place-items-center">
+              {state === "copied" ? <CheckIcon class="size-3.5" /> : <CopyIcon class="size-3.5" />}
+            </span>
+          );
+        }}
+      </Show>
+      <span class="sr-only" aria-live="polite">
+        {copied() ? "Copied" : ""}
+      </span>
+    </button>
+  );
+}
+
+/** Text of the code inside `el` (line numbers are CSS, so they never end up in the copy). */
+function codeText(el: Element | null | undefined) {
+  const code = el?.querySelector("pre") ?? el;
+  return (code?.textContent ?? "").replace(/\n$/, "");
+}
+
+/** Styles for the highlighted <pre>: lines, numbers, marks and the two token colour sets. */
+const contentClass = cn(
+  "font-mono text-ui leading-[1.65] text-foreground",
+  "[&_pre]:m-0 [&_pre]:w-max [&_pre]:min-w-full [&_pre]:bg-transparent! [&_pre]:py-3 [&_pre]:font-[inherit] [&_pre]:[tab-size:2]",
+  "[&_pre:not(:has(.line))]:px-4 [&_code]:block [&_code]:font-[inherit]",
+  "[&_.line]:inline-block [&_.line]:min-h-[1lh] [&_.line]:min-w-full [&_.line]:px-4",
+  // Token colours: light by default, dark under .dark.
+  "[&_.shiki]:text-(--shiki-light) [&_.shiki_span]:text-(--shiki-light)",
+  "dark:[&_.shiki]:text-(--shiki-dark)! dark:[&_.shiki_span]:text-(--shiki-dark)!",
+  // Marked lines and words: neutral fills with a hairline edge.
+  "[&_.line.highlighted]:bg-foreground/6 [&_.line.highlighted]:shadow-[inset_2px_0_0_var(--border-strong)]",
+  "[&_.line.diff.add]:bg-success/10 [&_.line.diff.add]:shadow-[inset_2px_0_0_var(--success)]",
+  "[&_.line.diff.remove]:bg-destructive/10 [&_.line.diff.remove]:shadow-[inset_2px_0_0_var(--destructive)]",
+  "[&_.has-focused_.line:not(.focused)]:opacity-50",
+  "[&_.highlighted-word]:rounded-2xs [&_.highlighted-word]:bg-foreground/8",
+  // Line numbers (CSS counters, so copying skips them).
+  "data-line-numbers:[&_code]:[counter-reset:line] data-line-numbers:[&_pre:not(:has(code))]:[counter-reset:line]",
+  "data-line-numbers:[&_.line]:before:mr-4 data-line-numbers:[&_.line]:before:inline-block data-line-numbers:[&_.line]:before:w-(--code-gutter) data-line-numbers:[&_.line]:before:text-right data-line-numbers:[&_.line]:before:text-fg-tertiary data-line-numbers:[&_.line]:before:tabular-nums data-line-numbers:[&_.line]:before:content-[counter(line)] data-line-numbers:[&_.line]:before:select-none data-line-numbers:[&_.line]:before:[counter-increment:line]",
+  "data-line-numbers:[&_.line.highlighted]:before:text-foreground",
+  // Wrap long lines instead of scrolling.
+  "data-wrap:[&_pre]:w-auto data-wrap:[&_pre]:whitespace-pre-wrap data-wrap:[&_pre]:break-words",
+);
+
+function escapeHtml(s: string) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+/** Plain `<pre>` with `.line` spans, shown until shiki has loaded (and when highlighting fails). */
+function plainHtml(code: string, highlight: Set<number>) {
+  const lines = code.replace(/\n$/, "").split("\n");
+  const body = lines.map((l, i) => `<span class="line${highlight.has(i + 1) ? " highlighted" : ""}">${escapeHtml(l)}</span>`).join("\n");
+  return `<pre class="shiki" tabindex="-1"><code>${body}</code></pre>`;
+}
+
+/** Highlights with shiki, loaded on first use so pages without code blocks never fetch it. */
+async function highlight(code: string, lang: string, lines: Set<number>) {
+  const { codeToHtml, bundledLanguages } = await import("shiki");
+  return codeToHtml(code.replace(/\n$/, ""), {
+    lang: lang in bundledLanguages ? lang : "text",
+    themes: { light: "github-light", dark: "github-dark" },
+    defaultColor: false,
+    transformers: [
+      {
+        pre(node) {
+          delete node.properties.tabindex;
+        },
+        line(node, line) {
+          if (lines.has(line)) this.addClassToHast(node, "highlighted");
+        },
+      },
+    ],
+  });
+}
+
+const CodeGroupContext = createContext<{ register: (tab: GroupTab) => void; unregister: (value: string) => void } | null>(null);
+type GroupTab = { value: string; label: JSX.Element; icon?: JSX.Element };
+
+export type CodeBlockProps = Omit<JSX.HTMLAttributes<HTMLElement>, "title" | "children"> & {
+  /** The code. Highlighted with shiki in the browser for `language`; copied exactly as given. */
+  code?: string;
+  /** Language for highlighting (`tsx`, `bash`, `json` …), also named in the title bar. */
+  language?: string;
+  /** Hide the title bar while keeping syntax highlighting, e.g. under a separate toolbar. */
+  showHeader?: boolean;
+  /** Title bar text, usually a file name. Also the tab label inside a CodeGroup. */
+  title?: JSX.Element;
+  /** Title bar icon; `false` hides it. Default: a file icon when `title` looks like a file name. */
+  icon?: JSX.Element | false;
+  /** Pre-highlighted markup (a whole `<pre>`) from build time. Rendered as is: pass trusted output only. */
+  html?: string;
+  /** Number the lines. */
+  lineNumbers?: boolean;
+  /** Lines to mark, counted from 1. */
+  highlightLines?: number[];
+  /** Wrap long lines instead of scrolling horizontally. */
+  wrap?: boolean;
+  /** Show the copy button. Default true. */
+  copyable?: boolean;
+  /** Called after the code was copied, e.g. to show a toast. */
+  onCopy?: (code: string) => void;
+  /** Max height of the code area before it scrolls (px or any CSS length). */
+  maxHeight?: number | string;
+};
+
+function titleIcon(title: JSX.Element, icon: JSX.Element | false | undefined) {
+  if (icon === false) return null;
+  if (icon) return icon;
+  return typeof title === "string" && /\.[\w-]+$/.test(title) ? <FileIcon /> : null;
+}
+
+/** The scrolling code area shared by CodeBlock and CodeGroup. */
+function CodeBlockContent(props: Pick<CodeBlockProps, "code" | "language" | "html" | "lineNumbers" | "highlightLines" | "wrap" | "maxHeight"> & { class?: string; ref?: (el: HTMLDivElement) => void }) {
+  const lines = () => new Set(props.highlightLines ?? []);
+  const [html, setHtml] = createSignal<string>(props.html ?? plainHtml(props.code ?? "", lines()));
+  const gutter = () => Math.max(2, String((props.code ?? "").replace(/\n$/, "").split("\n").length).length);
+
+  createEffect(
+    () => [props.html, props.code, props.language, props.highlightLines] as const,
+    ([pre, code, lang]) => {
+      if (pre !== undefined) {
+        setHtml(pre);
+        return;
+      }
+      const set = lines();
+      setHtml(plainHtml(code ?? "", set));
+      if (!lang || code === undefined) return;
+      let live = true;
+      highlight(code, lang, set).then(
+        (out) => live && setHtml(out),
+        () => {},
+      );
+      return () => {
+        live = false;
+      };
+    },
+  );
+
+  return (
+    <ScrollArea orientation={props.wrap ? "vertical" : "both"} maxHeight={props.maxHeight} class={cn("rounded-[inherit]", props.class)}>
+      <div
+        ref={props.ref}
+        dir="ltr"
+        data-slot="code-block-content"
+        data-line-numbers={props.lineNumbers ? "" : undefined}
+        data-wrap={props.wrap ? "" : undefined}
+        style={{ "--code-gutter": `${gutter()}ch` }}
+        class={contentClass}
+        innerHTML={html()}
+      />
+    </ScrollArea>
+  );
+}
+
+/**
+ * Frame for code: optional title bar with file icon, language label and copy button; without a
+ * title or language the copy button floats on hover.
+ */
+export function CodeBlock(props: CodeBlockProps) {
+  const rest = omit(props, "class", "code", "language", "showHeader", "title", "icon", "html", "lineNumbers", "highlightLines", "wrap", "copyable", "onCopy", "maxHeight");
+  const group = useContext(CodeGroupContext);
+  let content: HTMLDivElement | undefined;
+  const header = () => props.showHeader !== false && (props.title !== undefined || props.language !== undefined);
+  const copyValue = () => props.code?.replace(/\n$/, "") ?? codeText(content);
+  const body = (cls: string) => (
+    <CodeBlockContent
+      ref={(el) => (content = el)}
+      code={props.code}
+      language={props.language}
+      html={props.html}
+      lineNumbers={props.lineNumbers}
+      highlightLines={props.highlightLines}
+      wrap={props.wrap}
+      maxHeight={props.maxHeight}
+      class={cls}
+    />
+  );
+
+  // Inside a CodeGroup the group owns the frame, tabs and copy button.
+  if (group) {
+    const value = typeof props.title === "string" ? props.title : (props.language ?? "Code");
+    group.register({ value, label: props.title ?? props.language ?? "Code", icon: titleIcon(props.title, props.icon) ?? undefined });
+    onCleanup(() => group.unregister(value));
+    return (
+      <KTabs.Content value={value} class="outline-none focus-key:focus-border">
+        <div class="min-w-0 overflow-hidden rounded-inner bg-card shadow-raised">{body("rounded-inner")}</div>
+      </KTabs.Content>
+    );
+  }
+
+  return (
+    <Show
+      when={header()}
+      fallback={
+        <figure
+          data-slot="code-block"
+          class={cn(
+            "group/code relative m-0 frame-xl frame-inset-1.5 overflow-hidden bg-code text-ui text-foreground shadow-raised",
+            props.copyable !== false && "pointer-coarse:[&>[data-slot=scroll-area]]:me-11",
+            props.class,
+          )}
+          {...rest}
+        >
+          <Show when={props.copyable !== false}>
+            <div class="absolute end-2 top-2 z-10 rounded-inner bg-code/80 opacity-0 backdrop-blur-sm transition-opacity duration-quick group-focus-within/code:opacity-100 group-hover/code:opacity-100 pointer-coarse:opacity-100">
+              <CodeCopyButton class="rounded-inner" value={copyValue} onCopy={props.onCopy} />
+            </div>
+          </Show>
+          {body("rounded-[inherit]")}
+        </figure>
+      }
+    >
+      <figure
+        data-slot="code-block"
+        class={cn("group/code relative m-0 flex flex-col gap-1.5 frame-xl frame-p-1.5 overflow-hidden bg-surface-sunken text-ui text-foreground shadow-border", props.class)}
+        {...rest}
+      >
+        <figcaption data-slot="code-block-header" class="flex h-7 items-center justify-between gap-2">
+          <span
+            dir="auto"
+            title={typeof props.title === "string" ? props.title : undefined}
+            class="inline-flex h-7 min-w-0 items-center gap-1.5 rounded-inner bg-card px-3 font-mono text-ui-sm font-medium text-foreground shadow-raised [&_svg]:size-3.5 [&_svg]:shrink-0 [&_svg]:text-muted-foreground"
+          >
+            {titleIcon(props.title, props.icon)}
+            <span class="truncate">{props.title ?? props.language}</span>
+          </span>
+          <div class="flex shrink-0 items-center gap-1.5">
+            <Show when={props.language !== undefined && props.title !== undefined}>
+              <span class="rounded-control-sm bg-muted px-2 py-0.5 font-mono text-ui-2xs text-muted-foreground shadow-chip">{props.language}</span>
+            </Show>
+            <Show when={props.copyable !== false}>
+              <CodeCopyButton class="rounded-inner" value={copyValue} onCopy={props.onCopy} />
+            </Show>
+          </div>
+        </figcaption>
+        <div class="min-w-0 overflow-hidden rounded-inner bg-card shadow-raised">{body("rounded-inner")}</div>
+      </figure>
+    </Show>
+  );
+}
+
+/** Same-tab broadcast so every CodeGroup with one storageKey switches together. */
+export const CODE_GROUP_EVENT = "code-group-change";
+export type CodeGroupChangeDetail = { storageKey: string; value: string };
+
+export type CodeGroupProps = Omit<JSX.HTMLAttributes<HTMLDivElement>, "onChange"> & {
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
+  /** Remember the picked tab in localStorage under this key and keep groups with the same key in sync. */
+  storageKey?: string;
+  /** Show the copy button. Default true. */
+  copyable?: boolean;
+};
+
+/** Several CodeBlocks behind tabs in one frame; each block's `title` labels its tab and is its value. */
+export function CodeGroup(props: CodeGroupProps) {
+  const rest = omit(props, "class", "value", "defaultValue", "onValueChange", "storageKey", "copyable", "children");
+  // Each CodeBlock registers its tab while it renders, inside its own component scope.
+  const [tabs, setTabs] = createSignal<GroupTab[]>([], { ownedWrite: true });
+  const [internal, setInternal] = createSignal<string | undefined>(props.defaultValue);
+  const current = () => {
+    const values = tabs().map((t) => t.value);
+    const v = props.value ?? internal();
+    return v && values.includes(v) ? v : values[0];
+  };
+  let root!: HTMLDivElement;
+
+  const ctx = {
+    register: (tab: GroupTab) => setTabs((list) => (list.some((t) => t.value === tab.value) ? list : [...list, tab])),
+    unregister: (value: string) => setTabs((list) => list.filter((t) => t.value !== value)),
+  };
+
+  function select(next: string) {
+    setInternal(next);
+    props.onValueChange?.(next);
+    const key = props.storageKey;
+    if (!key) return;
+    try {
+      localStorage.setItem(key, next);
+    } catch {
+      // Storage can be unavailable (private mode, sandboxed iframes).
+    }
+    window.dispatchEvent(new CustomEvent<CodeGroupChangeDetail>(CODE_GROUP_EVENT, { detail: { storageKey: key, value: next } }));
+  }
+
+  onSettled(() => {
+    const key = props.storageKey;
+    if (!key) return;
+    try {
+      const stored = localStorage.getItem(key);
+      if (stored) setInternal(stored);
+    } catch {
+      // Storage can be unavailable.
+    }
+    const onChange = (e: Event) => {
+      const detail = (e as CustomEvent<CodeGroupChangeDetail>).detail;
+      if (detail?.storageKey === key) setInternal(detail.value);
+    };
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === key && e.newValue) setInternal(e.newValue);
+    };
+    window.addEventListener(CODE_GROUP_EVENT, onChange);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener(CODE_GROUP_EVENT, onChange);
+      window.removeEventListener("storage", onStorage);
+    };
+  });
+
+  return (
+    <div
+      ref={root}
+      data-slot="code-group"
+      class={cn("group/code relative frame-xl frame-p-1.5 overflow-hidden bg-surface-sunken text-ui text-foreground shadow-border", props.class)}
+      {...rest}
+    >
+      <KTabs value={current()} onChange={select} class="flex flex-col gap-1.5">
+        <div data-slot="code-group-header" class="flex h-7 items-center justify-between gap-2">
+          <KTabs.List class="flex min-w-0 shrink items-center gap-0.5 overflow-x-auto scrollbar-none">
+            <For each={tabs()}>
+              {(t) => (
+                <KTabs.Trigger
+                  value={t.value}
+                  class="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-inner px-3 font-mono text-ui-sm text-muted-foreground outline-none transition-colors hover:text-foreground focus-key:focus-border data-selected:bg-card data-selected:text-foreground data-selected:shadow-raised [&_svg]:size-3.5"
+                >
+                  {t.icon}
+                  {t.label}
+                </KTabs.Trigger>
+              )}
+            </For>
+          </KTabs.List>
+          <Show when={props.copyable !== false}>
+            <CodeCopyButton class="rounded-inner" value={() => codeText(root.querySelector('[role="tabpanel"] [data-slot="code-block-content"]'))} />
+          </Show>
+        </div>
+        <CodeGroupContext value={ctx}>{props.children}</CodeGroupContext>
+      </KTabs>
+    </div>
+  );
+}

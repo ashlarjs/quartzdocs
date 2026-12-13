@@ -1,0 +1,167 @@
+/*
+ * Motion tokens. Short by default: anything a person waits for stays under a quarter second, and exits
+ * run a little faster than entrances. Each component uses one eye-catching motion at most.
+ */
+@theme {
+  /* The one easing for movement: strong deceleration, no overshoot. */
+  --ease-ash: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Only for a pop: a small overshoot, never on movement across the screen. */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* Panels that travel a long way (drawer, sheet): fast start, a long soft landing. */
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  /* Asymmetric exit: gets out of the way. */
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  /* Hover and press colours, a pressed button's dip. */
+  --duration-instant: 120ms;
+  /* Fades, a chevron turning, a tooltip appearing. */
+  --duration-quick: 160ms;
+  /* Menus and popovers opening, a highlight gliding, a branch folding open. */
+  --duration-standard: 220ms;
+  /* Larger morphs: a card moving to its new place, a panel resizing. */
+  --duration-calm: 320ms;
+  /* Entrances of whole lists, staggered 30–60ms per item with --stagger. */
+  --duration-slow: 420ms;
+
+  /* Rise: new content fades in from 4px below (messages, rows, cards). */
+  --animate-rise: ash-rise var(--duration-standard) var(--ease-ash) both;
+  /* Pop: something chosen settles with a small overshoot (a picked day, a star). */
+  --animate-pop: ash-pop var(--duration-standard) var(--ease-spring) both;
+  /* Reveal: disclosed content drops 4px into place and sharpens from a 4px blur (accordion, collapsible). */
+  --animate-reveal: ash-reveal var(--duration-calm) var(--ease-ash) both;
+  /* Roll in: a value that changed in place (a select's label) rises into its slot from below, sharpening. */
+  --animate-roll-in: ash-roll-in 180ms var(--ease-ash) both;
+  /* Sheen: a soft light sweeps across grey placeholders while loading. */
+  --animate-sheen: ash-sheen 1.6s linear infinite;
+  /* Twinkle: work in progress, cells pulsing in a diagonal wave (delay via --stagger). */
+  --animate-twinkle: ash-twinkle 1.2s var(--ease-ash) infinite;
+
+  @keyframes ash-rise {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+  @keyframes ash-pop {
+    from {
+      opacity: 0;
+      transform: scale(0.86);
+    }
+  }
+  @keyframes ash-reveal {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+      filter: blur(4px);
+    }
+  }
+  @keyframes ash-roll-in {
+    from {
+      opacity: 0;
+      transform: translateY(70%);
+      filter: blur(2px);
+    }
+  }
+  @keyframes ash-sheen {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: -100% 0;
+    }
+  }
+  @keyframes ash-twinkle {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.2;
+    }
+  }
+}
+
+/* Tailwind has no duration namespace in @theme, so each token gets its own utility. */
+@utility duration-instant {
+  transition-duration: var(--duration-instant);
+  animation-duration: var(--duration-instant);
+}
+@utility duration-quick {
+  transition-duration: var(--duration-quick);
+  animation-duration: var(--duration-quick);
+}
+@utility duration-standard {
+  transition-duration: var(--duration-standard);
+  animation-duration: var(--duration-standard);
+}
+@utility duration-calm {
+  transition-duration: var(--duration-calm);
+  animation-duration: var(--duration-calm);
+}
+@utility duration-slow {
+  transition-duration: var(--duration-slow);
+  animation-duration: var(--duration-slow);
+}
+
+/* Stagger: set --stagger to an item's index; each item waits --stagger-step (40ms) more than the last. */
+@utility stagger {
+  animation-delay: calc(var(--stagger, 0) * var(--stagger-step, 40ms));
+}
+
+/* The sheen gradient. Pair with animate-sheen on a placeholder block. */
+@utility sheen {
+  background-image: linear-gradient(
+    90deg,
+    var(--color-muted) 0%,
+    color-mix(in oklab, var(--color-muted), var(--color-foreground) 6%) 50%,
+    var(--color-muted) 100%
+  );
+  background-size: 200% 100%;
+}
+
+/* Exits hold their last frame. A closing part is kept mounted until its exit animation ends
+ * (lib/presence), then removed; without this it springs back to full opacity and size for a
+ * frame or two in between, which reads as a flash, or as closing twice. */
+[data-closed],
+[data-closing],
+[data-closed] > *,
+[data-closing] > * {
+  --tw-animation-fill-mode: forwards;
+}
+
+/* Reduced motion: keep only the change of state, a fade at most. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise,
+  .animate-pop,
+  .animate-reveal,
+  .animate-roll-in {
+    animation-name: ash-fade;
+  }
+  .animate-sheen,
+  .animate-twinkle,
+  .glow-orbit {
+    animation: none !important;
+  }
+}
+
+/* GlowBorder's light: an iridescent band, the same in both themes. Read from inline styles, so
+ * it lives on :root rather than in @theme (which only emits variables a class uses). */
+:root {
+  --glow-1: oklch(85.5% 0.125 181.1);
+  --glow-2: oklch(74.5% 0.125 230.5);
+  --glow-3: oklch(63.4% 0.234 347.4);
+  --glow-4: oklch(86.9% 0.196 160.3);
+}
+
+/* GlowBorder: a dash travelling round a path normalised to 100 units. */
+@keyframes ash-glow-orbit {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+@keyframes ash-fade {
+  from {
+    opacity: 0;
+  }
+}

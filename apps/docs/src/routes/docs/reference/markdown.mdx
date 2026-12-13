@@ -1,0 +1,28 @@
+---
+title: Markdown for agents
+description: The Markdown copy of every page, llms.txt and llms-full.txt.
+group: Reference
+order: 2
+---
+
+Assistants read docs better as Markdown than as HTML. Quartzdocs writes three kinds of
+file next to the pages, at build time and in dev:
+
+| File             | Holds                                                  |
+| ---------------- | ------------------------------------------------------ |
+| `/docs/page.md`  | One page: its title, description and body as written   |
+| `/llms.txt`      | The site and a link to every page's Markdown, by group |
+| `/llms-full.txt` | Every page in one file                                 |
+
+They follow [llms.txt](https://llmstxt.org). Set `siteUrl` so the links in llms.txt are
+absolute.
+
+## Copy page
+
+The **Copy page** button beside each title copies the page's Markdown. Its menu opens the
+Markdown, or starts a ChatGPT or Claude conversation about the page.
+
+## What is left out
+
+MDX `import` and `export` lines are code, not content, and are dropped. Components stay as
+they are written, so `<Callout title="Note">` reads as a tag with its text inside.

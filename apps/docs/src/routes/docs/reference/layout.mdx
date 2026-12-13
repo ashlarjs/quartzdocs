@@ -1,0 +1,37 @@
+---
+title: Layout components
+description: The parts of a Quartzdocs site, for pages outside the docs folder.
+group: Reference
+order: 3
+---
+
+`quartzdocs` exports the parts its layout is made of, for a home page or any page outside
+the docs folder.
+
+| Export        | What it is                                                   |
+| ------------- | ------------------------------------------------------------ |
+| `DocsLayout`  | Header, sidebar and the article frame: the docs layout route |
+| `DocsShell`   | Header and sidebar around anything, with no article frame    |
+| `SiteHeader`  | The header alone: mark, links, search, GitHub and theme      |
+| `Search`      | The search button and its ⌘K dialog                          |
+| `ThemeToggle` | The light and dark switch                                    |
+| `ThemeScript` | The pre-paint theme script, for the document's head          |
+
+```tsx
+// src/routes/index.tsx: a home page with the site header
+import { SiteHeader } from "quartzdocs";
+
+export default function Home() {
+  return (
+    <>
+      <SiteHeader />
+      <main>…</main>
+    </>
+  );
+}
+```
+
+## The site index
+
+`pages`, `pageAt(pathname)`, `sidebarGroups()` and `neighbours(pathname)` give the page
+data the layout uses: title, description, group, order and headings of every page.

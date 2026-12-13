@@ -1,0 +1,70 @@
+---
+title: Components
+description: Callouts, steps, package manager commands and code blocks, without imports.
+group: Writing
+order: 2
+---
+
+These are available in every page without an import.
+
+## Callout
+
+<Callout title="Good to know">A callout holds a note the reader should not miss.</Callout>
+
+<Callout type="warning" title="Careful">
+  The warning kind is for things that break.
+</Callout>
+
+```mdx
+<Callout title="Good to know">A callout holds a note the reader should not miss.</Callout>
+
+<Callout type="warning" title="Careful">
+  The warning kind is for things that break.
+</Callout>
+```
+
+## Steps
+
+<Steps>
+  <Step title="Install">Each step is numbered, with a rail to the next.</Step>
+  <Step title="Configure">Its title is a heading, with an anchor link.</Step>
+</Steps>
+
+```mdx
+<Steps>
+  <Step title="Install">Each step is numbered, with a rail to the next.</Step>
+  <Step title="Configure">Its title is a heading, with an anchor link.</Step>
+</Steps>
+```
+
+## Package manager commands
+
+<PmCommand command="pnpm add quartzdocs" />
+
+Write the command for pnpm; the tabs rewrite it for npm, yarn and bun. The reader's choice
+is remembered and shared by every command on the site.
+
+```mdx
+<PmCommand command="pnpm add quartzdocs" />
+```
+
+## Code blocks
+
+Fenced code is highlighted at build time, in a light and a dark theme, and gets a copy
+button.
+
+```ts
+export function greet(name: string) {
+  return `Hello, ${name}`;
+}
+```
+
+## Your own components
+
+An `.mdx` page can import any Solid component and render it live:
+
+```mdx
+import { Counter } from "../../components/counter";
+
+<Counter initial={3} />
+```
