@@ -61,12 +61,20 @@ function Pager(props: { prev?: DocsPage; next?: DocsPage }) {
 const corner =
   "pointer-events-none absolute -top-[3.5px] hidden size-[7px] border border-border-strong bg-background lg:block";
 
+export type DocsShellProps = {
+  /**
+   * Replaces what the sidebar column holds (from md up; the mobile drawer keeps DocsNav). Build it
+   * from `sidebarGroups()`; `GROUP_ICONS` has the group icons.
+   */
+  sidebar?: JSX.Element;
+};
+
 /**
  * Header and sidebar around any docs content, with no article frame. With
  * `layout: "centered"` they sit in one centred frame (--docs-frame wide) with
  * hairline rails and corner marks.
  */
-export function DocsShell(props: ParentProps) {
+export function DocsShell(props: ParentProps & DocsShellProps) {
   const centered = config.layout === "centered";
   return (
     <div data-docs-layout={config.layout} class="min-h-svh bg-background">
@@ -82,7 +90,7 @@ export function DocsShell(props: ParentProps) {
           <span aria-hidden="true" class={`${corner} -start-[4px]`} />
           <span aria-hidden="true" class={`${corner} -end-[4px]`} />
         </Show>
-        <Sidebar />
+        <Sidebar>{props.sidebar}</Sidebar>
         <main data-docs-main class="min-w-0 flex-1 bg-background">
           {props.children}
         </main>
@@ -91,7 +99,7 @@ export function DocsShell(props: ParentProps) {
   );
 }
 
-export function DocsLayout(props: ParentProps & { children?: JSX.Element }) {
+export function DocsLayout(props: ParentProps & DocsShellProps) {
   const location = useLocation();
   const page = createMemo(() => pageAt(location.pathname));
   const meta = createMemo(() => pageMeta(location.pathname));
@@ -107,7 +115,7 @@ export function DocsLayout(props: ParentProps & { children?: JSX.Element }) {
   const fullTitle = () => (page()?.title ? `${page()!.title} · ${config.title}` : config.title);
 
   return (
-    <DocsShell>
+    <DocsShell sidebar={props.sidebar}>
       <Title>{fullTitle()}</Title>
       <Show when={meta().description || config.description}>
         {(d) => <Meta name="description" content={d()} />}

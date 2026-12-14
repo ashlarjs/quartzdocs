@@ -1,4 +1,5 @@
-export { DocsLayout, DocsShell } from "./components/docs-layout.tsx";
+export { DocsLayout, DocsShell, type DocsShellProps } from "./components/docs-layout.tsx";
+export { GROUP_ICONS } from "./components/icons.tsx";
 export { SiteHeader } from "./components/header.tsx";
 export { DocsNav, Sidebar } from "./components/sidebar.tsx";
 export { Search } from "./components/search.tsx";

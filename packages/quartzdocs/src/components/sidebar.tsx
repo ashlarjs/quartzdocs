@@ -3,6 +3,7 @@
 // AshlarUI parts in the style of AshlarUI's docs sidebar.
 
 import { useLocation } from "@solidjs/router";
+import type { JSX } from "@solidjs/web";
 import { createMemo, createSignal, For, Show } from "solid-js";
 import { sidebarGroups, type SidebarGroup } from "../site.ts";
 import type { GroupIcon } from "../types.ts";
@@ -128,13 +129,14 @@ export function DocsNav(props: { onNavigate?: () => void; class?: string }) {
   );
 }
 
-export function Sidebar() {
+/** The docs sidebar column: sticky under the header from md up. Holds DocsNav unless given children. */
+export function Sidebar(props: { children?: JSX.Element }) {
   return (
     <aside
       data-docs-sidebar
       class="sticky top-14 hidden h-[calc(100svh-3.5rem)] w-60 shrink-0 flex-col md:flex lg:w-66"
     >
-      <DocsNav />
+      {props.children ?? <DocsNav />}
     </aside>
   );
 }
