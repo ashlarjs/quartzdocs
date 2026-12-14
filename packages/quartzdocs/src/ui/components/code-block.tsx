@@ -52,27 +52,40 @@ export function ghostOf(el: HTMLElement, root: HTMLElement) {
   return ghost;
 }
 
+type PanelSnapshot = { old: HTMLElement; ghost?: HTMLElement };
+
+function capturePanel(root: HTMLElement | undefined, selector: string): PanelSnapshot | null {
+  const old = root?.querySelector<HTMLElement>(selector);
+  if (!old || !root) return null;
+  return { old, ghost: reducedMotion() ? undefined : ghostOf(old, root) };
+}
+
+function applyPanelSwap(root: HTMLElement | undefined, selector: string, snapshot: PanelSnapshot) {
+  if (!root) return;
+  for (const g of root.querySelectorAll<HTMLElement>("[data-swap-ghost]")) g.remove();
+  const el = root.querySelector<HTMLElement>(selector);
+  if (!el || el === snapshot.old) return;
+  if (reducedMotion()) {
+    animate(el, { opacity: [0, 1] }, FADE_REDUCED);
+    return;
+  }
+  if (snapshot.ghost) {
+    snapshot.ghost.setAttribute("data-swap-ghost", "");
+    root.append(snapshot.ghost);
+    animate(snapshot.ghost, { opacity: [1, 0], filter: ["blur(0px)", "blur(2px)"] }, { duration: DURATION.quick, ease: EASE_OUT }).finished.then(() => snapshot.ghost!.remove());
+  }
+  animate(el, { opacity: [0, 1], filter: ["blur(2px)", "blur(0px)"] }, { duration: DURATION.standard, ease: EASE_OUT });
+}
+
 /**
  * Cross-fades a tab switch inside `root`: call it just before the selection changes. The content
  * matching `selector` (the selected panel's) fades out where it is while the new one fades in in
  * its place, both with a short blur, so the switch never blinks through an empty panel.
  */
 export function swapPanel(root: HTMLElement | undefined, selector: string) {
-  const old = root?.querySelector<HTMLElement>(selector);
-  const ghost = old && root && !reducedMotion() ? ghostOf(old, root) : undefined;
-  requestAnimationFrame(() => {
-    const el = root?.querySelector<HTMLElement>(selector);
-    if (!root || !el || el === old) return;
-    if (reducedMotion()) {
-      animate(el, { opacity: [0, 1] }, FADE_REDUCED);
-      return;
-    }
-    if (ghost) {
-      root.append(ghost);
-      animate(ghost, { opacity: [1, 0], filter: ["blur(0px)", "blur(2px)"] }, { duration: DURATION.quick, ease: EASE_OUT }).finished.then(() => ghost.remove());
-    }
-    animate(el, { opacity: [0, 1], filter: ["blur(2px)", "blur(0px)"] }, { duration: DURATION.standard, ease: EASE_OUT });
-  });
+  const snapshot = capturePanel(root, selector);
+  if (!snapshot) return;
+  queueMicrotask(() => applyPanelSwap(root, selector, snapshot));
 }
 
 /** Copies text and reports `copied` for a moment afterwards. */
@@ -336,7 +349,7 @@ export function CodeBlock(props: CodeBlockProps) {
     onCleanup(() => group.unregister(value));
     return (
       <KTabs.Content value={value} class="outline-none focus-key:focus-border">
-        <div class={codePanelClass}>{body("rounded-inner")}</div>
+        {body("rounded-inner")}
       </KTabs.Content>
     );
   }
@@ -418,6 +431,8 @@ export function CodeGroup(props: CodeGroupProps) {
     return v && values.includes(v) ? v : values[0];
   };
   let root!: HTMLDivElement;
+  let pendingSwap: PanelSnapshot | null = null;
+  const PANEL_SELECTOR = '[role="tabpanel"]:not([hidden]) [data-slot="code-block-content"]';
 
   const ctx = {
     register: (tab: GroupTab) => setTabs((list) => (list.some((t) => t.value === tab.value) ? list : [...list, tab])),
@@ -425,7 +440,7 @@ export function CodeGroup(props: CodeGroupProps) {
   };
 
   function select(next: string) {
-    if (next !== current()) swapPanel(root, '[role="tabpanel"]:not([hidden]) [data-slot="code-block-content"]');
+    if (next !== current()) pendingSwap = capturePanel(root, PANEL_SELECTOR);
     setInternal(next);
     props.onValueChange?.(next);
     const key = props.storageKey;
@@ -437,6 +452,15 @@ export function CodeGroup(props: CodeGroupProps) {
     }
     window.dispatchEvent(new CustomEvent<CodeGroupChangeDetail>(CODE_GROUP_EVENT, { detail: { storageKey: key, value: next } }));
   }
+
+  createEffect(
+    () => current(),
+    () => {
+      const snapshot = pendingSwap;
+      pendingSwap = null;
+      if (snapshot) applyPanelSwap(root, PANEL_SELECTOR, snapshot);
+    },
+  );
 
   onSettled(() => {
     const key = props.storageKey;
@@ -485,7 +509,9 @@ export function CodeGroup(props: CodeGroupProps) {
             <CodeCopyButton class={codeCopyButtonClass} value={() => codeText(root.querySelector('[role="tabpanel"] [data-slot="code-block-content"]'))} />
           </Show>
         </div>
-        <CodeGroupContext value={ctx}>{props.children}</CodeGroupContext>
+        <div class={codePanelClass}>
+          <CodeGroupContext value={ctx}>{props.children}</CodeGroupContext>
+        </div>
       </KTabs>
     </div>
   );

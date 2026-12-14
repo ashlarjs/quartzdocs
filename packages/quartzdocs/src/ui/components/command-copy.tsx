@@ -1,6 +1,7 @@
-import { Tabs, TabsList, TabsPanel, TabsTab } from "./tabs";
+import { Tabs as KTabs } from "@kobalte/core/tabs";
+import { Tabs, TabsList, TabsTab } from "./tabs";
 import type { JSX } from "@solidjs/web";
-import { For, Show, createMemo, createSignal, omit, onSettled } from "solid-js";
+import { For, Show, createEffect, createMemo, createSignal, omit, onSettled } from "solid-js";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../lib/utils";
 import { animate } from "motion";
@@ -76,43 +77,51 @@ function Command(props: { command: string; prompt?: JSX.Element | null }) {
 
 const SELECTED_COMMAND = '[role="tabpanel"][data-selected] [data-slot="command-copy-command"]';
 
-/**
- * Morphs one command into the next as the tab changes: words both commands share glide to their new
- * place with the tab chip's spring, the others cross-fade where they stand. Call it just before the
- * selection changes.
- */
-function morphCommand(root: HTMLElement | undefined) {
-  if (!root) return;
-  const before = [...root.querySelectorAll<HTMLElement>(`${SELECTED_COMMAND} [data-word]`)].map((el) => ({
-    el,
+type WordSnapshot = { text: string; left: number; ghost?: HTMLElement };
+
+/** Captures the currently selected command's words just before the tab changes. */
+function captureCommand(root: HTMLElement | undefined): WordSnapshot[] | null {
+  if (!root) return null;
+  const words = [...root.querySelectorAll<HTMLElement>(`${SELECTED_COMMAND} [data-word]`)];
+  if (!words.length) return null;
+  const reduced = reducedMotion();
+  return words.map((el) => ({
     text: el.textContent ?? "",
     left: el.getBoundingClientRect().left,
-    ghost: reducedMotion() ? undefined : ghostOf(el, root),
+    ghost: reduced ? undefined : ghostOf(el, root),
   }));
-  requestAnimationFrame(() => {
-    const command = root.querySelector<HTMLElement>(SELECTED_COMMAND);
-    if (!command) return;
-    if (reducedMotion()) {
-      animate(command, { opacity: [0, 1] }, FADE_REDUCED);
-      return;
+}
+
+/**
+ * Morphs one command into the next right after the DOM commits (before paint): words both commands
+ * share glide to their new place with the tab chip's spring, the others cross-fade where they stand.
+ */
+function applyCommandMorph(root: HTMLElement | undefined, before: WordSnapshot[]) {
+  if (!root) return;
+  for (const old of root.querySelectorAll<HTMLElement>("[data-morph-ghost]")) old.remove();
+  const command = root.querySelector<HTMLElement>(SELECTED_COMMAND);
+  if (!command) return;
+  if (reducedMotion()) {
+    animate(command, { opacity: [0, 1] }, FADE_REDUCED);
+    return;
+  }
+  const unused = new Set(before);
+  for (const el of command.querySelectorAll<HTMLElement>("[data-word]")) {
+    const match = [...unused].find((w) => w.text === el.textContent);
+    if (match) {
+      unused.delete(match);
+      const dx = match.left - el.getBoundingClientRect().left;
+      if (Math.abs(dx) > 0.5) animate(el, { x: [dx, 0] }, SPRING_TABS);
+    } else {
+      animate(el, { opacity: [0, 1], filter: ["blur(2px)", "blur(0px)"] }, { duration: DURATION.standard, ease: EASE_OUT, delay: 0.04 });
     }
-    const unused = new Set(before);
-    for (const el of command.querySelectorAll<HTMLElement>("[data-word]")) {
-      const match = [...unused].find((w) => w.text === el.textContent);
-      if (match) {
-        unused.delete(match);
-        const dx = match.left - el.getBoundingClientRect().left;
-        if (Math.abs(dx) > 0.5) animate(el, { x: [dx, 0] }, SPRING_TABS);
-      } else {
-        animate(el, { opacity: [0, 1], filter: ["blur(2px)", "blur(0px)"] }, { duration: DURATION.standard, ease: EASE_OUT, delay: 0.04 });
-      }
-    }
-    for (const w of unused) {
-      if (!w.ghost) continue;
-      root.append(w.ghost);
-      animate(w.ghost, { opacity: [1, 0], filter: ["blur(0px)", "blur(2px)"] }, { duration: DURATION.quick, ease: EASE_OUT }).finished.then(() => w.ghost!.remove());
-    }
-  });
+  }
+  for (const w of unused) {
+    if (!w.ghost) continue;
+    w.ghost.setAttribute("data-morph-ghost", "");
+    root.append(w.ghost);
+    animate(w.ghost, { opacity: [1, 0], filter: ["blur(0px)", "blur(2px)"] }, { duration: DURATION.quick, ease: EASE_OUT }).finished.then(() => w.ghost!.remove());
+  }
 }
 
 export type CommandCopyProps = Omit<JSX.HTMLAttributes<HTMLDivElement>, "children"> &
@@ -182,9 +191,10 @@ export function CommandGroup(props: CommandGroupProps) {
   const active = createMemo(() => props.items.find((i) => i.value === current()) ?? props.items[0]);
 
   let root: HTMLDivElement | undefined;
+  let pendingMorph: WordSnapshot[] | null = null;
 
   const select = (next: string) => {
-    if (next !== current()) morphCommand(root);
+    if (next !== current()) pendingMorph = captureCommand(root);
     setInternal(next);
     props.onValueChange?.(next);
     if (!props.storageKey) return;
@@ -195,6 +205,15 @@ export function CommandGroup(props: CommandGroupProps) {
     }
     window.dispatchEvent(new CustomEvent(STORAGE_EVENT, { detail: { storageKey: props.storageKey, value: next } }));
   };
+
+  createEffect(
+    () => current(),
+    () => {
+      const snapshot = pendingMorph;
+      pendingMorph = null;
+      if (snapshot) applyCommandMorph(root, snapshot);
+    },
+  );
 
   // Restore the remembered tab and follow other groups that share the key.
   const [hydrated, setHydrated] = createSignal(false, { ownedWrite: true });
@@ -242,16 +261,17 @@ export function CommandGroup(props: CommandGroupProps) {
             </TabsList>
             <CodeCopyButton value={() => active()!.command} label="Copy command" class={copyButton} />
           </div>
-          <For each={props.items}>
-            {(item) => (
-              // Every panel is in the page, so the head script can show the remembered one before hydration.
-              <TabsPanel forceMount value={item.value} data-value={item.value} class="hidden outline-none focus-key:focus-border data-selected:block">
-                <div class={cn(panel, "flex min-h-13 items-center px-4.5 py-3")}>
+          {/* One persistent code container: switching tabs morphs only the command words inside it. */}
+          <div class={cn(panel, "flex min-h-13 items-center px-4.5 py-3")}>
+            <For each={props.items}>
+              {(item) => (
+                // Every panel is in the page, so the head script can show the remembered one before hydration.
+                <KTabs.Content forceMount value={item.value} data-value={item.value} class="hidden min-w-0 flex-1 items-center outline-none focus-key:focus-border data-selected:flex">
                   <Command command={item.command} prompt={props.prompt} />
-                </div>
-              </TabsPanel>
-            )}
-          </For>
+                </KTabs.Content>
+              )}
+            </For>
+          </div>
         </Tabs>
       </div>
     </Show>
@@ -301,5 +321,5 @@ export function PromptCopy(props: PromptCopyProps) {
  * one of the group's tabs. `<script is:inline set:html={commandGroupScript("package-manager")} />`
  */
 export function commandGroupScript(storageKey: string) {
-  return `(function(){try{var k=${JSON.stringify(storageKey)},v=localStorage.getItem(k);if(!v)return;if(/["\\\\]/.test(v))return;var e=v;var g='[data-storage-key="'+k+'"]:not([data-hydrated]):has([role=tabpanel][data-value="'+e+'"]) ';var s=document.createElement("style");s.textContent=g+'[role=tabpanel]{display:none!important}'+g+'[role=tabpanel][data-value="'+e+'"]{display:block!important}'+g+'[role=tab][data-selected]{color:var(--muted-foreground)!important;background:transparent!important}'+g+'[role=tab][data-value="'+e+'"]{color:var(--foreground)!important;background:var(--fill-active)!important}';document.head.appendChild(s)}catch(_){}})()`;
+  return `(function(){try{var k=${JSON.stringify(storageKey)},v=localStorage.getItem(k);if(!v)return;if(/["\\\\]/.test(v))return;var e=v;var g='[data-storage-key="'+k+'"]:not([data-hydrated]):has([role=tabpanel][data-value="'+e+'"]) ';var s=document.createElement("style");s.textContent=g+'[role=tabpanel]{display:none!important}'+g+'[role=tabpanel][data-value="'+e+'"]{display:flex!important}'+g+'[role=tab][data-selected]{color:var(--muted-foreground)!important;background:transparent!important}'+g+'[role=tab][data-value="'+e+'"]{color:var(--foreground)!important;background:var(--fill-active)!important}';document.head.appendChild(s)}catch(_){}})()`;
 }
