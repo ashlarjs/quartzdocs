@@ -216,6 +216,9 @@ importers:
 
   packages/quartzdocs:
     dependencies:
+      '@fontsource-variable/newsreader':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@fontsource-variable/onest':
         specifier: ^5.3.2
         version: 5.3.2
@@ -328,6 +331,9 @@ packages:
 
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
+
+  '@fontsource-variable/newsreader@5.3.1':
+    resolution: {integrity: sha512-4Q0C5ZKVhL2s6H89ZGsbqdSkA7mc4mcbjw1281TLggSU5ukNrCmF4Ut+4FQmirV/uXzqJ8bw68oe6xRs+tDf3A==}
 
   '@fontsource-variable/onest@5.3.2':
     resolution: {integrity: sha512-rxvxSvCVTwzIX8tg6GCrvhlumgTmLF1ehIVlUXrw+uiX4neFgS5g8eT3zalksoXjlUzY3igg9Rr72h3hKbwc4w==}
@@ -2208,6 +2214,8 @@ snapshots:
       '@floating-ui/utils': 0.2.12
 
   '@floating-ui/utils@0.2.12': {}
+
+  '@fontsource-variable/newsreader@5.3.1': {}
 
   '@fontsource-variable/onest@5.3.2': {}
 

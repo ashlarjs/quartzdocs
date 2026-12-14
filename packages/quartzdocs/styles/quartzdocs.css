@@ -9,6 +9,9 @@
 @import "@fontsource-variable/plus-jakarta-sans/wght.css";
 @import "@fontsource/maple-mono/400.css";
 @import "@fontsource/maple-mono/500.css";
+/* AshlarUI's reading and display serif (--font-serif), with its italic. */
+@import "@fontsource-variable/newsreader/wght.css";
+@import "@fontsource-variable/newsreader/wght-italic.css";
 
 /* Quartzdocs' own components; the app's files are found on their own. */
 @source "../src";
@@ -152,10 +155,12 @@ pre > code {
   font-size: 0.92em;
 }
 
-/* Display headings in the heading face. */
-main :is(h1, h2) {
-  --heading-font: "Plus Jakarta Sans Variable", "Onest Variable", system-ui, sans-serif;
-  font-family: var(--heading-font);
+/* Display headings in the heading face; a base rule, so font utilities (font-serif) win. */
+@layer base {
+  main :is(h1, h2) {
+    --heading-font: "Plus Jakarta Sans Variable", "Onest Variable", system-ui, sans-serif;
+    font-family: var(--heading-font);
+  }
 }
 
 /* Theme changes crossfade (theme.ts). */

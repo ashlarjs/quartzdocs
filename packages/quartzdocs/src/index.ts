@@ -2,6 +2,7 @@ export { DocsLayout, DocsShell } from "./components/docs-layout.tsx";
 export { SiteHeader } from "./components/header.tsx";
 export { DocsNav, Sidebar } from "./components/sidebar.tsx";
 export { Search } from "./components/search.tsx";
+export { ThemeMenu } from "./components/theme-menu.tsx";
 export { ThemeToggle } from "./components/theme-toggle.tsx";
 export { ThemeScript } from "./components/theme-script.tsx";
 export { CopyPage } from "./components/copy-page.tsx";
@@ -16,13 +17,16 @@ export {
   sidebarGroups,
   type SidebarGroup,
 } from "./site.ts";
-export { applyTheme, type ThemeMode } from "./theme.ts";
+export { palettes } from "./palettes.ts";
+export { applyPalette, applyTheme, currentPalette, storedTheme, type ThemeMode } from "./theme.ts";
 export type {
   DocsPage,
   GroupConfig,
   GroupIcon,
   NavLink,
   PageMeta,
+  Palette,
+  PaletteId,
   QuartzdocsConfig,
   SearchEntry,
 } from "./types.ts";

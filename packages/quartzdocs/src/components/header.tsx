@@ -8,7 +8,8 @@ import { GithubIcon } from "../ui/icons/index.tsx";
 import { Mark } from "./icons.tsx";
 import { MobileNav } from "./mobile-nav.tsx";
 import { Search } from "./search.tsx";
-import { iconLink, ThemeToggle } from "./theme-toggle.tsx";
+import { ThemeMenu } from "./theme-menu.tsx";
+import { iconLink } from "./theme-toggle.tsx";
 
 const headerLink =
   "flex h-8 items-center whitespace-nowrap rounded-lg px-2 xl:px-3 text-ui font-medium text-muted-foreground outline-none transition-colors duration-instant hover:text-foreground focus-key:text-foreground focus-key:focus-underline aria-[current=page]:text-foreground";
@@ -63,7 +64,7 @@ export function SiteHeader() {
             </a>
           )}
         </Show>
-        <ThemeToggle />
+        <ThemeMenu />
         <MobileNav />
         <Show when={config.cta}>
           {(cta) => (

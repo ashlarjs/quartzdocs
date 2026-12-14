@@ -34,16 +34,26 @@ const ENTRIES = [
   "components/kbd.tsx",
   "components/menu.tsx",
   "components/outline.tsx",
+  "components/palette-picker.tsx",
+  "components/popover.tsx",
   "components/scroll-area.tsx",
   "components/search-button.tsx",
   "components/search-field.tsx",
+  "components/segmented-control.tsx",
   "components/separator.tsx",
   "components/tabs.tsx",
   "components/tooltip.tsx",
   "icons/index.tsx",
   "lib/focus-modality.ts",
 ];
-const STYLES = ["globals.css", "strict-tokens.css", "typeset.css", "motion.css", "theme-accents.css"];
+const STYLES = [
+  "globals.css",
+  "strict-tokens.css",
+  "typeset.css",
+  "motion.css",
+  "theme-accents.css",
+  "theme-palettes.css",
+];
 
 if (!fs.existsSync(uiSrc)) {
   console.error(`No AshlarUI checkout at ${source}. Set ASHLAR_UI_DIR.`);
@@ -93,6 +103,8 @@ for (const [file, rel] of files) {
 fs.rmSync(outStyles, { recursive: true, force: true });
 fs.mkdirSync(outStyles, { recursive: true });
 for (const name of STYLES) fs.copyFileSync(path.join(tokens, name), path.join(outStyles, name));
+// The palettes' names and stops, for pickers and galleries.
+fs.copyFileSync(path.join(tokens, "../palettes.json"), path.join(outUi, "palettes.json"));
 
 const git = (...args) => execFileSync("git", ["-C", source, ...args], { encoding: "utf8" }).trim();
 const uiPkg = JSON.parse(fs.readFileSync(path.join(source, "packages/ui/package.json"), "utf8"));

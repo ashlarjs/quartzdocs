@@ -1,7 +1,7 @@
 {
   "note": "Copied from AshlarUI by scripts/sync-ashlar-ui.mjs. Do not edit; sync instead.",
   "branch": "feat/quartzdocs-docs",
-  "commit": "dd0891f",
+  "commit": "9156157",
   "date": "2026-12-14",
   "files": [
     "components/badge.tsx",
@@ -18,9 +18,12 @@
     "components/locale-provider.tsx",
     "components/menu.tsx",
     "components/outline.tsx",
+    "components/palette-picker.tsx",
+    "components/popover.tsx",
     "components/scroll-area.tsx",
     "components/search-button.tsx",
     "components/search-field.tsx",
+    "components/segmented-control.tsx",
     "components/separator.tsx",
     "components/spinner.tsx",
     "components/tabs.tsx",
@@ -40,7 +43,8 @@
     "strict-tokens.css",
     "typeset.css",
     "motion.css",
-    "theme-accents.css"
+    "theme-accents.css",
+    "theme-palettes.css"
   ],
   "dependencies": {
     "@kobalte/core": "^2.1.0",

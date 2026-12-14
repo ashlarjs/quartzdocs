@@ -29,6 +29,30 @@ export type GroupIcon =
 
 export type GroupConfig = { title: string; icon?: GroupIcon };
 
+/** AshlarUI's palettes: whole-theme presets grown from four stops (@ashlar-ui/tokens). */
+export type PaletteId =
+  | "original"
+  | "cashmere-sand"
+  | "obsidian-pine"
+  | "venetian-clay"
+  | "nordic-fjord"
+  | "smoked-iris"
+  | "champagne-slate"
+  | "velvet-bordeaux"
+  | "kyoto-matcha"
+  | "amber-dusk"
+  | "silver-noir";
+
+export type Palette = {
+  id: PaletteId;
+  /** Two words; the second is set in italic in galleries. */
+  name: string;
+  collection: string;
+  line: string;
+  /** Light to dark. */
+  stops: [string, string, string, string];
+};
+
 export type QuartzdocsConfig = {
   /** Site name, in the header and page titles. */
   title: string;
@@ -57,12 +81,18 @@ export type QuartzdocsConfig = {
   groups?: (string | GroupConfig)[];
   /** Group of top-level pages without a `group`. Default "Getting started". */
   defaultGroup?: string;
+  /**
+   * The site's palette: one of AshlarUI's whole-theme presets. Readers can pick another
+   * (applyPalette); their pick is kept. Default: "original", the neutral theme.
+   */
+  palette?: PaletteId;
 };
 
 export type ResolvedConfig = Omit<
   Required<QuartzdocsConfig>,
-  "logo" | "siteUrl" | "github" | "cta" | "docs" | "groups" | "description"
+  "logo" | "siteUrl" | "github" | "cta" | "docs" | "groups" | "description" | "palette"
 > & {
+  palette: PaletteId;
   description: string;
   logo: string | null;
   siteUrl: string | null;

@@ -1,0 +1,134 @@
+[
+  {
+    "id": "original",
+    "name": "AshlarUI Original",
+    "collection": "The default theme",
+    "line": "Paper white and ink, with no tint at all.",
+    "stops": [
+      "#FFFFFF",
+      "#D4D4D4",
+      "#737373",
+      "#0A0A0A"
+    ]
+  },
+  {
+    "id": "cashmere-sand",
+    "name": "Cashmere Sand",
+    "collection": "Architectural neutrals",
+    "line": "Alabaster light meeting smoked espresso.",
+    "stops": [
+      "#F6F1E9",
+      "#DFD1BF",
+      "#9D8C7A",
+      "#2F2721"
+    ]
+  },
+  {
+    "id": "obsidian-pine",
+    "name": "Obsidian Pine",
+    "collection": "Botanical monolith",
+    "line": "Nordic fog dissolved into deep forest.",
+    "stops": [
+      "#E8EFEA",
+      "#8FA89B",
+      "#1E4D45",
+      "#0B1F1C"
+    ]
+  },
+  {
+    "id": "venetian-clay",
+    "name": "Venetian Clay",
+    "collection": "Terracotta atelier",
+    "line": "Sun-baked plaster softened by dusk.",
+    "stops": [
+      "#F8ECE4",
+      "#DFB39E",
+      "#A85848",
+      "#3B1E1B"
+    ]
+  },
+  {
+    "id": "nordic-fjord",
+    "name": "Nordic Fjord",
+    "collection": "Coastal mineral",
+    "line": "Glacial mist settling over midnight water.",
+    "stops": [
+      "#EDF3F7",
+      "#A3BED0",
+      "#3A617E",
+      "#0F1F2E"
+    ]
+  },
+  {
+    "id": "smoked-iris",
+    "name": "Smoked Iris",
+    "collection": "Couture velvet",
+    "line": "Chalky violet veiled in evening shadow.",
+    "stops": [
+      "#F2EEF6",
+      "#C8BCD6",
+      "#6D5B7E",
+      "#22192B"
+    ]
+  },
+  {
+    "id": "champagne-slate",
+    "name": "Champagne Slate",
+    "collection": "Metallic silk",
+    "line": "Brushed pearl fading into wet titanium.",
+    "stops": [
+      "#F9F5EB",
+      "#E2D4B7",
+      "#8B8780",
+      "#242321"
+    ]
+  },
+  {
+    "id": "velvet-bordeaux",
+    "name": "Velvet Bordeaux",
+    "collection": "Autumn couture",
+    "line": "Crushed silk steeped in aged burgundy.",
+    "stops": [
+      "#F6ECEE",
+      "#D5A7B1",
+      "#7E3546",
+      "#2A0E16"
+    ]
+  },
+  {
+    "id": "kyoto-matcha",
+    "name": "Kyoto Matcha",
+    "collection": "Organic stillness",
+    "line": "Morning shoji light across temple moss.",
+    "stops": [
+      "#F5F3E8",
+      "#C9CFAF",
+      "#68734A",
+      "#252A18"
+    ]
+  },
+  {
+    "id": "amber-dusk",
+    "name": "Amber Dusk",
+    "collection": "Golden hour film",
+    "line": "Late afternoon sun over oiled walnut.",
+    "stops": [
+      "#FAF2E2",
+      "#E4BE82",
+      "#A66332",
+      "#2C170C"
+    ]
+  },
+  {
+    "id": "silver-noir",
+    "name": "Silver Noir",
+    "collection": "Monochrome archive",
+    "line": "Gallery daylight carving quiet obsidian.",
+    "stops": [
+      "#F5F5F3",
+      "#C4C5C1",
+      "#5A5C60",
+      "#131416"
+    ]
+  }
+]

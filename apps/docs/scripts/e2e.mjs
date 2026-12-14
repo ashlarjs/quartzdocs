@@ -79,16 +79,31 @@ await page.waitForFunction(() => document.querySelector("main h1")?.textContent 
 check("next arrow goes to the next page", page.url().endsWith("/docs/writing/pages"));
 
 const dark = await page.evaluate(() => document.documentElement.classList.contains("dark"));
-await page.click("button[aria-label='Toggle dark mode']");
+await page.click("button[aria-label^='Theme:']");
+await page.click(
+  `[data-slot=popover-content] [role=radio][aria-label='${dark ? "Light" : "Dark"}']`,
+);
 await page.waitForTimeout(500);
 check(
-  "theme toggles",
+  "theme menu switches the mode",
   (await page.evaluate(() => document.documentElement.classList.contains("dark"))) !== dark,
 );
+await page.click("[data-slot=popover-content] [data-palette='kyoto-matcha']");
+await page.waitForTimeout(600);
+check(
+  "theme menu switches the palette",
+  (await page.evaluate(() => document.documentElement.dataset.palette)) === "kyoto-matcha",
+);
+await page.keyboard.press("Escape");
 await page.reload({ waitUntil: "networkidle" });
 check(
-  "theme survives a reload",
-  (await page.evaluate(() => document.documentElement.classList.contains("dark"))) !== dark,
+  "mode and palette survive a reload",
+  await page.evaluate(
+    (dark) =>
+      document.documentElement.classList.contains("dark") !== dark &&
+      document.documentElement.dataset.palette === "kyoto-matcha",
+    dark,
+  ),
 );
 
 await page.keyboard.press("Meta+k");

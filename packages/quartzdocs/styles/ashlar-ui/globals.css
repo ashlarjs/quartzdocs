@@ -1,10 +1,11 @@
-/* AshlarUI design tokens. Neutral accent by default; switch with data-accent. */
+/* AshlarUI design tokens. Neutral by default; switch the accent with data-accent, the whole theme with data-palette. */
 @import "tailwindcss";
 @import "./strict-tokens.css";
 @import "tw-animate-css";
 @import "./typeset.css";
 @import "./motion.css";
 @import "./theme-accents.css";
+@import "./theme-palettes.css";
 
 /* The desktop example has its own install; never scan it for classes. */
 @source not "../apps";
