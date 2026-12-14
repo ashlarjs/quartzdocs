@@ -59,9 +59,10 @@ export function SiteHeader(props: SiteHeaderProps = {}) {
       >
         <a
           href="/"
-          class="-ms-1 flex h-8 shrink-0 items-center gap-2 rounded-lg ps-1 pe-1.5 text-[15px] font-semibold tracking-[-0.02em] outline-none focus-key:focus-underline"
+          aria-label={`${config.title} home`}
+          class="-ms-1 flex h-full shrink-0 items-center gap-2 rounded-lg ps-1 pe-1.5 text-[15px] font-semibold tracking-[-0.02em] outline-none transition-opacity duration-instant hover:opacity-70 focus-key:focus-underline"
         >
-          <Mark svg={config.logo} class="size-[22px]" />
+          <Mark svg={config.logo} class="size-[18px]" />
           <span class="max-[320px]:sr-only">{config.title}</span>
         </a>
         <nav aria-label="Main" class="flex items-center gap-0.5 max-md:hidden xl:ms-5">
