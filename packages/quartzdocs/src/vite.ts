@@ -178,8 +178,12 @@ function sitePlugin(config: ResolvedConfig, header?: string): Plugin {
  * checkout lacks keeps the copy.
  */
 function ashlarUiPlugin(dir: string): Plugin {
-  const src = fs.realpathSync(import.meta.dirname) + path.sep;
-  const copies = path.join(src, "ui") + path.sep;
+  const pkgRoot = fs.realpathSync(import.meta.dirname) + path.sep;
+  const uiPrefixes = [
+    path.join(pkgRoot, "ui") + path.sep,
+    path.join(pkgRoot, "browser", "ui") + path.sep,
+    path.join(pkgRoot, "server", "ui") + path.sep,
+  ];
   let ui = "";
   let core = "";
   return {
@@ -192,35 +196,46 @@ function ashlarUiPlugin(dir: string): Plugin {
       if (!fs.existsSync(ui)) throw new Error(`quartzdocs: no AshlarUI checkout at ${root}`);
     },
     async resolveId(source, importer, options) {
-      if (!importer?.startsWith(src) || !source.startsWith(".")) return;
+      if (!importer?.startsWith(pkgRoot) || !source.startsWith(".")) return;
       const resolved = await this.resolve(source, importer, { ...options, skipSelf: true });
-      if (!resolved || !resolved.id.startsWith(copies)) return resolved;
-      const rel = resolved.id.slice(copies.length);
-      const original = rel.startsWith("core" + path.sep)
+      if (!resolved) return resolved;
+      const prefix = uiPrefixes.find((p) => resolved.id.startsWith(p));
+      if (!prefix) return resolved;
+      const rel = resolved.id.slice(prefix.length);
+      const base = rel.startsWith("core" + path.sep)
         ? path.join(core, rel.slice(5))
         : path.join(ui, rel);
-      return fs.existsSync(original) ? original : resolved;
+      for (const candidate of [
+        base,
+        base.replace(/\.jsx$/, ".tsx"),
+        base.replace(/\.js$/, ".tsx"),
+        base.replace(/\.js$/, ".ts"),
+      ]) {
+        if (fs.existsSync(candidate)) return candidate;
+      }
+      return resolved;
     },
   };
 }
 
-// AshlarUI components, from Quartzdocs' copies (src/ui) or an AshlarUI checkout.
+// AshlarUI components, from Quartzdocs' copies (src/ui or dist/ui) or an AshlarUI checkout.
+const QD_ROOT = String.raw`quartzdocs[\\/](?:src|dist(?:[\\/](?:browser|server))?)`;
 const uiComponent = (names: string) =>
   new RegExp(
-    String.raw`(?:quartzdocs[\\/]src[\\/]ui|packages[\\/]ui[\\/]src)[\\/]components[\\/](?:${names})\.tsx$`,
+    String.raw`(?:${QD_ROOT}[\\/]ui|packages[\\/]ui[\\/]src)[\\/]components[\\/](?:${names})\.[jt]sx?$`,
   );
 /**
  * The frame every page draws: header, sidebar and docs layout. What they import
  * comes along (the group includes dependencies), and nothing else does.
  */
 const SHELL = [
-  /quartzdocs[\\/]src[\\/](?:index|site|theme)\.ts$/,
-  /quartzdocs[\\/]src[\\/]components[\\/](?!search-dialog|mobile-nav-drawer)[\w-]+\.tsx$/,
+  new RegExp(String.raw`${QD_ROOT}[\\/](?:index|site|theme)\.[jt]s$`),
+  new RegExp(String.raw`${QD_ROOT}[\\/]components[\\/](?!search-dialog|mobile-nav-drawer)[\w-]+\.[jt]sx?$`),
   /^\0virtual:quartzdocs\/(?:site|meta|header)$/,
 ];
 /** What MDX pages render with: code blocks, package-manager tabs, callouts. */
 const MDX = [
-  /quartzdocs[\\/]src[\\/]mdx\.tsx$/,
+  new RegExp(String.raw`${QD_ROOT}[\\/]mdx\.[jt]sx?$`),
   uiComponent("code-block|command-copy|tabs|scroll-area|pm-command"),
 ];
 const matches = (patterns: RegExp[]) => (id: string) => patterns.some((p) => p.test(id));

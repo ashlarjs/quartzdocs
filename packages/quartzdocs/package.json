@@ -10,13 +10,17 @@
     "directory": "packages/quartzdocs"
   },
   "files": [
+    "dist",
     "src",
     "styles"
   ],
   "type": "module",
   "sideEffects": [
     "**/*.css",
-    "./src/ui/lib/focus-modality.ts"
+    "./src/ui/lib/focus-modality.ts",
+    "./dist/ui/lib/focus-modality.js",
+    "./dist/browser/ui/lib/focus-modality.js",
+    "./dist/server/ui/lib/focus-modality.js"
   ],
   "exports": {
     ".": "./src/index.ts",
@@ -24,7 +28,35 @@
     "./mdx": "./src/mdx.tsx",
     "./styles.css": "./styles/quartzdocs.css"
   },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "solid": "./dist/index.js",
+        "node": "./dist/server/index.js",
+        "worker": "./dist/server/index.js",
+        "workerd": "./dist/server/index.js",
+        "default": "./dist/browser/index.js"
+      },
+      "./vite": {
+        "types": "./dist/vite.d.ts",
+        "default": "./dist/vite.js"
+      },
+      "./mdx": {
+        "types": "./dist/mdx.d.ts",
+        "solid": "./dist/mdx.jsx",
+        "node": "./dist/server/mdx.js",
+        "worker": "./dist/server/mdx.js",
+        "workerd": "./dist/server/mdx.js",
+        "default": "./dist/browser/mdx.js"
+      },
+      "./styles.css": "./styles/quartzdocs.css"
+    }
+  },
   "scripts": {
+    "build": "node scripts/build.ts",
+    "prepack": "node scripts/build.ts",
     "typecheck": "tsc --noEmit -p ."
   },
   "dependencies": {
@@ -43,11 +75,12 @@
     "tw-animate-css": "^1.3.6"
   },
   "devDependencies": {
+    "@solidjs/compiler": "^2.0.4",
     "@solidjs/meta": "^2.0.0",
     "@solidjs/router": "2.0.1",
     "@solidjs/web": "^2.0.5",
     "@types/node": "^22.0.0",
-    "ashlarjs": "link:../../../ashlarjs/packages/ashlarjs",
+    "ashlarjs": "^0.1.0",
     "solid-js": "^2.0.5",
     "typescript": "^7.0.2",
     "vite-plus": "^1.10.0"
