@@ -5,6 +5,7 @@ import { animate } from "motion";
 import { CheckIcon, CopyIcon, FileIcon } from "../icons";
 import { cn } from "../lib/utils";
 import { DURATION, EASE_OUT, FADE_REDUCED, reducedMotion } from "../lib/motion";
+import { Highlight } from "./highlight";
 import { ScrollArea } from "./scroll-area";
 
 /*
@@ -13,6 +14,32 @@ import { ScrollArea } from "./scroll-area";
  * output (light and dark colour custom properties on the spans) follows the `.dark` class; `.line`
  * spans get numbers, highlight and diff fills. CodeGroup puts several blocks behind tabs in one frame.
  */
+
+/*
+ * The code surfaces share one look with CommandGroup and PromptCopy: a tray holding one inset panel,
+ * with pill tabs or a title and a round copy button on the tray.
+ */
+/** The tray; its corners are concentric with the panel inside. */
+export const codeTrayClass = "frame-2xl frame-p-1.5 overflow-hidden bg-secondary/70 text-ui text-foreground dark:bg-card";
+/** The inset panel: a raised white card on the light tray, a well in the dark one. */
+export const codePanelClass = "min-w-0 overflow-hidden rounded-inner bg-card shadow-raised dark:bg-background/70 dark:shadow-none";
+/** The round copy button on a tray. */
+export const codeCopyButtonClass = "size-8 rounded-full shadow-[inset_0_0_0_1px_var(--border)] hover:bg-fill-active";
+/** Pill tabs on a tray: the selected one gets the gliding chip (a Highlight) and full ink. */
+export const codeTabClass =
+  "relative inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-ui-sm font-medium text-muted-foreground outline-none transition-colors duration-instant hover:text-foreground focus-key:focus-border data-highlighted:text-foreground data-selected:text-foreground [&_svg]:size-3.5 [&_svg]:shrink-0";
+/** The chip under the tabs. */
+export const codeTabHighlightClass = "rounded-full bg-fill-active";
+
+/** Fades a newly shown panel's content in where the old one was. */
+export function swapPanel(root: HTMLElement | undefined, selector: string) {
+  requestAnimationFrame(() => {
+    const el = root?.querySelector<HTMLElement>(selector);
+    if (!el) return;
+    if (reducedMotion()) animate(el, { opacity: [0, 1] }, FADE_REDUCED);
+    else animate(el, { opacity: [0, 1], filter: ["blur(3px)", "blur(0px)"], y: [3, 0] }, { duration: DURATION.standard, ease: EASE_OUT });
+  });
+}
 
 /** Copies text and reports `copied` for a moment afterwards. */
 export function useCopy(timeout = 1600) {
@@ -268,7 +295,7 @@ export function CodeBlock(props: CodeBlockProps) {
     onCleanup(() => group.unregister(value));
     return (
       <KTabs.Content value={value} class="outline-none focus-key:focus-border">
-        <div class="min-w-0 overflow-hidden rounded-inner bg-card shadow-raised">{body("rounded-inner")}</div>
+        <div class={codePanelClass}>{body("rounded-inner")}</div>
       </KTabs.Content>
     );
   }
@@ -280,15 +307,15 @@ export function CodeBlock(props: CodeBlockProps) {
         <figure
           data-slot="code-block"
           class={cn(
-            "group/code relative m-0 frame-xl frame-inset-1.5 overflow-hidden bg-code text-ui text-foreground shadow-raised",
-            props.copyable !== false && "pointer-coarse:[&>[data-slot=scroll-area]]:me-11",
+            "group/code relative m-0 frame-2xl frame-inset-1.5 overflow-hidden bg-secondary/70 text-ui text-foreground dark:bg-card",
+            props.copyable !== false && "pointer-coarse:[&>[data-slot=scroll-area]]:me-12",
             props.class,
           )}
           {...rest}
         >
           <Show when={props.copyable !== false}>
-            <div class="absolute end-2 top-2 z-10 rounded-inner bg-code/80 opacity-0 backdrop-blur-sm transition-opacity duration-quick group-focus-within/code:opacity-100 group-hover/code:opacity-100 pointer-coarse:opacity-100">
-              <CodeCopyButton class="rounded-inner" value={copyValue} onCopy={props.onCopy} />
+            <div class="absolute end-1.5 top-1.5 z-10 rounded-full bg-secondary/80 opacity-0 backdrop-blur-sm transition-opacity duration-quick group-focus-within/code:opacity-100 group-hover/code:opacity-100 pointer-coarse:opacity-100 dark:bg-card/80">
+              <CodeCopyButton class={codeCopyButtonClass} value={copyValue} onCopy={props.onCopy} />
             </div>
           </Show>
           {body("rounded-[inherit]")}
@@ -297,28 +324,28 @@ export function CodeBlock(props: CodeBlockProps) {
     >
       <figure
         data-slot="code-block"
-        class={cn("group/code relative m-0 flex flex-col gap-1.5 frame-xl frame-p-1.5 overflow-hidden bg-surface-sunken text-ui text-foreground shadow-border", props.class)}
+        class={cn("group/code relative m-0 flex flex-col gap-1.5", codeTrayClass, props.class)}
         {...rest}
       >
-        <figcaption data-slot="code-block-header" class="flex h-7 items-center justify-between gap-2">
+        <figcaption data-slot="code-block-header" class="flex min-h-8 items-center justify-between gap-2 ps-3">
           <span
             dir="auto"
             title={typeof props.title === "string" ? props.title : undefined}
-            class="inline-flex h-7 min-w-0 items-center gap-1.5 rounded-inner bg-card px-3 font-mono text-ui-sm font-medium text-foreground shadow-raised [&_svg]:size-3.5 [&_svg]:shrink-0 [&_svg]:text-muted-foreground"
+            class="inline-flex min-w-0 items-center gap-1.5 font-mono text-ui-sm font-medium text-foreground [&_svg]:size-3.5 [&_svg]:shrink-0 [&_svg]:text-muted-foreground"
           >
             {titleIcon(props.title, props.icon)}
             <span class="truncate">{props.title ?? props.language}</span>
           </span>
-          <div class="flex shrink-0 items-center gap-1.5">
+          <div class="flex shrink-0 items-center gap-2">
             <Show when={props.language !== undefined && props.title !== undefined}>
-              <span class="rounded-control-sm bg-muted px-2 py-0.5 font-mono text-ui-2xs text-muted-foreground shadow-chip">{props.language}</span>
+              <span class="font-mono text-ui-2xs text-muted-foreground">{props.language}</span>
             </Show>
             <Show when={props.copyable !== false}>
-              <CodeCopyButton class="rounded-inner" value={copyValue} onCopy={props.onCopy} />
+              <CodeCopyButton class={codeCopyButtonClass} value={copyValue} onCopy={props.onCopy} />
             </Show>
           </div>
         </figcaption>
-        <div class="min-w-0 overflow-hidden rounded-inner bg-card shadow-raised">{body("rounded-inner")}</div>
+        <div class={codePanelClass}>{body("rounded-inner")}</div>
       </figure>
     </Show>
   );
@@ -357,6 +384,7 @@ export function CodeGroup(props: CodeGroupProps) {
   };
 
   function select(next: string) {
+    if (next !== current()) swapPanel(root, '[role="tabpanel"] [data-slot="code-block-content"]');
     setInternal(next);
     props.onValueChange?.(next);
     const key = props.storageKey;
@@ -397,26 +425,25 @@ export function CodeGroup(props: CodeGroupProps) {
     <div
       ref={root}
       data-slot="code-group"
-      class={cn("group/code relative frame-xl frame-p-1.5 overflow-hidden bg-surface-sunken text-ui text-foreground shadow-border", props.class)}
+      class={cn("group/code relative", codeTrayClass, props.class)}
       {...rest}
     >
       <KTabs value={current()} onChange={select} class="flex flex-col gap-1.5">
-        <div data-slot="code-group-header" class="flex h-7 items-center justify-between gap-2">
-          <KTabs.List class="flex min-w-0 shrink items-center gap-0.5 overflow-x-auto scrollbar-none">
-            <For each={tabs()}>
-              {(t) => (
-                <KTabs.Trigger
-                  value={t.value}
-                  class="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-inner px-3 font-mono text-ui-sm text-muted-foreground outline-none transition-colors hover:text-foreground focus-key:focus-border data-selected:bg-card data-selected:text-foreground data-selected:shadow-raised [&_svg]:size-3.5"
-                >
-                  {t.icon}
-                  {t.label}
-                </KTabs.Trigger>
-              )}
-            </For>
-          </KTabs.List>
+        <div data-slot="code-group-header" class="flex items-center justify-between gap-2">
+          <Highlight value={current()} itemSelector='[role="tab"]' highlightClass={codeTabHighlightClass} class="min-w-0">
+            <KTabs.List class="flex min-w-0 shrink items-center overflow-x-auto scrollbar-none">
+              <For each={tabs()}>
+                {(t) => (
+                  <KTabs.Trigger value={t.value} data-value={t.value} class={cn(codeTabClass, "font-mono font-normal")}>
+                    {t.icon}
+                    {t.label}
+                  </KTabs.Trigger>
+                )}
+              </For>
+            </KTabs.List>
+          </Highlight>
           <Show when={props.copyable !== false}>
-            <CodeCopyButton class="rounded-inner" value={() => codeText(root.querySelector('[role="tabpanel"] [data-slot="code-block-content"]'))} />
+            <CodeCopyButton class={codeCopyButtonClass} value={() => codeText(root.querySelector('[role="tabpanel"] [data-slot="code-block-content"]'))} />
           </Show>
         </div>
         <CodeGroupContext value={ctx}>{props.children}</CodeGroupContext>

@@ -1,7 +1,7 @@
 {
   "note": "Copied from AshlarUI by scripts/sync-ashlar-ui.mjs. Do not edit; sync instead.",
   "branch": "feat/quartzdocs-docs",
-  "commit": "b27402d",
+  "commit": "3e3ef01",
   "date": "2026-12-14",
   "files": [
     "components/badge.tsx",
@@ -14,6 +14,7 @@
     "components/drawer.tsx",
     "components/field.tsx",
     "components/floating-outline.tsx",
+    "components/highlight.tsx",
     "components/kbd.tsx",
     "components/locale-provider.tsx",
     "components/menu.tsx",

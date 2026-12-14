@@ -7,7 +7,7 @@
 import { slugify } from "ashlarjs/slug";
 import { Dynamic, type JSX } from "@solidjs/web";
 import type { ParentProps } from "solid-js";
-import { CodeCopyButton } from "./ui/components/code-block.tsx";
+import { CodeCopyButton, codeCopyButtonClass } from "./ui/components/code-block.tsx";
 import { CommandGroup } from "./ui/components/command-copy.tsx";
 import { AlertTriangleIcon, InfoIcon } from "./ui/icons/index.tsx";
 import { cn } from "./ui/lib/utils.ts";
@@ -28,18 +28,25 @@ function heading(tag: "h2" | "h3" | "h4") {
   );
 }
 
-/** Shiki's <pre>, with a copy button in the corner. */
+/** Shiki's <pre> on AshlarUI's code surface (a headerless CodeBlock), with a round copy button in the corner. */
 function Pre(props: Props) {
   let pre: HTMLPreElement | undefined;
   return (
-    <figure data-slot="code-block" class="not-typeset relative overflow-hidden rounded-xl bg-shell">
-      <div class="absolute end-1.5 top-1.5 z-10">
-        <CodeCopyButton value={() => pre?.textContent ?? ""} label="Copy code" />
+    <figure
+      data-slot="code-block"
+      class="group/code not-typeset relative frame-2xl overflow-hidden bg-secondary/70 dark:bg-card"
+    >
+      <div class="absolute end-1.5 top-1.5 z-10 rounded-full bg-secondary/80 opacity-0 backdrop-blur-sm transition-opacity duration-quick group-focus-within/code:opacity-100 group-hover/code:opacity-100 pointer-coarse:opacity-100 dark:bg-card/80">
+        <CodeCopyButton
+          value={() => pre?.textContent ?? ""}
+          label="Copy code"
+          class={codeCopyButtonClass}
+        />
       </div>
       <pre
         ref={(el) => (pre = el)}
         {...props}
-        class={cn(props.class, "overflow-x-auto px-4 py-3.5 pe-12")}
+        class={cn(props.class, "overflow-x-auto px-4.5 py-4 pe-12")}
       >
         {props.children}
       </pre>
