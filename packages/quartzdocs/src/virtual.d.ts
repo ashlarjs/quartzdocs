@@ -13,3 +13,10 @@ declare module "virtual:quartzdocs/search" {
   const entries: import("./types.ts").SearchEntry[];
   export default entries;
 }
+
+declare module "virtual:quartzdocs/header" {
+  type Slots = import("./types.ts").HeaderSlots;
+  export const HeaderNav: Slots["HeaderNav"];
+  export const HeaderActions: Slots["HeaderActions"];
+  export const HeaderEnd: Slots["HeaderEnd"];
+}

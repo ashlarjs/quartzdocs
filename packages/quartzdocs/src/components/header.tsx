@@ -1,5 +1,5 @@
 // Site header: mark and title, section links, search, GitHub, theme, and an optional
-// primary link. Ported from AshlarUI's docs site (components/astro/Header.astro).
+// primary link. A site's `header` module can add to it (HeaderSlots). Ported from AshlarUI's docs site (components/astro/Header.astro).
 
 import { useLocation } from "@solidjs/router";
 import { For, onSettled, Show } from "solid-js";
@@ -8,10 +8,11 @@ import { GithubIcon } from "../ui/icons/index.tsx";
 import { Mark } from "./icons.tsx";
 import { MobileNav } from "./mobile-nav.tsx";
 import { Search } from "./search.tsx";
+import { HeaderActions, HeaderEnd, HeaderNav } from "virtual:quartzdocs/header";
 import { ThemeMenu } from "./theme-menu.tsx";
 import { iconLink } from "./theme-toggle.tsx";
 
-const headerLink =
+export const headerLink =
   "flex h-8 items-center whitespace-nowrap rounded-lg px-2 xl:px-3 text-ui font-medium text-muted-foreground outline-none transition-colors duration-instant hover:text-foreground focus-key:text-foreground focus-key:focus-underline aria-[current=page]:text-foreground";
 
 export function SiteHeader() {
@@ -49,17 +50,21 @@ export function SiteHeader() {
           <span class="max-[320px]:sr-only">{config.title}</span>
         </a>
         <nav aria-label="Main" class="flex items-center gap-0.5 max-md:hidden xl:ms-4">
-          <For each={config.links}>
-            {(link) => (
-              <a
-                href={link.href}
-                aria-current={current(link.href) ? "page" : undefined}
-                class={headerLink}
-              >
-                {link.title}
-              </a>
-            )}
-          </For>
+          {HeaderNav ? (
+            <HeaderNav links={config.links} linkClass={headerLink} isCurrent={current} />
+          ) : (
+            <For each={config.links}>
+              {(link) => (
+                <a
+                  href={link.href}
+                  aria-current={current(link.href) ? "page" : undefined}
+                  class={headerLink}
+                >
+                  {link.title}
+                </a>
+              )}
+            </For>
+          )}
         </nav>
         <div class="ms-auto flex items-center gap-1 xl:gap-1.5">
           <Search />
@@ -70,8 +75,10 @@ export function SiteHeader() {
               </a>
             )}
           </Show>
+          {HeaderActions && <HeaderActions />}
           <ThemeMenu />
           <MobileNav />
+          {HeaderEnd && <HeaderEnd linkClass={headerLink} />}
           <Show when={config.cta}>
             {(cta) => (
               <a

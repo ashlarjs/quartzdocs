@@ -21,11 +21,18 @@ export type QuartzdocsOptions = QuartzdocsConfig & {
    * so each component ships once. Relative to the Vite root.
    */
   ashlarUi?: string;
+  /**
+   * A module that adds to the header, relative to the Vite root. It may export
+   * `HeaderNav` (replaces the section links), `HeaderActions` (before the theme
+   * menu) and `HeaderEnd` (after the mobile menu, before `cta`). See `HeaderSlots`.
+   */
+  header?: string;
 };
 
 const SITE_ID = "virtual:quartzdocs/site";
 const META_ID = "virtual:quartzdocs/meta";
 const SEARCH_ID = "virtual:quartzdocs/search";
+const HEADER_ID = "virtual:quartzdocs/header";
 
 function resolveConfig(options: QuartzdocsOptions): ResolvedConfig {
   const base = ("/" + (options.docs?.base ?? "/docs")).replace(/\/+/g, "/").replace(/(.)\/$/, "$1");
@@ -54,7 +61,7 @@ function markdownFiles(entries: ContentEntry[], config: ResolvedConfig): Map<str
   return files;
 }
 
-function sitePlugin(config: ResolvedConfig): Plugin {
+function sitePlugin(config: ResolvedConfig, header?: string): Plugin {
   let root = process.cwd();
   let entries: ContentEntry[] = [];
   const scan = () => (entries = scanDocs(root, config));
@@ -115,6 +122,13 @@ function sitePlugin(config: ResolvedConfig): Plugin {
     server.watcher.on("change", onEvent);
   };
 
+  const headerModule = () => {
+    const slots = ["HeaderNav", "HeaderActions", "HeaderEnd"];
+    if (!header) return slots.map((s) => `export const ${s} = undefined;`).join("\n");
+    const file = JSON.stringify(path.resolve(root, header));
+    return `import * as m from ${file};\n${slots.map((s) => `export const ${s} = m.${s};`).join("\n")}`;
+  };
+
   return {
     name: "quartzdocs:site",
     configResolved(resolved) {
@@ -122,13 +136,15 @@ function sitePlugin(config: ResolvedConfig): Plugin {
       scan();
     },
     resolveId(id) {
-      if (id === SITE_ID || id === SEARCH_ID || id.startsWith(META_ID)) return "\0" + id;
+      if (id === SITE_ID || id === SEARCH_ID || id === HEADER_ID || id.startsWith(META_ID))
+        return "\0" + id;
     },
     load(id) {
       if (!id.startsWith("\0virtual:quartzdocs/")) return;
       const name = id.slice(1);
       if (name === SITE_ID) return `export default ${JSON.stringify(siteData())};`;
       if (name === SEARCH_ID) return `export default ${JSON.stringify(searchEntries())};`;
+      if (name === HEADER_ID) return headerModule();
       if (name === META_ID) return metaIndex();
       if (name.startsWith(META_ID + "/")) return metaModule(name.slice(META_ID.length));
     },
@@ -200,7 +216,7 @@ const uiComponent = (names: string) =>
 const SHELL = [
   /quartzdocs[\\/]src[\\/](?:index|site|theme)\.ts$/,
   /quartzdocs[\\/]src[\\/]components[\\/](?!search-dialog|mobile-nav-drawer)[\w-]+\.tsx$/,
-  /^\0virtual:quartzdocs\/(?:site|meta)$/,
+  /^\0virtual:quartzdocs\/(?:site|meta|header)$/,
 ];
 /** What MDX pages render with: code blocks, package-manager tabs, callouts. */
 const MDX = [
@@ -252,7 +268,7 @@ export function quartzdocs(options: QuartzdocsOptions): PluginOption[] {
       },
     }),
     tailwindcss(),
-    sitePlugin(config),
+    sitePlugin(config, options.header),
     chunksPlugin(),
     options.ashlarUi ? ashlarUiPlugin(options.ashlarUi) : null,
   ];

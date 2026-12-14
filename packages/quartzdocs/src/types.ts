@@ -96,6 +96,20 @@ export type QuartzdocsConfig = {
 
 export type DocsLayoutMode = "full" | "centered";
 
+/** What the `header` module may export. Each is optional. */
+export type HeaderSlots = {
+  /** Replaces the section links. Gets them, their class, and whether one is the current section. */
+  HeaderNav?: (props: {
+    links: NavLink[];
+    linkClass: string;
+    isCurrent: (href: string) => boolean;
+  }) => import("@solidjs/web").JSX.Element;
+  /** Before the theme menu: a language menu, say. */
+  HeaderActions?: () => import("@solidjs/web").JSX.Element;
+  /** After the mobile menu, before `cta`: an account link, say. */
+  HeaderEnd?: (props: { linkClass: string }) => import("@solidjs/web").JSX.Element;
+};
+
 export type ResolvedConfig = Omit<
   Required<QuartzdocsConfig>,
   "logo" | "siteUrl" | "github" | "cta" | "docs" | "groups" | "description" | "palette"
