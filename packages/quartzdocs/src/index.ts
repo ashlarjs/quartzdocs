@@ -6,9 +6,10 @@ export { Search } from "./components/search.tsx";
 export { ThemeMenu } from "./components/theme-menu.tsx";
 export { ThemeToggle, iconLink } from "./components/theme-toggle.tsx";
 export { ThemeScript } from "./components/theme-script.tsx";
+export { NavigationProgress } from "./components/navigation-progress.tsx";
 export { CopyPage } from "./components/copy-page.tsx";
 export { Mark, QUARTZ_MARK } from "./components/icons.tsx";
-export { Callout, PmCommand, Step, Steps } from "./mdx.tsx";
+export { Callout, PmCommand, Required, Step, Steps } from "./mdx.tsx";
 export {
   config,
   neighbours,

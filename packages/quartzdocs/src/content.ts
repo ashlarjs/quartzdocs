@@ -99,7 +99,8 @@ export function pageMarkdown(entry: ContentEntry): string {
   const head = [`# ${entry.title}`, entry.description && `> ${entry.description}`]
     .filter(Boolean)
     .join("\n\n");
-  return `${head}\n\n${entry.body}`;
+  // <Required /> marks a required prop in an API table; Markdown readers get the word.
+  return `${head}\n\n${entry.body.replace(/\s*<Required\s*\/>/g, " (required)")}`;
 }
 
 /** llms.txt (https://llmstxt.org): the site, then every page as a link to its Markdown. */

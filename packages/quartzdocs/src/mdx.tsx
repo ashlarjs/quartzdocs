@@ -2,14 +2,15 @@
 // ashlar's `mdx.components`): heading anchors, code blocks with a copy button,
 // tables that scroll when narrow, and
 // the components pages use without importing them: <Callout>, <Steps>/<Step>,
-// <PmCommand>. After AshlarUI's docs site (components/astro/*.astro).
+// <PmCommand>, <Required>. After AshlarUI's docs site (components/astro/*.astro).
 
 import { slugify } from "ashlarjs/slug";
 import { Dynamic, type JSX } from "@solidjs/web";
 import type { ParentProps } from "solid-js";
 import { CodeCopyButton, codeCopyButtonClass } from "./ui/components/code-block.tsx";
 import { CommandGroup } from "./ui/components/command-copy.tsx";
-import { AlertTriangleIcon, InfoIcon } from "./ui/icons/index.tsx";
+import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/components/tooltip.tsx";
+import { AlertTriangleIcon, AsteriskIcon, InfoIcon } from "./ui/icons/index.tsx";
 import { cn } from "./ui/lib/utils.ts";
 
 type Props = Record<string, unknown> & { children?: JSX.Element; id?: string; class?: string };
@@ -142,6 +143,27 @@ function Table(props: Props) {
   );
 }
 
+/**
+ * Marks a required prop in an API table: the asterisk a required Field label shows, with
+ * "Required" on hover and focus, and read out as "required".
+ */
+export function Required() {
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        as="span"
+        tabindex="0"
+        data-slot="required"
+        class="ms-0.5 inline-flex size-4 items-center justify-center rounded-full align-middle text-destructive-text outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <AsteriskIcon class="size-3" aria-hidden="true" />
+        <span class="sr-only">required</span>
+      </TooltipTrigger>
+      <TooltipContent>Required</TooltipContent>
+    </Tooltip>
+  );
+}
+
 export const components = {
   h2: heading("h2"),
   h3: heading("h3"),
@@ -152,4 +174,5 @@ export const components = {
   Steps,
   Step,
   PmCommand,
+  Required,
 };

@@ -3,7 +3,9 @@ import type { JSX } from "@solidjs/web";
 import { For, Show, createMemo, createSignal, omit, onSettled } from "solid-js";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../lib/utils";
-import { CodeCopyButton, codeCopyButtonClass, codePanelClass, codeTabClass, codeTrayClass, swapPanel } from "./code-block";
+import { animate } from "motion";
+import { DURATION, EASE_OUT, FADE_REDUCED, SPRING_TABS, reducedMotion } from "../lib/motion";
+import { CodeCopyButton, codeCopyButtonClass, codePanelClass, codeTabClass, codeTrayClass, ghostOf } from "./code-block";
 
 /*
  * One shell command with a copy button; `CommandGroup` puts variants of it (npm, pnpm, yarn) on pill
@@ -35,13 +37,16 @@ export const commandCopyVariants = cva("flex h-11 w-full min-w-0 items-center ga
 /** Words after which a command names what it adds; those keep full ink, the rest is quieter. */
 const VERBS = new Set(["add", "install", "i", "create", "init"]);
 
+type Word = { text: string; space: boolean; target: boolean };
+
 function Command(props: { command: string; prompt?: JSX.Element | null }) {
-  const parts = createMemo(() => {
-    const words = props.command.split(" ");
-    let at = words.length - 1;
-    while (at >= 0 && !VERBS.has(words[at]!)) at--;
-    if (at < 0 || at === words.length - 1) return { lead: "", target: props.command };
-    return { lead: words.slice(0, at + 1).join(" ") + " ", target: words.slice(at + 1).join(" ") };
+  // One span per word, so a switch between package managers can move the words both commands share.
+  const words = createMemo((): Word[] => {
+    const list = props.command.split(" ");
+    let at = list.length - 1;
+    while (at >= 0 && !VERBS.has(list[at]!)) at--;
+    const lead = at < 0 || at === list.length - 1 ? -1 : at;
+    return list.map((text, i) => ({ text, space: i > 0, target: i > lead }));
   });
   return (
     <code
@@ -54,11 +59,60 @@ function Command(props: { command: string; prompt?: JSX.Element | null }) {
         </span>
       </Show>
       <span class="select-all">
-        <span class="text-muted-foreground">{parts().lead}</span>
-        <span class="font-medium text-foreground">{parts().target}</span>
+        <For each={words()}>
+          {(w) => (
+            <>
+              {w.space ? " " : ""}
+              <span data-word class={cn("inline-block", w.target ? "font-medium text-foreground" : "text-muted-foreground")}>
+                {w.text}
+              </span>
+            </>
+          )}
+        </For>
       </span>
     </code>
   );
+}
+
+const SELECTED_COMMAND = '[role="tabpanel"][data-selected] [data-slot="command-copy-command"]';
+
+/**
+ * Morphs one command into the next as the tab changes: words both commands share glide to their new
+ * place with the tab chip's spring, the others cross-fade where they stand. Call it just before the
+ * selection changes.
+ */
+function morphCommand(root: HTMLElement | undefined) {
+  if (!root) return;
+  const before = [...root.querySelectorAll<HTMLElement>(`${SELECTED_COMMAND} [data-word]`)].map((el) => ({
+    el,
+    text: el.textContent ?? "",
+    left: el.getBoundingClientRect().left,
+    ghost: reducedMotion() ? undefined : ghostOf(el, root),
+  }));
+  requestAnimationFrame(() => {
+    const command = root.querySelector<HTMLElement>(SELECTED_COMMAND);
+    if (!command) return;
+    if (reducedMotion()) {
+      animate(command, { opacity: [0, 1] }, FADE_REDUCED);
+      return;
+    }
+    const unused = new Set(before);
+    for (const el of command.querySelectorAll<HTMLElement>("[data-word]")) {
+      const match = [...unused].find((w) => w.text === el.textContent);
+      if (match) {
+        unused.delete(match);
+        const dx = match.left - el.getBoundingClientRect().left;
+        if (Math.abs(dx) > 0.5) animate(el, { x: [dx, 0] }, SPRING_TABS);
+      } else {
+        animate(el, { opacity: [0, 1], filter: ["blur(2px)", "blur(0px)"] }, { duration: DURATION.standard, ease: EASE_OUT, delay: 0.04 });
+      }
+    }
+    for (const w of unused) {
+      if (!w.ghost) continue;
+      root.append(w.ghost);
+      animate(w.ghost, { opacity: [1, 0], filter: ["blur(0px)", "blur(2px)"] }, { duration: DURATION.quick, ease: EASE_OUT }).finished.then(() => w.ghost!.remove());
+    }
+  });
 }
 
 export type CommandCopyProps = Omit<JSX.HTMLAttributes<HTMLDivElement>, "children"> &
@@ -130,8 +184,7 @@ export function CommandGroup(props: CommandGroupProps) {
   let root: HTMLDivElement | undefined;
 
   const select = (next: string) => {
-    // The newly shown command eases in where the old one was; nothing else moves.
-    if (next !== current()) swapPanel(root, '[role="tabpanel"][data-selected] [data-slot="command-copy-command"]');
+    if (next !== current()) morphCommand(root);
     setInternal(next);
     props.onValueChange?.(next);
     if (!props.storageKey) return;
@@ -173,7 +226,7 @@ export function CommandGroup(props: CommandGroupProps) {
         data-storage-key={props.storageKey}
         data-hydrated={hydrated() ? "" : undefined}
         ref={(el: HTMLDivElement) => (root = el)}
-        class={cn(tray, props.class)}
+        class={cn(tray, "relative", props.class)}
         {...rest}
       >
         <Tabs value={current()} onChange={select} class="flex flex-col gap-1.5">

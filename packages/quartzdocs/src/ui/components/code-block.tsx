@@ -28,13 +28,50 @@ export const codeCopyButtonClass = "size-8 rounded-full shadow-[inset_0_0_0_1px_
 /** Pill tabs on a tray: ghost Tabs, a little taller, so the chip sits concentric with the tray. */
 export const codeTabClass = "h-8 px-3.5";
 
-/** Fades a newly shown panel's content in where the old one was. */
+/** A copy of `el` laid over `root` where `el` is now, for an exit while the real one is gone. */
+export function ghostOf(el: HTMLElement, root: HTMLElement) {
+  const box = el.getBoundingClientRect();
+  const frame = root.getBoundingClientRect();
+  const ghost = el.cloneNode(true) as HTMLElement;
+  // Inherited type would be lost on the tray: carry it over.
+  const style = getComputedStyle(el);
+  ghost.style.font = style.font;
+  ghost.style.color = style.color;
+  ghost.style.whiteSpace = style.whiteSpace;
+  ghost.removeAttribute("data-slot");
+  ghost.setAttribute("aria-hidden", "true");
+  Object.assign(ghost.style, {
+    position: "absolute",
+    left: `${box.left - frame.left}px`,
+    top: `${box.top - frame.top}px`,
+    width: `${box.width}px`,
+    height: `${box.height}px`,
+    margin: "0",
+    pointerEvents: "none",
+  });
+  return ghost;
+}
+
+/**
+ * Cross-fades a tab switch inside `root`: call it just before the selection changes. The content
+ * matching `selector` (the selected panel's) fades out where it is while the new one fades in in
+ * its place, both with a short blur, so the switch never blinks through an empty panel.
+ */
 export function swapPanel(root: HTMLElement | undefined, selector: string) {
+  const old = root?.querySelector<HTMLElement>(selector);
+  const ghost = old && root && !reducedMotion() ? ghostOf(old, root) : undefined;
   requestAnimationFrame(() => {
     const el = root?.querySelector<HTMLElement>(selector);
-    if (!el) return;
-    if (reducedMotion()) animate(el, { opacity: [0, 1] }, FADE_REDUCED);
-    else animate(el, { opacity: [0, 1], filter: ["blur(3px)", "blur(0px)"], y: [3, 0] }, { duration: DURATION.standard, ease: EASE_OUT });
+    if (!root || !el || el === old) return;
+    if (reducedMotion()) {
+      animate(el, { opacity: [0, 1] }, FADE_REDUCED);
+      return;
+    }
+    if (ghost) {
+      root.append(ghost);
+      animate(ghost, { opacity: [1, 0], filter: ["blur(0px)", "blur(2px)"] }, { duration: DURATION.quick, ease: EASE_OUT }).finished.then(() => ghost.remove());
+    }
+    animate(el, { opacity: [0, 1], filter: ["blur(2px)", "blur(0px)"] }, { duration: DURATION.standard, ease: EASE_OUT });
   });
 }
 
@@ -381,7 +418,7 @@ export function CodeGroup(props: CodeGroupProps) {
   };
 
   function select(next: string) {
-    if (next !== current()) swapPanel(root, '[role="tabpanel"] [data-slot="code-block-content"]');
+    if (next !== current()) swapPanel(root, '[role="tabpanel"]:not([hidden]) [data-slot="code-block-content"]');
     setInternal(next);
     props.onValueChange?.(next);
     const key = props.storageKey;
