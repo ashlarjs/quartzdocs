@@ -14,9 +14,9 @@ import { ThemeMenu } from "./theme-menu.tsx";
 export const headerLink =
   "flex h-8 items-center whitespace-nowrap rounded-lg px-2 xl:px-3 text-ui font-medium text-muted-foreground outline-none transition-colors duration-instant hover:text-foreground focus-key:text-foreground focus-key:focus-underline aria-[current=page]:text-foreground";
 
-/** A section link in the header: muted until hovered or current. */
+/** A section link in the header. */
 export const headerNavLink =
-  "flex h-8 items-center whitespace-nowrap rounded-lg px-2.5 xl:px-3 text-ui font-medium text-foreground/60 outline-none transition-colors duration-instant hover:text-foreground focus-key:text-foreground focus-key:focus-underline aria-[current=page]:text-foreground";
+  "flex h-8 items-center whitespace-nowrap rounded-lg px-2.5 xl:px-3 text-ui font-medium text-foreground/85 outline-none transition-colors duration-instant hover:text-foreground focus-key:text-foreground focus-key:focus-underline aria-[current=page]:text-foreground";
 
 export type SiteHeaderProps = {
   /**
@@ -47,7 +47,7 @@ export function SiteHeader(props: SiteHeaderProps = {}) {
       data-site-header
       data-transparent={props.transparent ? "" : undefined}
       class={[
-        "top-0 z-40 h-14 shrink-0",
+        "group/header top-0 z-40 h-14 shrink-0",
         props.transparent ? "fixed inset-x-0 bg-transparent" : "sticky bg-background",
       ]}
     >
@@ -98,7 +98,7 @@ export function SiteHeader(props: SiteHeaderProps = {}) {
               <a
                 href={cta().href}
                 data-header-cta
-                class="flex h-8 items-center whitespace-nowrap rounded-lg bg-foreground px-3.5 text-ui font-medium text-background shadow-raised outline-none transition-opacity duration-instant hover:opacity-90 focus-key:focus-underline max-lg:hidden"
+                class="flex h-8 items-center whitespace-nowrap rounded-lg bg-foreground px-3.5 text-ui font-medium text-background outline-none group-data-scrolled/header:group-data-transparent/header:rounded-full group-data-scrolled/header:group-data-transparent/header:px-4 transition-opacity duration-instant hover:opacity-90 focus-key:focus-underline max-lg:hidden"
               >
                 {cta().title}
               </a>

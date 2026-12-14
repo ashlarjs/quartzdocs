@@ -40,7 +40,7 @@ export function Search() {
         label="Search docs"
         onClick={() => show(true)}
         onPointerEnter={() => void import("./search-dialog.tsx")}
-        class="[&]:shadow-none max-xl:w-8! max-xl:justify-center! max-xl:bg-transparent max-xl:px-0! max-xl:hover:bg-secondary max-xl:[&>span]:hidden xl:w-56 xl:bg-shell xl:shadow-[inset_0_0_0_1px_var(--border)]!"
+        class="w-8! justify-center! rounded-full! bg-transparent px-0! text-foreground/85 [&]:shadow-none hover:bg-foreground/[0.07] hover:text-foreground [&>span]:hidden"
       />
       <Show when={used()}>
         <Loading>

@@ -56,16 +56,16 @@ export function GithubStars(props: { href: string; class?: string }) {
           : "Star on GitHub"
       }
       class={[
-        "group flex h-8 items-center rounded-lg text-ui font-medium text-muted-foreground shadow-[inset_0_0_0_1px_var(--border)] outline-none transition-colors duration-instant hover:bg-secondary hover:text-foreground focus-key:focus-border",
+        "group flex h-8 items-center rounded-lg group-data-scrolled/header:group-data-transparent/header:rounded-full text-ui font-medium text-foreground/85 outline-none transition-colors duration-instant hover:bg-foreground/[0.07] hover:text-foreground focus-key:focus-border",
         props.class,
       ]}
     >
-      <span class="flex items-center gap-1.5 ps-2.5 pe-2">
+      <span class="flex items-center gap-1.5 ps-2 pe-2">
         <GithubIcon class="size-4" />
         <span>Star</span>
       </span>
       <Show when={stars() !== null}>
-        <span aria-hidden="true" class="h-4 w-px bg-border" />
+        <span aria-hidden="true" class="h-3.5 w-px bg-foreground/15" />
         <span class="flex min-w-9 items-center justify-center gap-1 ps-2 pe-2.5 font-mono text-[11.5px] tabular-nums">
           <svg
             viewBox="0 0 16 16"

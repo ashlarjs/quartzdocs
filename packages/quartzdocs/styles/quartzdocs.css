@@ -220,14 +220,6 @@ html[data-vt="theme"]::view-transition-new(*) {
     inset 0 0 0 1px var(--border),
     0 12px 32px -20px rgb(0 0 0 / 0.45);
 }
-[data-site-header][data-transparent][data-scrolled]
-  :is([data-header-cta], [data-slot="search-button"], [data-slot="github-stars"]) {
-  border-radius: 9999px;
-}
-[data-site-header][data-transparent][data-scrolled] [data-header-cta] {
-  height: 2.25rem;
-  padding-inline: 1rem;
-}
 @media (prefers-reduced-motion: reduce) {
   [data-site-header][data-transparent] > div {
     transition: none;
