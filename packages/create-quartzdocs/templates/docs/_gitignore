@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.ashlar/
+.cloudflare/
+file-routes.d.ts
+.DS_Store
