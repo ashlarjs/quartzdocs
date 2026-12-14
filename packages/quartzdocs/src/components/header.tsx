@@ -98,7 +98,7 @@ export function SiteHeader(props: SiteHeaderProps = {}) {
               <a
                 href={cta().href}
                 data-header-cta
-                class="flex h-8 items-center whitespace-nowrap rounded-lg bg-foreground px-3.5 text-ui font-medium text-background outline-none group-data-scrolled/header:group-data-transparent/header:rounded-full group-data-scrolled/header:group-data-transparent/header:px-4 transition-opacity duration-instant hover:opacity-90 focus-key:focus-underline max-lg:hidden"
+                class="flex h-8 items-center whitespace-nowrap rounded-full bg-foreground px-4 text-ui font-medium text-background outline-none transition-opacity duration-instant hover:opacity-90 focus-key:focus-underline max-lg:hidden"
               >
                 {cta().title}
               </a>
