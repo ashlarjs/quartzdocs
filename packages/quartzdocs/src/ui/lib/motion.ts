@@ -43,6 +43,25 @@ export function reducedMotion(): boolean {
   }
 }
 
+/**
+ * Reports when `el` comes on screen or goes off it (with a margin, so motion is already running as
+ * it scrolls in). Endless animations use it to stop costing frames where nobody can see them.
+ * Returns the function that stops watching.
+ */
+export function watchVisible(el: Element, onChange: (visible: boolean) => void, margin = "160px 0px"): () => void {
+  if (typeof IntersectionObserver === "undefined") return () => {};
+  const io = new IntersectionObserver((entries) => onChange(entries.some((e) => e.isIntersecting)), { rootMargin: margin });
+  io.observe(el);
+  return () => io.disconnect();
+}
+
+/** Pauses endless Web Animations while `el` is off screen and resumes them where they left off. */
+export function pauseOffscreen(el: Element, runs: () => Animation[]): () => void {
+  return watchVisible(el, (visible) => {
+    for (const r of runs()) visible ? r.play() : r.pause();
+  });
+}
+
 /** Sync clipped foreground-inverted label overlays to an indicator element's live bounding box. */
 export function syncIndicatorClips(container: HTMLElement | null, indicator: HTMLElement | null) {
   if (!container || !indicator) return;

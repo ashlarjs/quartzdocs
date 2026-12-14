@@ -32,7 +32,7 @@ const ENTRIES = [
   "components/drawer.tsx",
   "components/floating-outline.tsx",
   "components/kbd.tsx",
-  "components/loading/blocks.tsx",
+  "components/loading/classic-v2.tsx",
   "components/menu.tsx",
   "components/outline.tsx",
   "components/palette-picker.tsx",

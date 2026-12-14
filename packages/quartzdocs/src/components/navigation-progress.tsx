@@ -1,4 +1,4 @@
-// A quiet Blocks loading indicator while a client navigation is pending: the next page's code or
+// A quiet Classic v2 spinner, with no tile behind it, while a client navigation is pending: the next page's code or
 // data is loading. Sits in the open top-end corner below the header on desktop/tablet (clear of
 // On this page and FloatingOutline), and tucks to the bottom-end corner on mobile so it never
 // crowds the compact header or page title.
@@ -6,7 +6,7 @@
 import { useIsRouting } from "@solidjs/router";
 import { createEffect, createSignal, onCleanup } from "solid-js";
 import { animate } from "motion";
-import { Blocks } from "../ui/components/loading/blocks.tsx";
+import { ClassicV2 } from "../ui/components/loading/classic-v2.tsx";
 import { DURATION, EASE_OUT, FADE_REDUCED, reducedMotion } from "../ui/lib/motion.ts";
 
 /** Navigations that finish sooner never show the indicator. */
@@ -90,9 +90,9 @@ export function NavigationProgress() {
       aria-hidden="true"
       data-navigation-progress
       data-active={active() ? "" : undefined}
-      class="pointer-events-none fixed z-50 grid size-8 place-items-center rounded-xl bg-popover/90 text-foreground opacity-0 shadow-surface backdrop-blur-md max-md:end-4 max-md:bottom-4 md:end-4 md:top-16 xl:end-5"
+      class="pointer-events-none fixed z-50 grid size-8 place-items-center text-muted-foreground opacity-0 max-md:end-4 max-md:bottom-4 md:end-4 md:top-16 xl:end-5"
     >
-      <Blocks size={16} playState={active() ? "running" : "paused"} />
+      <ClassicV2 size={18} playState={active() ? "running" : "paused"} />
     </div>
   );
 }

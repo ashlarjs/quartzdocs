@@ -390,7 +390,7 @@
   --destructive-foreground: oklch(14.5% 0 0);
   --destructive-subtle: oklch(65.51% 0.2212 23.35 / 0.16);
   --destructive-border: oklch(65.51% 0.2212 23.35 / 0.4);
-  --destructive-text: oklch(70.4% 0.1878 22.22);
+  --destructive-text: oklch(73.5% 0.1878 22.22);
   --success: oklch(69.6% 0.1518 162.48);
   --success-hover: oklch(73.1% 0.1518 162.48);
   --success-foreground: oklch(14.5% 0 0);

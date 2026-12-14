@@ -1,8 +1,8 @@
 {
   "note": "Copied from AshlarUI by scripts/sync-ashlar-ui.mjs. Do not edit; sync instead.",
-  "branch": "feat/quartzdocs-docs",
-  "commit": "9ca9986",
-  "date": "2026-12-14",
+  "branch": "feat/forms-blocks",
+  "commit": "e1310c2",
+  "date": "2026-12-15",
   "files": [
     "components/badge.tsx",
     "components/breadcrumb.tsx",
@@ -15,7 +15,7 @@
     "components/field.tsx",
     "components/floating-outline.tsx",
     "components/kbd.tsx",
-    "components/loading/blocks.tsx",
+    "components/loading/classic-v2.tsx",
     "components/loading/shared.ts",
     "components/locale-provider.tsx",
     "components/menu.tsx",
