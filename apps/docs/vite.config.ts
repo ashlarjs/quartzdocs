@@ -16,7 +16,7 @@ export default defineConfig({
         { title: "Writing", icon: "type" },
         { title: "Reference", icon: "code" },
       ],
-      palette: "cashmere-sand",
+      palette: "kyoto-dusk",
       layout: "centered",
       ashlar: { deploy: "static" },
     }),

@@ -15,31 +15,31 @@ import { cn } from "../lib/utils";
  */
 export const PALETTES = [
   "original",
-  "cashmere-sand",
-  "obsidian-pine",
-  "venetian-clay",
-  "nordic-fjord",
-  "smoked-iris",
-  "champagne-slate",
-  "velvet-bordeaux",
-  "kyoto-matcha",
-  "amber-dusk",
-  "silver-noir",
+  "wonder-horizon",
+  "keynote-solar",
+  "velvet-eclipse",
+  "aurora-slate",
+  "opera-rose",
+  "kyoto-dusk",
+  "glacier-violet",
+  "copper-mirage",
+  "emerald-nocturne",
+  "titanium-mist",
 ] as const;
 export type Palette = (typeof PALETTES)[number];
 
 export const PALETTE_LABELS: Record<Palette, string> = {
   original: "AshlarUI Original",
-  "cashmere-sand": "Cashmere Sand",
-  "obsidian-pine": "Obsidian Pine",
-  "venetian-clay": "Venetian Clay",
-  "nordic-fjord": "Nordic Fjord",
-  "smoked-iris": "Smoked Iris",
-  "champagne-slate": "Champagne Slate",
-  "velvet-bordeaux": "Velvet Bordeaux",
-  "kyoto-matcha": "Kyoto Matcha",
-  "amber-dusk": "Amber Dusk",
-  "silver-noir": "Silver Noir",
+  "wonder-horizon": "Wonder Horizon",
+  "keynote-solar": "Keynote Solar",
+  "velvet-eclipse": "Velvet Eclipse",
+  "aurora-slate": "Aurora Slate",
+  "opera-rose": "Opera Rose",
+  "kyoto-dusk": "Kyoto Dusk",
+  "glacier-violet": "Glacier Violet",
+  "copper-mirage": "Copper Mirage",
+  "emerald-nocturne": "Emerald Nocturne",
+  "titanium-mist": "Titanium Mist",
 };
 
 const STORAGE_KEY = "palette";

@@ -32,16 +32,16 @@ export type GroupConfig = { title: string; icon?: GroupIcon };
 /** AshlarUI's palettes: whole-theme presets grown from four stops (@ashlar-ui/tokens). */
 export type PaletteId =
   | "original"
-  | "cashmere-sand"
-  | "obsidian-pine"
-  | "venetian-clay"
-  | "nordic-fjord"
-  | "smoked-iris"
-  | "champagne-slate"
-  | "velvet-bordeaux"
-  | "kyoto-matcha"
-  | "amber-dusk"
-  | "silver-noir";
+  | "wonder-horizon"
+  | "keynote-solar"
+  | "velvet-eclipse"
+  | "aurora-slate"
+  | "opera-rose"
+  | "kyoto-dusk"
+  | "glacier-violet"
+  | "copper-mirage"
+  | "emerald-nocturne"
+  | "titanium-mist";
 
 export type Palette = {
   id: PaletteId;

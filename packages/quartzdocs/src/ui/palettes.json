@@ -12,123 +12,123 @@
     ]
   },
   {
-    "id": "cashmere-sand",
-    "name": "Cashmere Sand",
-    "collection": "Architectural neutrals",
-    "line": "Alabaster light meeting smoked espresso.",
+    "id": "wonder-horizon",
+    "name": "Wonder Horizon",
+    "collection": "Brand launch · Iridescent dusk",
+    "line": "Velvet dark sky melting into iridescent dusk.",
     "stops": [
-      "#F6F1E9",
-      "#DFD1BF",
-      "#9D8C7A",
-      "#2F2721"
+      "#D7B7A6",
+      "#C64A9E",
+      "#4F6A7E",
+      "#0D0614"
     ]
   },
   {
-    "id": "obsidian-pine",
-    "name": "Obsidian Pine",
-    "collection": "Botanical monolith",
-    "line": "Nordic fog dissolved into deep forest.",
+    "id": "keynote-solar",
+    "name": "Keynote Solar",
+    "collection": "Keynote stage · Solar rise",
+    "line": "Midnight obsidian warming into liquid dawn.",
     "stops": [
-      "#E8EFEA",
-      "#8FA89B",
-      "#1E4D45",
-      "#0B1F1C"
+      "#F4D5A6",
+      "#D6652E",
+      "#212D52",
+      "#08080B"
     ]
   },
   {
-    "id": "venetian-clay",
-    "name": "Venetian Clay",
-    "collection": "Terracotta atelier",
-    "line": "Sun-baked plaster softened by dusk.",
+    "id": "velvet-eclipse",
+    "name": "Velvet Eclipse",
+    "collection": "Cinema premiere · Nocturne",
+    "line": "Antique champagne and smoked ruby on jet black.",
     "stops": [
-      "#F8ECE4",
-      "#DFB39E",
-      "#A85848",
-      "#3B1E1B"
+      "#CFA06A",
+      "#9A2E4B",
+      "#3E254D",
+      "#0A070A"
     ]
   },
   {
-    "id": "nordic-fjord",
-    "name": "Nordic Fjord",
-    "collection": "Coastal mineral",
-    "line": "Glacial mist settling over midnight water.",
+    "id": "aurora-slate",
+    "name": "Aurora Slate",
+    "collection": "Precision dark · Nordic glow",
+    "line": "Calm arctic teal rising beneath deep midnight.",
     "stops": [
-      "#EDF3F7",
-      "#A3BED0",
-      "#3A617E",
-      "#0F1F2E"
+      "#BBE9F4",
+      "#2B8B84",
+      "#243D78",
+      "#060B10"
     ]
   },
   {
-    "id": "smoked-iris",
-    "name": "Smoked Iris",
-    "collection": "Couture velvet",
-    "line": "Chalky violet veiled in evening shadow.",
+    "id": "opera-rose",
+    "name": "Opera Rose",
+    "collection": "Couture runway · Blush dusk",
+    "line": "Powdered pearl and muted rose over velvet noir.",
     "stops": [
-      "#F2EEF6",
-      "#C8BCD6",
-      "#6D5B7E",
-      "#22192B"
+      "#F0D5D4",
+      "#B55B72",
+      "#493148",
+      "#0D080B"
     ]
   },
   {
-    "id": "champagne-slate",
-    "name": "Champagne Slate",
-    "collection": "Metallic silk",
-    "line": "Brushed pearl fading into wet titanium.",
+    "id": "kyoto-dusk",
+    "name": "Kyoto Dusk",
+    "collection": "Eastern twilight · Mineral",
+    "line": "Warm temple lantern meeting celadon twilight mist.",
     "stops": [
-      "#F9F5EB",
-      "#E2D4B7",
-      "#8B8780",
-      "#242321"
+      "#E8D5B8",
+      "#5B8A85",
+      "#273852",
+      "#0A0D0E"
     ]
   },
   {
-    "id": "velvet-bordeaux",
-    "name": "Velvet Bordeaux",
-    "collection": "Autumn couture",
-    "line": "Crushed silk steeped in aged burgundy.",
+    "id": "glacier-violet",
+    "name": "Glacier Violet",
+    "collection": "Atelier night · Silver iris",
+    "line": "Frosty silver fading through smoked iris haze.",
     "stops": [
-      "#F6ECEE",
-      "#D5A7B1",
-      "#7E3546",
-      "#2A0E16"
+      "#DDE4F4",
+      "#7C6EB8",
+      "#2A436E",
+      "#080912"
     ]
   },
   {
-    "id": "kyoto-matcha",
-    "name": "Kyoto Matcha",
-    "collection": "Organic stillness",
-    "line": "Morning shoji light across temple moss.",
+    "id": "copper-mirage",
+    "name": "Copper Mirage",
+    "collection": "Architectural bronze · Heat",
+    "line": "Brushed warm sand glowing into burnished copper.",
     "stops": [
-      "#F5F3E8",
-      "#C9CFAF",
-      "#68734A",
-      "#252A18"
+      "#EDD4BA",
+      "#B5633A",
+      "#472B24",
+      "#0B0807"
     ]
   },
   {
-    "id": "amber-dusk",
-    "name": "Amber Dusk",
-    "collection": "Golden hour film",
-    "line": "Late afternoon sun over oiled walnut.",
+    "id": "emerald-nocturne",
+    "name": "Emerald Nocturne",
+    "collection": "Botanical night · Deep jade",
+    "line": "Moonlit dew rising above dark pine and peacock blue.",
     "stops": [
-      "#FAF2E2",
-      "#E4BE82",
-      "#A66332",
-      "#2C170C"
+      "#D4EAE0",
+      "#2E7D6B",
+      "#18364A",
+      "#060D0C"
     ]
   },
   {
-    "id": "silver-noir",
-    "name": "Silver Noir",
-    "collection": "Monochrome archive",
-    "line": "Gallery daylight carving quiet obsidian.",
+    "id": "titanium-mist",
+    "name": "Titanium Mist",
+    "collection": "Monolith series · Titanium",
+    "line": "Liquid platinum light rising over pure obsidian.",
     "stops": [
-      "#F5F5F3",
-      "#C4C5C1",
-      "#5A5C60",
-      "#131416"
+      "#E6E4DF",
+      "#8E8B86",
+      "#3A4654",
+      "#07080A"
     ]
   }
 ]

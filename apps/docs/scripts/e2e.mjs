@@ -88,11 +88,11 @@ check(
   "theme menu switches the mode",
   (await page.evaluate(() => document.documentElement.classList.contains("dark"))) !== dark,
 );
-await page.click("[data-slot=popover-content] [data-palette='kyoto-matcha']");
+await page.click("[data-slot=popover-content] [data-palette='aurora-slate']");
 await page.waitForTimeout(600);
 check(
   "theme menu switches the palette",
-  (await page.evaluate(() => document.documentElement.dataset.palette)) === "kyoto-matcha",
+  (await page.evaluate(() => document.documentElement.dataset.palette)) === "aurora-slate",
 );
 await page.keyboard.press("Escape");
 await page.reload({ waitUntil: "networkidle" });
@@ -101,7 +101,7 @@ check(
   await page.evaluate(
     (dark) =>
       document.documentElement.classList.contains("dark") !== dark &&
-      document.documentElement.dataset.palette === "kyoto-matcha",
+      document.documentElement.dataset.palette === "aurora-slate",
     dark,
   ),
 );
