@@ -118,9 +118,25 @@ export type TabsProps = KobalteAttrs<Omit<JSX.HTMLAttributes<HTMLDivElement>, "o
   disabled?: boolean;
 };
 
+/** True once a tab has been chosen: until then the selected panel is the page as served, and doesn't animate in. */
+const TabsChangedContext = createContext<() => boolean>(() => true);
+
 export function Tabs(props: TabsProps) {
-  const rest = omit(props, "class");
-  return <KTabs data-slot="tabs" class={cn("flex flex-col gap-3 data-[orientation=vertical]:flex-row", props.class)} {...rest} />;
+  const rest = omit(props, "class", "onChange");
+  const [changed, setChanged] = createSignal(false, { ownedWrite: true });
+  return (
+    <TabsChangedContext value={changed}>
+      <KTabs
+        data-slot="tabs"
+        class={cn("flex flex-col gap-3 data-[orientation=vertical]:flex-row", props.class)}
+        onChange={(value: string) => {
+          setChanged(true);
+          props.onChange?.(value);
+        }}
+        {...rest}
+      />
+    </TabsChangedContext>
+  );
 }
 
 export type TabsListProps = KobalteAttrs<JSX.HTMLAttributes<HTMLDivElement>> & {
@@ -323,12 +339,16 @@ export type TabsPanelProps = KobalteAttrs<JSX.HTMLAttributes<HTMLDivElement>> & 
 
 export function TabsPanel(props: TabsPanelProps) {
   const rest = omit(props, "class", "typeset");
+  const changed = useContext(TabsChangedContext);
   return (
     <KTabs.Content
       data-slot="tabs-panel"
       data-typeset={props.typeset === true ? "" : props.typeset || undefined}
       class={cn(
-        "outline-none focus-key:focus-border data-selected:animate-in data-selected:fade-in-0 data-selected:slide-in-from-bottom-1 data-selected:duration-quick data-selected:ease-ash motion-reduce:animate-none",
+        "outline-none focus-key:focus-border",
+        // Only a panel the reader switched to slides in; the one the page loads with is already there.
+        changed() &&
+          "data-selected:animate-in data-selected:fade-in-0 data-selected:slide-in-from-bottom-1 data-selected:duration-quick data-selected:ease-ash motion-reduce:animate-none",
         props.class,
       )}
       {...rest}

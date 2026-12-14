@@ -1,5 +1,5 @@
 import type { JSX, ValidComponent } from "@solidjs/web";
-import { dynamic } from "@solidjs/web";
+import { dynamic, isServer } from "@solidjs/web";
 import { createContext, createEffect, createMemo, createSignal, For, Show, omit, onSettled, useContext } from "solid-js";
 import { cva } from "class-variance-authority";
 import { ChevronRightIcon, MoreHorizontalIcon } from "../icons";
@@ -59,14 +59,19 @@ export function BreadcrumbList(props: JSX.HTMLAttributes<HTMLOListElement> & { s
   );
 }
 
-/** Each crumb fades and slides in softly when it mounts (e.g. navigating deeper). */
+/**
+ * Each crumb fades and slides in softly when it mounts (e.g. navigating deeper). Crumbs in the
+ * served HTML are already there: @starting-style would fade them in on every page load.
+ */
 export function BreadcrumbItem(props: JSX.LiHTMLAttributes<HTMLLIElement>) {
   const rest = omit(props, "class");
   return (
     <li
       data-slot="breadcrumb-item"
       class={cn(
-        "inline-flex min-w-0 items-center gap-0.5 transition-[opacity,translate] duration-calm ease-ash starting:-translate-x-1 starting:opacity-0 motion-reduce:transition-none",
+        "inline-flex min-w-0 items-center gap-0.5",
+        !isServer &&
+          "transition-[opacity,translate] duration-calm ease-ash starting:-translate-x-1 starting:opacity-0 motion-reduce:transition-none",
         props.class,
       )}
       {...rest}

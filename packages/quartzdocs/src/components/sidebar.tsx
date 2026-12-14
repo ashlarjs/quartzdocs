@@ -129,14 +129,41 @@ export function DocsNav(props: { onNavigate?: () => void; class?: string }) {
   );
 }
 
+/**
+ * Runs as the page is parsed, right after the sidebar: scrolls its list so the current page is in
+ * view before the first paint, instead of the list loading at the top and jumping once the app
+ * starts. Centres the link, or shows its group from the heading when that is close enough.
+ */
+const revealCurrentScript = `(function(){
+  var aside = document.currentScript && document.currentScript.previousElementSibling;
+  var link = aside && aside.querySelector('[aria-current="page"]');
+  if (!link) return;
+  var view = link.parentElement;
+  while (view && view !== aside) {
+    var o = getComputedStyle(view).overflowY;
+    if ((o === "auto" || o === "scroll") && view.scrollHeight > view.clientHeight) break;
+    view = view.parentElement;
+  }
+  if (!view || view === aside) return;
+  var box = view.getBoundingClientRect(), row = link.getBoundingClientRect();
+  if (row.top >= box.top + 4 && row.bottom <= box.bottom - 4) return;
+  var center = view.scrollTop + row.top - box.top - (box.height - row.height) / 2;
+  var group = link.closest("details");
+  var start = group ? view.scrollTop + group.getBoundingClientRect().top - box.top - 8 : center;
+  view.scrollTop = Math.abs(start - center) < 36 ? start : center;
+})()`;
+
 /** The docs sidebar column: sticky under the header from md up. Holds DocsNav unless given children. */
 export function Sidebar(props: { children?: JSX.Element }) {
   return (
-    <aside
-      data-docs-sidebar
-      class="sticky top-14 hidden h-[calc(100svh-3.5rem)] w-60 shrink-0 flex-col md:flex lg:w-66"
-    >
-      {props.children ?? <DocsNav />}
-    </aside>
+    <>
+      <aside
+        data-docs-sidebar
+        class="sticky top-14 hidden h-[calc(100svh-3.5rem)] w-60 shrink-0 flex-col md:flex lg:w-66"
+      >
+        {props.children ?? <DocsNav />}
+      </aside>
+      <script innerHTML={revealCurrentScript} />
+    </>
   );
 }
