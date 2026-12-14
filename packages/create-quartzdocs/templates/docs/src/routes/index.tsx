@@ -1,7 +1,6 @@
 import { Meta, Title } from "@solidjs/meta";
 import { defineFileRoute } from "@solidjs/router/fs";
-import { ssg } from "ashlarjs";
-import { SiteHeader } from "quartzdocs";
+import { SiteHeader, ssg } from "quartzdocs";
 
 export const route = defineFileRoute("/", { info: ssg() });
 

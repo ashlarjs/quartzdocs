@@ -44,7 +44,7 @@ function packageJson(o: ScaffoldOptions): string {
     type: "module",
     scripts: {
       dev: "vp dev",
-      build: "ashlar build",
+      build: "quartzdocs build",
       preview: "vp preview",
       typecheck: "tsc --noEmit -p .",
       check: "vp check",
@@ -53,8 +53,7 @@ function packageJson(o: ScaffoldOptions): string {
       "@solidjs/meta": "^2.0.0",
       "@solidjs/router": "2.0.1",
       "@solidjs/web": "^2.0.5",
-      ashlarjs: "^0.1.0",
-      quartzdocs: "^0.1.0",
+      quartzdocs: "^0.1.1",
       "solid-js": "^2.0.5",
     },
     devDependencies: {
