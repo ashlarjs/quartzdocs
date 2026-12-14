@@ -39,8 +39,36 @@ quartzdocs({
 | `defaultGroup` | `"Getting started"` | Group of top-level pages without a `group`                                                 |
 | `ashlar`       | `{}`                | Options for the underlying `ashlar()` preset                                               |
 | `ashlarUi`     | none                | An AshlarUI checkout to take the components from                                           |
+| `header`       | none                | Module exporting optional `HeaderNav`, `HeaderActions` and `HeaderEnd` slots               |
 | `palette`      | `"original"`        | The site's AshlarUI palette; readers can pick another                                      |
 | `layout`       | `"full"`            | `"full"`: page fills the width, outline at the right edge. `"centered"`: one centred frame |
+
+## Custom header slots
+
+Pass `header` as a path relative to the Vite root to customise `SiteHeader` without replacing it. Every export is optional (`HeaderSlots`):
+
+```tsx title="src/components/header.tsx"
+import type { HeaderSlots } from "quartzdocs";
+
+export const HeaderNav: HeaderSlots["HeaderNav"] = (props) => (
+  <nav>{/* replace the section links */}</nav>
+);
+
+export const HeaderActions: HeaderSlots["HeaderActions"] = () => (
+  <>{/* rendered before the theme menu */}</>
+);
+
+export const HeaderEnd: HeaderSlots["HeaderEnd"] = (props) => (
+  <a href="/account" class={props.linkClass}>
+    Account
+  </a>
+);
+```
+
+## Palettes
+
+`original`, `cashmere-sand`, `obsidian-pine`, `venetian-clay`, `nordic-fjord`, `smoked-iris`,
+`champagne-slate`, `velvet-bordeaux`, `kyoto-matcha`, `amber-dusk`, `silver-noir`.
 
 ## Group icons
 

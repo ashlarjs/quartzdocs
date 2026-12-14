@@ -34,9 +34,17 @@ swap its preset for Quartzdocs.
     ```
 
   </Step>
-  <Step title="Load the styles and the theme">
-    Import the stylesheet once in `src/App.tsx`, and put the theme script in the
-    document's head so the page never flashes the wrong theme.
+  <Step title="Load the styles, theme and progress indicator">
+    Import the stylesheet and render `<NavigationProgress />` once in `src/App.tsx`, and put `<ThemeScript />` in the document's head so the page never flashes the wrong theme.
+
+    ```tsx
+    // src/App.tsx
+    import "quartzdocs/styles.css";
+    import { NavigationProgress } from "quartzdocs";
+
+    // inside your Router root layout:
+    <NavigationProgress />
+    ```
 
     ```tsx
     // src/Document.tsx

@@ -8,15 +8,20 @@ order: 3
 `quartzdocs` exports the parts its layout is made of, for a home page or any page outside
 the docs folder.
 
-| Export        | What it is                                                           |
-| ------------- | -------------------------------------------------------------------- |
-| `DocsLayout`  | Header, sidebar and the article frame: the docs layout route         |
-| `DocsShell`   | Header and sidebar around anything, with no article frame            |
-| `SiteHeader`  | The header alone: mark, links, search, GitHub and theme              |
-| `Search`      | The search button and its ⌘K dialog                                  |
-| `ThemeMenu`   | The header's theme menu: AshlarUI palettes and light, dark or system |
-| `ThemeToggle` | The light and dark switch                                            |
-| `ThemeScript` | The pre-paint theme and palette script, for the document's head      |
+| Export               | What it is                                                                                                      |
+| -------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `DocsLayout`         | Header, sidebar and the article frame: the docs layout route                                                    |
+| `DocsShell`          | Header and sidebar around anything, with no article frame                                                       |
+| `SiteHeader`         | The header alone: mark, links, search, GitHub and theme                                                         |
+| `Sidebar`            | Sticky desktop sidebar column wrapping `DocsNav`                                                                |
+| `DocsNav`            | Grouped sidebar navigation tree (also used in the mobile drawer)                                                |
+| `NavigationProgress` | Floating `Blocks` loading badge while client navigations are pending (top-end on desktop, bottom-end on mobile) |
+| `CopyPage`           | Copy Markdown button and AI assistant menu beside page titles                                                   |
+| `Search`             | The search button and its ⌘K dialog                                                                             |
+| `ThemeMenu`          | The header's theme menu: AshlarUI palettes and light, dark or system                                            |
+| `ThemeToggle`        | The light and dark switch                                                                                       |
+| `ThemeScript`        | The pre-paint theme and palette script, for the document's head                                                 |
+| `Mark`               | Renders the site's configured `logo` SVG (or `QUARTZ_MARK`)                                                     |
 
 ```tsx
 // src/routes/index.tsx: a home page with the site header
@@ -32,9 +37,31 @@ export default function Home() {
 }
 ```
 
+## Replacing the desktop sidebar
+
+Both `DocsLayout` and `DocsShell` accept an optional `sidebar` prop that replaces the desktop sidebar column while keeping `DocsNav` inside the mobile drawer. Use `sidebarGroups()` and `GROUP_ICONS` to stay in sync with your pages:
+
+```tsx
+// src/routes/docs.tsx
+import { DocsLayout, GROUP_ICONS, sidebarGroups } from "quartzdocs";
+import type { ParentProps } from "solid-js";
+
+export default function Docs(props: ParentProps) {
+  return (
+    <DocsLayout sidebar={<MySidebar groups={sidebarGroups()} icons={GROUP_ICONS} />}>
+      {props.children}
+    </DocsLayout>
+  );
+}
+```
+
+## Theme and palette helpers
+
+`palettes` lists all built-in AshlarUI palettes. `storedTheme()`, `applyTheme(mode)`, `currentPalette()` and `applyPalette(id)` read and persist the reader's choice alongside `<ThemeScript />`.
+
 ## The site index
 
-`pages`, `pageAt(pathname)`, `sidebarGroups()` and `neighbours(pathname)` give the URL,
+`config`, `pages`, `pageAt(pathname)`, `sidebarGroups()` and `neighbours(pathname)` give the URL,
 title and group of every page, in sidebar order: what the sidebar and pager need, and all
 that ships with each page. `pageMeta(pathname)` loads one page's description and headings;
 the search dialog loads the full search index when it first opens.

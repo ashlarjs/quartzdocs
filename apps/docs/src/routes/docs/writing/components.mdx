@@ -59,6 +59,20 @@ export function greet(name: string) {
 }
 ```
 
+## Required marker
+
+Marks a required prop in an API table with a tooltip and screen-reader label:
+
+| Prop                 | Type     | Description          |
+| -------------------- | -------- | -------------------- |
+| `title` <Required /> | `string` | Site name in header. |
+
+```mdx
+| Prop                 | Type     |
+| -------------------- | -------- |
+| `title` <Required /> | `string` |
+```
+
 ## Your own components
 
 An `.mdx` page can import any Solid component and render it live:
