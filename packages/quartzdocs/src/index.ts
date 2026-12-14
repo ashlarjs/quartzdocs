@@ -1,6 +1,6 @@
 export { DocsLayout, DocsShell, type DocsShellProps } from "./components/docs-layout.tsx";
 export { GROUP_ICONS } from "./components/icons.tsx";
-export { SiteHeader, headerLink, type SiteHeaderProps } from "./components/header.tsx";
+export { SiteHeader, headerLink } from "./components/header.tsx";
 export { DocsNav, Sidebar } from "./components/sidebar.tsx";
 export { Search } from "./components/search.tsx";
 export { ThemeMenu } from "./components/theme-menu.tsx";
