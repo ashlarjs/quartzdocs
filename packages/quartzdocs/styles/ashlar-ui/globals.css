@@ -126,14 +126,14 @@
   --color-focus: var(--focus-border);
   --color-focus-highlight: var(--focus-highlight);
 
-  /* Onest for interface text (system UI faces, with CJK, behind it), Maple Mono for code, Newsreader for reading (with Noto Serif SC); mono and serif fall back to system faces when the font files are not installed. */
+  /* Inter for interface text (system UI faces, with CJK, behind it), Geist Mono for code, Newsreader for reading (with Noto Serif SC); mono and serif fall back to system faces when the font files are not installed. */
   --font-sans:
-    "Onest Variable", "Onest", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "PingFang TC", "PingFang SC",
+    "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "PingFang TC", "PingFang SC",
     "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Microsoft JhengHei", "Microsoft YaHei", "Meiryo", sans-serif,
     "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
-  --font-sans--font-feature-settings: normal;
+  --font-sans--font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   --font-mono:
-    "Maple Mono", ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas,
+    "Geist Mono Variable", "Geist Mono", ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas,
     "Liberation Mono", "PingFang SC", "Microsoft YaHei", monospace;
   --font-mono--font-feature-settings: normal;
   --font-serif:
@@ -143,9 +143,9 @@
   --font-heading:
     var(
       --heading-font,
-      "Onest Variable", "Onest", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "PingFang SC", "Microsoft YaHei", sans-serif
+      "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "PingFang SC", "Microsoft YaHei", sans-serif
     );
-  --font-heading--font-feature-settings: var(--heading-font-features, normal);
+  --font-heading--font-feature-settings: var(--heading-font-features, "cv02", "cv03", "cv04", "cv11");
 
   /*
    * Every radius is a multiple of --radius (0.625rem circular / 1rem squircle):
@@ -1070,6 +1070,6 @@ html[data-accent="violet"].dark {
 /* Japanese text takes Japanese CJK faces first, so shared kanji get Japanese glyph shapes. */
 :lang(ja) {
   --font-sans:
-    "Onest Variable", "Onest", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "Hiragino Sans",
+    "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "Hiragino Sans",
     "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
 }

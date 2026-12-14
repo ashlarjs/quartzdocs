@@ -6,10 +6,9 @@
 @import "./ashlar-ui/globals.css";
 @import "./ashlar-ui/loading.css";
 
-@import "@fontsource-variable/onest/wght.css";
-@import "@fontsource-variable/plus-jakarta-sans/wght.css";
-@import "@fontsource/maple-mono/400.css";
-@import "@fontsource/maple-mono/500.css";
+@import "@fontsource-variable/inter/opsz.css";
+@import "@fontsource-variable/inter/opsz-italic.css";
+@import "@fontsource-variable/geist-mono/wght.css";
 /* AshlarUI's reading and display serif (--font-serif), with its italic. */
 @import "@fontsource-variable/newsreader/wght.css";
 @import "@fontsource-variable/newsreader/wght-italic.css";
@@ -159,8 +158,8 @@ pre > code {
 /* Display headings in the heading face; a base rule, so font utilities (font-serif) win. */
 @layer base {
   main :is(h1, h2) {
-    --heading-font: "Plus Jakarta Sans Variable", "Onest Variable", system-ui, sans-serif;
-    font-family: var(--heading-font);
+    font-family: var(--font-heading);
+    font-feature-settings: var(--font-heading--font-feature-settings);
   }
 }
 
@@ -176,12 +175,12 @@ html[data-vt="theme"]::view-transition-new(*) {
   animation-timing-function: var(--ease-ash);
 }
 
-/* The header frosts once the page scrolls under it. */
-[data-site-header][data-scrolled] {
+/* The bar header frosts once the page scrolls under it; floating headers style their own pill. */
+[data-site-header]:not([data-variant="floating"])[data-scrolled] {
   background: transparent;
 }
-[data-site-header][data-scrolled]::before,
-[data-site-header][data-scrolled]::after {
+[data-site-header]:not([data-variant="floating"])[data-scrolled]::before,
+[data-site-header]:not([data-variant="floating"])[data-scrolled]::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -190,18 +189,18 @@ html[data-vt="theme"]::view-transition-new(*) {
   background: color-mix(in srgb, var(--background) 90%, transparent);
   backdrop-filter: blur(24px);
 }
-[data-site-header][data-scrolled]::after {
+[data-site-header]:not([data-variant="floating"])[data-scrolled]::after {
   inset: 100% 0 auto;
   height: 1rem;
   backdrop-filter: blur(8px);
   mask-image: linear-gradient(black, transparent);
 }
 @media (prefers-reduced-transparency: reduce) {
-  [data-site-header][data-scrolled]::before {
+  [data-site-header]:not([data-variant="floating"])[data-scrolled]::before {
     background: var(--background);
     backdrop-filter: none;
   }
-  [data-site-header]::after {
+  [data-site-header]:not([data-variant="floating"])::after {
     display: none;
   }
 }
