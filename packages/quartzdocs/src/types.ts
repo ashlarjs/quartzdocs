@@ -86,7 +86,15 @@ export type QuartzdocsConfig = {
    * (applyPalette); their pick is kept. Default: "original", the neutral theme.
    */
   palette?: PaletteId;
+  /**
+   * How the docs sit on wide screens. "full": the sidebar at the left edge, the page filling
+   * the rest, its outline at the right edge. "centered": header, sidebar, page and outline in
+   * one centred frame with hairline rails. Default "full".
+   */
+  layout?: DocsLayoutMode;
 };
+
+export type DocsLayoutMode = "full" | "centered";
 
 export type ResolvedConfig = Omit<
   Required<QuartzdocsConfig>,

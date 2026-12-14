@@ -33,49 +33,56 @@ export function SiteHeader() {
     <header
       ref={(el) => (header = el)}
       data-site-header
-      class="sticky top-0 z-40 flex h-14 shrink-0 items-center gap-2 bg-background ps-4 pe-2 lg:px-5"
+      class="sticky top-0 z-40 h-14 shrink-0 bg-background"
     >
-      <a
-        href="/"
-        class="-ms-1 flex h-8 items-center gap-2 rounded-lg ps-1 pe-2 text-base font-semibold tracking-tight outline-none focus-key:focus-underline"
+      <div
+        class={[
+          "flex h-full w-full items-center gap-2 ps-4 pe-2 lg:px-5",
+          config.layout === "centered" && "mx-auto max-w-(--docs-frame)",
+        ]}
       >
-        <Mark svg={config.logo} class="size-6" />
-        <span class="max-[320px]:sr-only">{config.title}</span>
-      </a>
-      <nav aria-label="Main" class="flex items-center gap-0.5 max-md:hidden xl:ms-4">
-        <For each={config.links}>
-          {(link) => (
-            <a
-              href={link.href}
-              aria-current={current(link.href) ? "page" : undefined}
-              class={headerLink}
-            >
-              {link.title}
-            </a>
-          )}
-        </For>
-      </nav>
-      <div class="ms-auto flex items-center gap-1 xl:gap-1.5">
-        <Search />
-        <Show when={config.github}>
-          {(href) => (
-            <a href={href()} aria-label="GitHub" class={`${iconLink} max-lg:hidden`}>
-              <GithubIcon class="size-4" />
-            </a>
-          )}
-        </Show>
-        <ThemeMenu />
-        <MobileNav />
-        <Show when={config.cta}>
-          {(cta) => (
-            <a
-              href={cta().href}
-              class="ms-2 flex h-8 items-center whitespace-nowrap rounded-lg bg-foreground px-3.5 text-ui-lg font-medium text-background outline-none transition-opacity duration-instant hover:opacity-90 focus-key:focus-underline max-lg:hidden"
-            >
-              {cta().title}
-            </a>
-          )}
-        </Show>
+        <a
+          href="/"
+          class="-ms-1 flex h-8 items-center gap-2 rounded-lg ps-1 pe-2 text-base font-semibold tracking-tight outline-none focus-key:focus-underline"
+        >
+          <Mark svg={config.logo} class="size-6" />
+          <span class="max-[320px]:sr-only">{config.title}</span>
+        </a>
+        <nav aria-label="Main" class="flex items-center gap-0.5 max-md:hidden xl:ms-4">
+          <For each={config.links}>
+            {(link) => (
+              <a
+                href={link.href}
+                aria-current={current(link.href) ? "page" : undefined}
+                class={headerLink}
+              >
+                {link.title}
+              </a>
+            )}
+          </For>
+        </nav>
+        <div class="ms-auto flex items-center gap-1 xl:gap-1.5">
+          <Search />
+          <Show when={config.github}>
+            {(href) => (
+              <a href={href()} aria-label="GitHub" class={`${iconLink} max-lg:hidden`}>
+                <GithubIcon class="size-4" />
+              </a>
+            )}
+          </Show>
+          <ThemeMenu />
+          <MobileNav />
+          <Show when={config.cta}>
+            {(cta) => (
+              <a
+                href={cta().href}
+                class="ms-2 flex h-8 items-center whitespace-nowrap rounded-lg bg-foreground px-3.5 text-ui-lg font-medium text-background outline-none transition-opacity duration-instant hover:opacity-90 focus-key:focus-underline max-lg:hidden"
+              >
+                {cta().title}
+              </a>
+            )}
+          </Show>
+        </div>
       </div>
     </header>
   );

@@ -27,6 +27,7 @@ export type {
   PageMeta,
   Palette,
   PaletteId,
+  DocsLayoutMode,
   QuartzdocsConfig,
   SearchEntry,
 } from "./types.ts";

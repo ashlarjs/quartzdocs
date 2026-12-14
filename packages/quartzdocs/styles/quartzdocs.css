@@ -163,6 +163,11 @@ pre > code {
   }
 }
 
+/* Width of the frame of layout: "centered" (docs-layout.tsx, header.tsx). */
+:root {
+  --docs-frame: 90rem;
+}
+
 /* Theme changes crossfade (theme.ts). */
 html[data-vt="theme"]::view-transition-old(*),
 html[data-vt="theme"]::view-transition-new(*) {

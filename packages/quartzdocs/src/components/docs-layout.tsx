@@ -58,12 +58,30 @@ function Pager(props: { prev?: DocsPage; next?: DocsPage }) {
   );
 }
 
-/** Header and sidebar around any docs content, with no article frame. */
+const corner =
+  "pointer-events-none absolute -top-[3.5px] hidden size-[7px] border border-border-strong bg-background lg:block";
+
+/**
+ * Header and sidebar around any docs content, with no article frame. With
+ * `layout: "centered"` they sit in one centred frame (--docs-frame wide) with
+ * hairline rails and corner marks.
+ */
 export function DocsShell(props: ParentProps) {
+  const centered = config.layout === "centered";
   return (
-    <div class="min-h-svh bg-background">
+    <div data-docs-layout={config.layout} class="min-h-svh bg-background">
       <SiteHeader />
-      <div class="flex">
+      <div
+        class={
+          centered
+            ? "relative mx-auto flex min-h-[calc(100svh-3.5rem)] w-full max-w-(--docs-frame) lg:border-x lg:border-border"
+            : "flex"
+        }
+      >
+        <Show when={centered}>
+          <span aria-hidden="true" class={`${corner} -start-[4px]`} />
+          <span aria-hidden="true" class={`${corner} -end-[4px]`} />
+        </Show>
         <Sidebar />
         <main data-docs-main class="min-w-0 flex-1 bg-background">
           {props.children}
@@ -102,8 +120,9 @@ export function DocsLayout(props: ParentProps & { children?: JSX.Element }) {
           class="z-20 max-md:hidden xl:hidden"
         />
       </Show>
-      <div class="mx-auto grid w-full max-w-6xl grid-cols-1 gap-12 px-5 pt-3 pb-8 sm:px-8 md:ps-2 md:max-xl:pe-12 lg:ps-4 lg:pb-12 xl:grid-cols-[minmax(0,40rem)_13rem] xl:pe-10">
-        <article class="flex w-full min-w-0 max-w-[40rem] flex-col gap-10">
+      {/* The page fills the space between the sidebar and the outline, in both layouts. */}
+      <div class="grid w-full grid-cols-1 gap-12 px-5 pt-3 pb-8 sm:px-8 md:ps-2 md:max-xl:pe-12 lg:ps-4 lg:pb-12 xl:grid-cols-[minmax(0,1fr)_14rem] xl:gap-16 xl:pe-6">
+        <article class="flex w-full min-w-0 flex-col gap-10">
           <Show when={page()}>
             {(p) => (
               <header data-docs-intro class="relative flex flex-col gap-3">

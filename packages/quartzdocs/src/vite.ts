@@ -41,6 +41,7 @@ function resolveConfig(options: QuartzdocsOptions): ResolvedConfig {
     groups: (options.groups ?? []).map((g) => (typeof g === "string" ? { title: g } : g)),
     defaultGroup: options.defaultGroup ?? "Getting started",
     palette: options.palette ?? "original",
+    layout: options.layout ?? "full",
   };
 }
 

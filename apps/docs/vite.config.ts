@@ -17,6 +17,7 @@ export default defineConfig({
         { title: "Reference", icon: "code" },
       ],
       palette: "cashmere-sand",
+      layout: "centered",
       ashlar: { deploy: "static" },
     }),
   ],
