@@ -4,18 +4,29 @@
 import { useLocation } from "@solidjs/router";
 import { For, onSettled, Show } from "solid-js";
 import { config } from "../site.ts";
-import { GithubIcon } from "../ui/icons/index.tsx";
+import { GithubStars } from "./github-stars.tsx";
 import { Mark } from "./icons.tsx";
 import { MobileNav } from "./mobile-nav.tsx";
 import { Search } from "./search.tsx";
 import { HeaderActions, HeaderEnd, HeaderNav } from "virtual:quartzdocs/header";
 import { ThemeMenu } from "./theme-menu.tsx";
-import { iconLink } from "./theme-toggle.tsx";
 
 export const headerLink =
   "flex h-8 items-center whitespace-nowrap rounded-lg px-2 xl:px-3 text-ui font-medium text-muted-foreground outline-none transition-colors duration-instant hover:text-foreground focus-key:text-foreground focus-key:focus-underline aria-[current=page]:text-foreground";
 
-export function SiteHeader() {
+/** A section link in the header: muted until hovered or current. */
+export const headerNavLink =
+  "flex h-8 items-center whitespace-nowrap rounded-lg px-2.5 xl:px-3 text-ui font-medium text-foreground/60 outline-none transition-colors duration-instant hover:text-foreground focus-key:text-foreground focus-key:focus-underline aria-[current=page]:text-foreground";
+
+export type SiteHeaderProps = {
+  /**
+   * Lies over the page's top (a landing hero) with no background; once the page scrolls it
+   * settles into a centered, fully rounded frosted bar (styles/quartzdocs.css).
+   */
+  transparent?: boolean;
+};
+
+export function SiteHeader(props: SiteHeaderProps = {}) {
   const location = useLocation();
   const current = (href: string) => {
     const path = location.pathname.replace(/(.)\/$/, "$1");
@@ -34,7 +45,11 @@ export function SiteHeader() {
     <header
       ref={(el) => (header = el)}
       data-site-header
-      class="sticky top-0 z-40 h-14 shrink-0 bg-background"
+      data-transparent={props.transparent ? "" : undefined}
+      class={[
+        "top-0 z-40 h-14 shrink-0",
+        props.transparent ? "fixed inset-x-0 bg-transparent" : "sticky bg-background",
+      ]}
     >
       <div
         class={[
@@ -44,21 +59,21 @@ export function SiteHeader() {
       >
         <a
           href="/"
-          class="-ms-1 flex h-8 items-center gap-2 rounded-lg ps-1 pe-2 text-base font-semibold tracking-tight outline-none focus-key:focus-underline"
+          class="-ms-1 flex h-8 shrink-0 items-center gap-2 rounded-lg ps-1 pe-1.5 text-[15px] font-semibold tracking-[-0.02em] outline-none focus-key:focus-underline"
         >
-          <Mark svg={config.logo} class="size-6" />
+          <Mark svg={config.logo} class="size-[22px]" />
           <span class="max-[320px]:sr-only">{config.title}</span>
         </a>
-        <nav aria-label="Main" class="flex items-center gap-0.5 max-md:hidden xl:ms-4">
+        <nav aria-label="Main" class="flex items-center gap-0.5 max-md:hidden xl:ms-5">
           {HeaderNav ? (
-            <HeaderNav links={config.links} linkClass={headerLink} isCurrent={current} />
+            <HeaderNav links={config.links} linkClass={headerNavLink} isCurrent={current} />
           ) : (
             <For each={config.links}>
               {(link) => (
                 <a
                   href={link.href}
                   aria-current={current(link.href) ? "page" : undefined}
-                  class={headerLink}
+                  class={headerNavLink}
                 >
                   {link.title}
                 </a>
@@ -66,24 +81,24 @@ export function SiteHeader() {
             </For>
           )}
         </nav>
-        <div class="ms-auto flex items-center gap-1 xl:gap-1.5">
+        <div class="ms-auto flex items-center gap-1">
           <Search />
           <Show when={config.github}>
-            {(href) => (
-              <a href={href()} aria-label="GitHub" class={`${iconLink} max-lg:hidden`}>
-                <GithubIcon class="size-4" />
-              </a>
-            )}
+            {(href) => <GithubStars href={href()} class="ms-1 me-0.5 max-lg:hidden" />}
           </Show>
           {HeaderActions && <HeaderActions />}
           <ThemeMenu />
           <MobileNav />
           {HeaderEnd && <HeaderEnd linkClass={headerLink} />}
           <Show when={config.cta}>
+            <span aria-hidden="true" class="mx-1.5 h-5 w-px shrink-0 bg-border max-lg:hidden" />
+          </Show>
+          <Show when={config.cta}>
             {(cta) => (
               <a
                 href={cta().href}
-                class="ms-2 flex h-8 items-center whitespace-nowrap rounded-lg bg-foreground px-3.5 text-ui-lg font-medium text-background outline-none transition-opacity duration-instant hover:opacity-90 focus-key:focus-underline max-lg:hidden"
+                data-header-cta
+                class="flex h-8 items-center whitespace-nowrap rounded-lg bg-foreground px-3.5 text-ui font-medium text-background shadow-raised outline-none transition-opacity duration-instant hover:opacity-90 focus-key:focus-underline max-lg:hidden"
               >
                 {cta().title}
               </a>

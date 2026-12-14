@@ -2,13 +2,13 @@
   "name": "quartzdocs",
   "version": "0.1.0",
   "description": "Documentation sites on AshlarJS, with AshlarUI",
+  "bugs": "https://github.com/ashlarjs/quartzdocs/issues",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ashlarjs/quartzdocs.git",
     "directory": "packages/quartzdocs"
   },
-  "bugs": "https://github.com/ashlarjs/quartzdocs/issues",
   "files": [
     "src",
     "styles"
