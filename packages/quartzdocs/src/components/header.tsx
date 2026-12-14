@@ -92,14 +92,14 @@ export function SiteHeader(props: SiteHeaderProps = {}) {
           <MobileNav />
           {HeaderEnd && <HeaderEnd linkClass={headerLink} />}
           <Show when={config.cta}>
-            <span aria-hidden="true" class="mx-1.5 h-5 w-px shrink-0 bg-border max-lg:hidden" />
+            <span aria-hidden="true" class="mx-1.5 h-5 w-px shrink-0 bg-border max-md:hidden" />
           </Show>
           <Show when={config.cta}>
             {(cta) => (
               <a
                 href={cta().href}
                 data-header-cta
-                class="flex h-8 items-center whitespace-nowrap rounded-full bg-foreground px-4 text-ui font-medium text-background outline-none transition-opacity duration-instant hover:opacity-90 focus-key:focus-underline max-lg:hidden"
+                class="flex h-8 items-center whitespace-nowrap rounded-full bg-foreground px-4 text-ui font-medium text-background outline-none transition-opacity duration-instant hover:opacity-90 focus-key:focus-underline max-md:hidden"
               >
                 {cta().title}
               </a>
