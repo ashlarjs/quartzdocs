@@ -1,7 +1,7 @@
 {
   "note": "Copied from AshlarUI by scripts/sync-ashlar-ui.mjs. Do not edit; sync instead.",
   "branch": "feat/quartzdocs-docs",
-  "commit": "f96d34f",
+  "commit": "9cac698",
   "date": "2026-12-14",
   "files": [
     "components/badge.tsx",
@@ -15,6 +15,8 @@
     "components/field.tsx",
     "components/floating-outline.tsx",
     "components/kbd.tsx",
+    "components/loading/blocks.tsx",
+    "components/loading/shared.ts",
     "components/locale-provider.tsx",
     "components/menu.tsx",
     "components/outline.tsx",
@@ -43,6 +45,7 @@
     "strict-tokens.css",
     "typeset.css",
     "motion.css",
+    "loading.css",
     "theme-accents.css",
     "theme-palettes.css"
   ],

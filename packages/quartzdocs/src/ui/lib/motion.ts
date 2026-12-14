@@ -72,16 +72,27 @@ export function createIndicatorMotion(
 ) {
   let animation: ReturnType<typeof animate> | undefined;
   let raf = 0;
+  let lastBox: { x: number; y: number; width: number; height: number } | null = null;
+  let animating = false;
   const stopRaf = () => {
     if (raf) {
       cancelAnimationFrame(raf);
       raf = 0;
     }
   };
+  const sameBox = (a: typeof lastBox, b: typeof lastBox) =>
+    !!a && !!b && Math.abs(a.x - b.x) < 0.5 && Math.abs(a.y - b.y) < 0.5 && Math.abs(a.width - b.width) < 0.5 && Math.abs(a.height - b.height) < 0.5;
+
   return (el: HTMLElement, box: { x: number; y: number; width: number; height: number } | null, glide: boolean) => {
+    // A layout snap (such as ResizeObserver's initial fire) to the exact same destination must not kill an in-flight spring.
+    if (!glide && animating && sameBox(lastBox, box)) return;
     const from = glide && box && el.style.opacity === "1" ? el.getBoundingClientRect() : null;
     stopRaf();
-    animation?.stop();
+    // Cancel rather than stop: motion's stop() commits mid-flight transforms onto inline styles and freezes the chip.
+    animation?.cancel();
+    animation = undefined;
+    animating = false;
+    lastBox = box ? { ...box } : null;
     if (!box || !box.width || !box.height) {
       el.style.opacity = "0";
       onFrame?.();
@@ -97,7 +108,16 @@ export function createIndicatorMotion(
       return;
     }
     if (reducedMotion()) {
-      animation = animate(el, { opacity: [0, 1] }, { ...FADE_REDUCED, onComplete: onFrame });
+      animating = true;
+      const run = animate(el, { opacity: [0, 1] }, {
+        ...FADE_REDUCED,
+        onComplete: () => {
+          if (animation !== run) return;
+          animating = false;
+          onFrame?.();
+        },
+      });
+      animation = run;
       onFrame?.();
       return;
     }
@@ -109,15 +129,40 @@ export function createIndicatorMotion(
     // Convert viewport deltas back to local pixels, including scaled preview frames.
     const dx = (from.left - to.left) * width / to.width;
     const dy = (from.top - to.top) * height / to.height;
+    if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5 && Math.abs(from.width - to.width) < 0.5 && Math.abs(from.height - to.height) < 0.5) {
+      onFrame?.();
+      return;
+    }
     const start = `translate(${x + dx}px, ${y + dy}px) scale(${from.width / to.width}, ${from.height / to.height})`;
-    animation = animate(el, { transform: [start, end] }, { ...spring, onComplete: () => { stopRaf(); onFrame?.(); } });
+    animating = true;
+    const run = animate(el, { transform: [start, end] }, {
+      ...spring,
+      onComplete: () => {
+        if (animation !== run) return;
+        animating = false;
+        stopRaf();
+        el.style.transform = end;
+        onFrame?.();
+      },
+    });
+    animation = run;
     if (onFrame) {
       const tick = () => {
         onFrame();
         raf = requestAnimationFrame(tick);
       };
       raf = requestAnimationFrame(tick);
-      void animation.finished.finally(() => { stopRaf(); onFrame(); });
+      void run.finished.finally(() => {
+        if (animation !== run) return;
+        animating = false;
+        stopRaf();
+        onFrame();
+      });
+    } else {
+      void run.finished.finally(() => {
+        if (animation !== run) return;
+        animating = false;
+      });
     }
   };
 }

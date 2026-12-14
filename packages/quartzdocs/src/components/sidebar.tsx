@@ -148,7 +148,7 @@ const revealCurrentScript = `(function(){
   var box = view.getBoundingClientRect(), row = link.getBoundingClientRect();
   if (row.top >= box.top + 4 && row.bottom <= box.bottom - 4) return;
   var center = view.scrollTop + row.top - box.top - (box.height - row.height) / 2;
-  var group = link.closest("details");
+  var group = link.closest("details, [data-slot='collapsible']");
   var start = group ? view.scrollTop + group.getBoundingClientRect().top - box.top - 8 : center;
   view.scrollTop = Math.abs(start - center) < 36 ? start : center;
 })()`;

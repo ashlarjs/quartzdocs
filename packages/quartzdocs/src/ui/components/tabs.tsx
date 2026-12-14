@@ -237,12 +237,13 @@ function TabsIndicator(props: { variant: TabsVariant; onPlaced: () => void }) {
 
   /** The effect passes the tab it tracked; layout callbacks read the current one untracked. */
   function place(animated: boolean, tab = untrack(ctx.selectedTab)) {
-    if (el) move(el, tab ? target(tab) : null, animated);
+    if (!el) return;
+    move(el, tab ? target(tab) : null, animated);
+    if (tab && tab.offsetWidth > 0 && tab.offsetHeight > 0) props.onPlaced();
   }
 
   onSettled(() => {
     place(false);
-    props.onPlaced();
     // Layout shifts (fonts, container width) snap; only selection changes glide.
     const ro = new ResizeObserver(() => place(false));
     const list = el.parentElement;

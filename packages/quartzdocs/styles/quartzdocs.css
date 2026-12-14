@@ -4,6 +4,7 @@
  * docs app (apps/docs/src/styles/globals.css). Import once, in App.tsx.
  */
 @import "./ashlar-ui/globals.css";
+@import "./ashlar-ui/loading.css";
 
 @import "@fontsource-variable/onest/wght.css";
 @import "@fontsource-variable/plus-jakarta-sans/wght.css";

@@ -1,6 +1,6 @@
 import { Tabs as KTabs } from "@kobalte/core/tabs";
 import type { JSX } from "@solidjs/web";
-import { For, Show, createContext, createEffect, createSignal, omit, onCleanup, onSettled, useContext } from "solid-js";
+import { For, Show, createContext, createEffect, createMemo, createSignal, omit, onCleanup, onSettled, useContext } from "solid-js";
 import { animate } from "motion";
 import { CheckIcon, CopyIcon, FileIcon } from "../icons";
 import { cn } from "../lib/utils";
@@ -255,25 +255,32 @@ function titleIcon(title: JSX.Element, icon: JSX.Element | false | undefined) {
   return typeof title === "string" && /\.[\w-]+$/.test(title) ? <FileIcon /> : null;
 }
 
+/** Cache of highlighted HTML keyed by language + highlighted lines + code, so switching files doesn't flash plain text. */
+const highlightCache = new Map<string, string>();
+
 /** The scrolling code area shared by CodeBlock and CodeGroup. */
 function CodeBlockContent(props: Pick<CodeBlockProps, "code" | "language" | "html" | "lineNumbers" | "highlightLines" | "wrap" | "maxHeight"> & { class?: string; ref?: (el: HTMLDivElement) => void }) {
-  const lines = () => new Set(props.highlightLines ?? []);
-  const [html, setHtml] = createSignal<string>(props.html ?? plainHtml(props.code ?? "", lines()));
+  const lines = createMemo(() => new Set(props.highlightLines ?? []));
+  const key = createMemo(() => `${props.language ?? ""}\0${(props.highlightLines ?? []).join(",")}\0${props.code ?? ""}`);
+  const fallback = createMemo(() => props.html ?? highlightCache.get(key()) ?? plainHtml(props.code ?? "", lines()));
+  const [highlighted, setHighlighted] = createSignal<{ key: string; html: string } | null>(null, { ownedWrite: true });
+  const html = () => {
+    if (props.html !== undefined) return props.html;
+    const h = highlighted();
+    return h && h.key === key() ? h.html : fallback();
+  };
   const gutter = () => Math.max(2, String((props.code ?? "").replace(/\n$/, "").split("\n").length).length);
 
   createEffect(
-    () => [props.html, props.code, props.language, props.highlightLines] as const,
-    ([pre, code, lang]) => {
-      if (pre !== undefined) {
-        setHtml(pre);
-        return;
-      }
-      const set = lines();
-      setHtml(plainHtml(code ?? "", set));
-      if (!lang || code === undefined) return;
+    () => [props.html, props.code, props.language, key(), lines()] as const,
+    ([pre, code, lang, currentKey, set]) => {
+      if (pre !== undefined || !lang || code === undefined || highlightCache.has(currentKey)) return;
       let live = true;
       highlight(code, lang, set).then(
-        (out) => live && setHtml(out),
+        (out) => {
+          highlightCache.set(currentKey, out);
+          if (live) setHighlighted({ key: currentKey, html: out });
+        },
         () => {},
       );
       return () => {

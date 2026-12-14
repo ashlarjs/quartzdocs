@@ -32,6 +32,7 @@ const ENTRIES = [
   "components/drawer.tsx",
   "components/floating-outline.tsx",
   "components/kbd.tsx",
+  "components/loading/blocks.tsx",
   "components/menu.tsx",
   "components/outline.tsx",
   "components/palette-picker.tsx",
@@ -51,6 +52,7 @@ const STYLES = [
   "strict-tokens.css",
   "typeset.css",
   "motion.css",
+  "loading.css",
   "theme-accents.css",
   "theme-palettes.css",
 ];

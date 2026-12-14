@@ -1,0 +1,31 @@
+[tools]
+node = "24"
+pnpm = "12.7.0"
+
+[tasks.dev]
+description = "Start the Quartzdocs docs dev server"
+run = "pnpm dev"
+
+[tasks.sync]
+description = "Sync UI components and styles from AshlarUI"
+run = "pnpm sync:ashlar-ui"
+
+[tasks.check]
+description = "Run vp check across packages"
+run = "pnpm check"
+
+[tasks.typecheck]
+description = "Typecheck Quartzdocs packages"
+run = "pnpm typecheck"
+
+[tasks.build]
+description = "Build the Quartzdocs docs site"
+run = "pnpm build"
+
+[tasks.e2e]
+description = "Run Quartzdocs Playwright e2e checks"
+run = "pnpm e2e"
+
+[tasks.verify]
+description = "Run full Quartzdocs verification"
+run = "pnpm verify"
