@@ -1,7 +1,7 @@
 {
   "note": "Copied from AshlarUI by scripts/sync-ashlar-ui.mjs. Do not edit; sync instead.",
   "branch": "feat/quartzdocs-docs",
-  "commit": "9156157",
+  "commit": "b27402d",
   "date": "2026-12-14",
   "files": [
     "components/badge.tsx",

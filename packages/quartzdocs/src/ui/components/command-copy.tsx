@@ -6,18 +6,21 @@ import { cn } from "../lib/utils";
 import { CodeCopyButton } from "./code-block";
 
 /*
- * One shell command on a bar with a copy button; `CommandGroup` puts variants of it (npm, pnpm, yarn)
- * on tabs, and `PromptCopy` is the multi-line version for prompts. The command scrolls sideways when
- * it does not fit; the prompt glyph is decoration and never ends up in the copy.
+ * One shell command on a line with a copy button; `CommandGroup` puts variants of it (npm, pnpm, yarn)
+ * on tabs, and `PromptCopy` is the multi-line version for prompts. All three are one sunken surface
+ * with a hairline edge, and share the command line: the prompt glyph is decoration and never ends up
+ * in the copy, one click selects the whole command, and a long one scrolls sideways under a fade.
  *
  *   <CommandCopy command="pnpm dlx shadcn add button" />
  */
 
-export const commandCopyVariants = cva("flex h-10 w-full min-w-0 items-center gap-2 ps-3 pe-1.5 text-ui text-card-foreground", {
+/** The one surface all three draw: sunken, with a hairline edge, corners concentric with the copy button. */
+const surface = "frame-xl frame-inset-1.5 bg-surface-sunken shadow-[inset_0_0_0_1px_var(--border)]";
+
+export const commandCopyVariants = cva("flex h-10 w-full min-w-0 items-center gap-2 ps-3.5 pe-1.5 text-ui text-foreground", {
   variants: {
     variant: {
-      // The button sits 6px from the bar's edge, so its corners follow the bar's.
-      default: "frame-xl frame-inset-1.5 bg-secondary/75 dark:bg-card",
+      default: surface,
       floating: "frame-xl frame-inset-1.5 bg-card/80 shadow-xl backdrop-blur-xl",
       /** Inside your own frame: the row is just the command line. */
       plain: "bg-transparent",
@@ -28,13 +31,16 @@ export const commandCopyVariants = cva("flex h-10 w-full min-w-0 items-center ga
 
 function Command(props: { command: string; prompt?: JSX.Element | null }) {
   return (
-    <code data-slot="command-copy-command" class="min-w-0 flex-1 overflow-x-auto text-start font-mono whitespace-nowrap scrollbar-none">
+    <code
+      data-slot="command-copy-command"
+      class="min-w-0 flex-1 overflow-x-auto text-start font-mono whitespace-nowrap scrollbar-none scroll-fade-x"
+    >
       <Show when={props.prompt !== null}>
-        <span aria-hidden="true" class="text-muted-foreground select-none">
-          {props.prompt ?? "$"}{" "}
+        <span aria-hidden="true" class="me-2 text-muted-foreground/70 select-none">
+          {props.prompt ?? "$"}
         </span>
       </Show>
-      {props.command}
+      <span class="select-all">{props.command}</span>
     </code>
   );
 }
@@ -94,7 +100,7 @@ function readStored(key: string, values: readonly string[]) {
   }
 }
 
-/** Tabs and command in a concentric tray: tab chips and the copy button on top, the command under them. */
+/** The command line under package-manager tabs, on the same surface as CommandCopy. */
 export function CommandGroup(props: CommandGroupProps) {
   const rest = omit(props, "items", "value", "defaultValue", "onValueChange", "storageKey", "prompt", "label", "class");
   const values = createMemo(() => props.items.map((i) => i.value));
@@ -146,32 +152,29 @@ export function CommandGroup(props: CommandGroupProps) {
         data-slot="command-group"
         data-storage-key={props.storageKey}
         data-hydrated={hydrated() ? "" : undefined}
-        class={cn("frame-xl frame-p-1.5 overflow-hidden surface-tray text-ui", props.class)}
+        class={cn(surface, "overflow-hidden text-ui", props.class)}
         {...rest}
       >
-        <Tabs value={current()} onChange={select} class="flex flex-col gap-1.5">
-          <div data-slot="command-group-header" class="flex h-7 items-center justify-between gap-2">
-            <TabsList variant="ghost" size="sm" aria-label={props.label ?? "Package manager"} class="min-w-0 shrink [&_[data-slot=tabs-indicator]]:bg-fill-active">
+        <Tabs value={current()} onChange={select}>
+          {/* The tabs' sliding bar sits on the hairline between them and the command. */}
+          <div data-slot="command-group-header" class="flex items-end ps-1.5 pe-1.5 shadow-[inset_0_-1px_0_var(--border)]">
+            <TabsList variant="underline" size="sm" aria-label={props.label ?? "Package manager"} class="min-w-0 shrink gap-0 overflow-x-auto shadow-none scrollbar-none">
               <For each={props.items}>
                 {(item) => (
-                  <TabsTab
-                    value={item.value}
-                    data-value={item.value}
-                    class="font-mono"
-                  >
+                  <TabsTab value={item.value} data-value={item.value} class="h-9 px-2 font-mono">
                     {item.label ?? item.value}
                   </TabsTab>
                 )}
               </For>
             </TabsList>
-            <CodeCopyButton value={() => active()!.command} label="Copy command" class="rounded-inner" />
           </div>
           <For each={props.items}>
             {(item) => (
               // Every panel is in the page, so the head script can show the remembered one before hydration.
-              <TabsPanel forceMount value={item.value} data-value={item.value} class="hidden outline-none focus-key:focus-border data-selected:block">
-                <div class="flex min-h-11 items-center surface-panel px-3.5 py-2">
+              <TabsPanel forceMount value={item.value} data-value={item.value} class="hidden outline-none focus-key:focus-border data-selected:flex">
+                <div class="flex h-10 w-full min-w-0 items-center gap-2 ps-3.5 pe-1.5 text-foreground">
                   <Command command={item.command} prompt={props.prompt} />
+                  <CodeCopyButton value={() => item.command} label="Copy command" class="rounded-inner" />
                 </div>
               </TabsPanel>
             )}
@@ -199,21 +202,16 @@ export function PromptCopy(props: PromptCopyProps) {
   return (
     <div
       data-slot="prompt-copy"
-      class={cn("flex flex-col gap-1.5 frame-xl frame-p-1.5 overflow-hidden surface-tray text-ui", props.class)}
+      class={cn(surface, "flex flex-col overflow-hidden text-ui", props.class)}
       {...rest}
     >
-      <div data-slot="prompt-copy-header" class="flex h-7 items-center justify-between gap-2">
-        <Show when={props.title} fallback={<span />}>
-          <div data-slot="prompt-copy-title" class="inline-flex h-7 min-w-0 items-center surface-panel px-3 text-ui-sm font-medium text-foreground">
-            <span class="truncate">{props.title}</span>
-          </div>
-        </Show>
+      <div data-slot="prompt-copy-header" class="flex h-10 items-center justify-between gap-2 ps-3.5 pe-1.5 shadow-[inset_0_-1px_0_var(--border)]">
+        <span data-slot="prompt-copy-title" class="min-w-0 truncate text-ui-sm font-medium text-muted-foreground">
+          {props.title}
+        </span>
         <CodeCopyButton value={() => props.text} label={props.label ?? "Copy prompt"} onCopy={props.onCopy} class="rounded-inner" />
       </div>
-      <div
-        data-slot="prompt-copy-text"
-        class="surface-panel px-3.5 py-2.5 text-start leading-relaxed text-pretty break-words whitespace-pre-wrap"
-      >
+      <div data-slot="prompt-copy-text" class="px-3.5 py-3 text-start leading-relaxed text-pretty break-words whitespace-pre-wrap text-foreground">
         {props.text}
       </div>
     </div>
@@ -227,5 +225,5 @@ export function PromptCopy(props: PromptCopyProps) {
  * one of the group's tabs. `<script is:inline set:html={commandGroupScript("package-manager")} />`
  */
 export function commandGroupScript(storageKey: string) {
-  return `(function(){try{var k=${JSON.stringify(storageKey)},v=localStorage.getItem(k);if(!v)return;if(/["\\\\]/.test(v))return;var e=v;var g='[data-storage-key="'+k+'"]:not([data-hydrated]):has([role=tabpanel][data-value="'+e+'"]) ';var s=document.createElement("style");s.textContent=g+'[role=tabpanel]{display:none!important}'+g+'[role=tabpanel][data-value="'+e+'"]{display:block!important}'+g+'[role=tab][data-selected]{background:transparent!important;color:var(--muted-foreground)!important;box-shadow:none!important}'+g+'[role=tab][data-value="'+e+'"]{background:var(--card)!important;color:var(--foreground)!important;box-shadow:var(--skeuo-raised)!important}';document.head.appendChild(s)}catch(_){}})()`;
+  return `(function(){try{var k=${JSON.stringify(storageKey)},v=localStorage.getItem(k);if(!v)return;if(/["\\\\]/.test(v))return;var e=v;var g='[data-storage-key="'+k+'"]:not([data-hydrated]):has([role=tabpanel][data-value="'+e+'"]) ';var s=document.createElement("style");s.textContent=g+'[role=tabpanel]{display:none!important}'+g+'[role=tabpanel][data-value="'+e+'"]{display:flex!important}'+g+'[role=tab][data-selected]{color:var(--muted-foreground)!important}'+g+'[role=tab][data-value="'+e+'"]{color:var(--foreground)!important}';document.head.appendChild(s)}catch(_){}})()`;
 }
