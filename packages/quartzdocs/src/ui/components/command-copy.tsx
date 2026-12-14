@@ -3,8 +3,7 @@ import type { JSX } from "@solidjs/web";
 import { For, Show, createMemo, createSignal, omit, onSettled } from "solid-js";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../lib/utils";
-import { CodeCopyButton, codeCopyButtonClass, codePanelClass, codeTabClass, codeTabHighlightClass, codeTrayClass, swapPanel } from "./code-block";
-import { Highlight } from "./highlight";
+import { CodeCopyButton, codeCopyButtonClass, codePanelClass, codeTabClass, codeTrayClass, swapPanel } from "./code-block";
 
 /*
  * One shell command with a copy button; `CommandGroup` puts variants of it (npm, pnpm, yarn) on pill
@@ -174,23 +173,20 @@ export function CommandGroup(props: CommandGroupProps) {
         data-storage-key={props.storageKey}
         data-hydrated={hydrated() ? "" : undefined}
         ref={(el: HTMLDivElement) => (root = el)}
-        // Until hydration places the gliding chip, the selected tab draws its own.
-        class={cn(tray, "[&:not([data-hydrated])_[role=tab][data-selected]]:bg-fill-active", props.class)}
+        class={cn(tray, props.class)}
         {...rest}
       >
         <Tabs value={current()} onChange={select} class="flex flex-col gap-1.5">
           <div data-slot="command-group-header" class="flex items-center justify-between gap-2">
-            <Highlight value={current()} itemSelector='[role="tab"]' highlightClass={codeTabHighlightClass} class="min-w-0">
-              <TabsList variant="ghost" size="sm" aria-label={props.label ?? "Package manager"} class="min-w-0 shrink [&_[data-slot=tabs-indicator]]:hidden">
-                <For each={props.items}>
-                  {(item) => (
-                    <TabsTab value={item.value} data-value={item.value} class={codeTabClass}>
-                      {item.label ?? item.value}
-                    </TabsTab>
-                  )}
-                </For>
-              </TabsList>
-            </Highlight>
+            <TabsList variant="ghost" size="sm" aria-label={props.label ?? "Package manager"} class="min-w-0 shrink">
+              <For each={props.items}>
+                {(item) => (
+                  <TabsTab value={item.value} data-value={item.value} class={codeTabClass}>
+                    {item.label ?? item.value}
+                  </TabsTab>
+                )}
+              </For>
+            </TabsList>
             <CodeCopyButton value={() => active()!.command} label="Copy command" class={copyButton} />
           </div>
           <For each={props.items}>

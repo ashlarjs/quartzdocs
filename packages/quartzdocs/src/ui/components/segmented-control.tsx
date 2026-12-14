@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import { createEffect, createMemo, For, onSettled, untrack } from "solid-js";
+import { createEffect, createMemo, createSignal, For, onSettled, untrack } from "solid-js";
 import { cva } from "class-variance-authority";
 import { useControlSize, type ControlSize } from "../core/control-size";
 import { cn } from "../lib/utils";
@@ -104,8 +104,13 @@ export function SegmentedControl<V extends string>(props: SegmentedControlProps<
     if (thumb) move(thumb, b ? { x: b.offsetLeft, y: b.offsetTop, width: b.offsetWidth, height: b.offsetHeight } : null, animated);
   }
 
+  // Until the thumb has measured its segment (it can't before hydration), the selected segment
+  // paints the thumb's look itself, so the page never shows the control with nothing selected.
+  const [ready, setReady] = createSignal(false, { ownedWrite: true });
+
   onSettled(() => {
     place(false);
+    setReady(true);
     // Layout shifts (resize, fonts, container width) snap rather than spring.
     const ro = new ResizeObserver(() => place(false));
     ro.observe(root);
@@ -198,6 +203,7 @@ export function SegmentedControl<V extends string>(props: SegmentedControlProps<
                 pill() && "rounded-full",
                 props.block && "min-w-0 flex-1",
                 "text-muted-foreground hover:text-foreground",
+                !ready() && on() && [THUMB[opt.tone ?? "neutral"], ACTIVE_TEXT[opt.tone ?? "neutral"]],
               )}
             >
               {opt.label}

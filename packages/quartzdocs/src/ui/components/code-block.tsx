@@ -5,8 +5,8 @@ import { animate } from "motion";
 import { CheckIcon, CopyIcon, FileIcon } from "../icons";
 import { cn } from "../lib/utils";
 import { DURATION, EASE_OUT, FADE_REDUCED, reducedMotion } from "../lib/motion";
-import { Highlight } from "./highlight";
 import { ScrollArea } from "./scroll-area";
+import { TabsList, TabsTab } from "./tabs";
 
 /*
  * Code surfaces. Pass `code` and `language` and the block highlights itself with shiki in the
@@ -25,11 +25,8 @@ export const codeTrayClass = "frame-2xl frame-p-1.5 overflow-hidden bg-secondary
 export const codePanelClass = "min-w-0 overflow-hidden rounded-inner bg-card shadow-raised dark:bg-background/70 dark:shadow-none";
 /** The round copy button on a tray. */
 export const codeCopyButtonClass = "size-8 rounded-full shadow-[inset_0_0_0_1px_var(--border)] hover:bg-fill-active";
-/** Pill tabs on a tray: the selected one gets the gliding chip (a Highlight) and full ink. */
-export const codeTabClass =
-  "relative inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-ui-sm font-medium text-muted-foreground outline-none transition-colors duration-instant hover:text-foreground focus-key:focus-border data-highlighted:text-foreground data-selected:text-foreground [&_svg]:size-3.5 [&_svg]:shrink-0";
-/** The chip under the tabs. */
-export const codeTabHighlightClass = "rounded-full bg-fill-active";
+/** Pill tabs on a tray: ghost Tabs, a little taller, so the chip sits concentric with the tray. */
+export const codeTabClass = "h-8 px-3.5";
 
 /** Fades a newly shown panel's content in where the old one was. */
 export function swapPanel(root: HTMLElement | undefined, selector: string) {
@@ -430,18 +427,16 @@ export function CodeGroup(props: CodeGroupProps) {
     >
       <KTabs value={current()} onChange={select} class="flex flex-col gap-1.5">
         <div data-slot="code-group-header" class="flex items-center justify-between gap-2">
-          <Highlight value={current()} itemSelector='[role="tab"]' highlightClass={codeTabHighlightClass} class="min-w-0">
-            <KTabs.List class="flex min-w-0 shrink items-center overflow-x-auto scrollbar-none">
-              <For each={tabs()}>
-                {(t) => (
-                  <KTabs.Trigger value={t.value} data-value={t.value} class={cn(codeTabClass, "font-mono font-normal")}>
-                    {t.icon}
-                    {t.label}
-                  </KTabs.Trigger>
-                )}
-              </For>
-            </KTabs.List>
-          </Highlight>
+          <TabsList variant="ghost" size="sm" class="min-w-0 shrink">
+            <For each={tabs()}>
+              {(t) => (
+                <TabsTab value={t.value} class={cn(codeTabClass, "font-mono font-normal")}>
+                  {t.icon}
+                  {t.label}
+                </TabsTab>
+              )}
+            </For>
+          </TabsList>
           <Show when={props.copyable !== false}>
             <CodeCopyButton class={codeCopyButtonClass} value={() => codeText(root.querySelector('[role="tabpanel"] [data-slot="code-block-content"]'))} />
           </Show>

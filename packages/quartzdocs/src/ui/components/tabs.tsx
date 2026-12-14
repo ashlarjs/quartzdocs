@@ -1,6 +1,6 @@
 import { Tabs as KTabs, useTabsContext } from "@kobalte/core/tabs";
 import type { JSX } from "@solidjs/web";
-import { createContext, createEffect, omit, onSettled, Show, untrack, useContext } from "solid-js";
+import { createContext, createEffect, createSignal, omit, onSettled, Show, untrack, useContext } from "solid-js";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn, type KobalteAttrs } from "../lib/utils";
 import { createIndicatorMotion, SPRING_TABS, syncIndicatorClips } from "../lib/motion";
@@ -19,8 +19,8 @@ import { createIndicatorMotion, SPRING_TABS, syncIndicatorClips } from "../lib/m
  * `default`: a flat grey track with one raised chip that slides to the active tab and resizes;
  * outer heights match Button (xs 24, sm 28, default 32, lg 36). The track is a frame on the control
  * radius, so the chip stays concentric with it at every radius preset.
- * `underline`: tabs on a hairline with a sliding 2px bar. `ghost`: no well and no line, the active
- * tab gets a soft fill, for tab rows inside another frame. A horizontal row that runs out of room
+ * `underline`: tabs on a hairline with a sliding 2px bar. `ghost`: no well and no line, a soft chip
+ * glides to the active tab and its label's ink follows the chip, for tab rows inside another frame. A horizontal row that runs out of room
  * scrolls sideways with faded edges. Give icon-only tabs an `aria-label` and the `iconOnly` prop.
  */
 
@@ -52,7 +52,7 @@ export const tabsTabVariants = cva(
         default: "rounded-full",
         pill: "rounded-full",
         underline: "rounded-md focus-key:focus-border data-selected:text-foreground",
-        ghost: "rounded-full focus-key:focus-border data-selected:text-foreground",
+        ghost: "rounded-full focus-key:focus-border",
       },
       size: {
         xs: "px-2.5 text-ui-xs [&_svg]:size-3",
@@ -83,13 +83,25 @@ type TabsListVariantProps = VariantProps<typeof tabsListVariants>;
 export type TabsSize = NonNullable<TabsListVariantProps["size"]>;
 export type TabsVariant = NonNullable<TabsListVariantProps["variant"]>;
 
-const TabsListContext = createContext<{ readonly size: TabsSize; readonly variant: TabsVariant }>({
+const TabsListContext = createContext<{ readonly size: TabsSize; readonly variant: TabsVariant; readonly ready: boolean }>({
   size: "default",
   variant: "default",
+  ready: true,
 });
 
+/*
+ * Until the gliding indicator has measured its tab (it can't before hydration), the selected tab
+ * paints the indicator's look itself, so the page never shows tabs with nothing selected.
+ */
+const SELECTED_FALLBACK: Record<TabsVariant, string> = {
+  ghost: "data-selected:bg-fill-active data-selected:text-foreground",
+  default: "data-selected:bg-foreground data-selected:text-background",
+  pill: "data-selected:bg-foreground data-selected:text-background",
+  underline: "data-selected:shadow-[inset_0_-2px_0_var(--foreground)] data-[orientation=vertical]:data-selected:shadow-[inset_2px_0_0_var(--foreground)]",
+};
+
 const INDICATOR: Record<TabsVariant, string> = {
-  ghost: "rounded-full bg-secondary",
+  ghost: "rounded-full bg-fill-active",
   default: "rounded-full bg-foreground",
   pill: "rounded-full bg-foreground",
   underline: "rounded-full bg-foreground",
@@ -123,6 +135,7 @@ export function TabsList(props: TabsListProps) {
   const variant = () => props.variant ?? "default";
   let hoverEl!: HTMLSpanElement;
   const moveHover = createIndicatorMotion();
+  const [ready, setReady] = createSignal(false, { ownedWrite: true });
 
   function onPointerOver(e: PointerEvent) {
     if (e.pointerType !== "mouse" || !hoverEl) return;
@@ -136,6 +149,10 @@ export function TabsList(props: TabsListProps) {
   function onPointerLeave() {
     if (hoverEl) hoverEl.style.opacity = "0";
   }
+  /** The pressed tab becomes the selected one: only the chip moves, the hover fill goes at once. */
+  function onPointerDown() {
+    if (hoverEl) hoverEl.style.opacity = "0";
+  }
 
   return (
     <TabsListContext
@@ -146,6 +163,9 @@ export function TabsList(props: TabsListProps) {
         get variant() {
           return variant();
         },
+        get ready() {
+          return ready();
+        },
       }}
     >
       <KTabs.List
@@ -154,6 +174,7 @@ export function TabsList(props: TabsListProps) {
         data-variant={variant()}
         onPointerOver={onPointerOver}
         onPointerLeave={onPointerLeave}
+        onPointerDown={onPointerDown}
         class={cn(tabsListVariants({ size: size(), variant: variant() }), props.class)}
         {...rest}
       >
@@ -163,11 +184,13 @@ export function TabsList(props: TabsListProps) {
           aria-hidden="true"
           data-slot="tabs-hover"
           class={cn(
-            "pointer-events-none absolute top-0 left-0 -z-20 bg-fill-hover/80 opacity-0 transition-opacity duration-instant",
+            "pointer-events-none absolute top-0 left-0 -z-20 opacity-0 transition-opacity duration-instant",
+            // Fainter than the chip, so the selected tab always reads as the selected one.
+            variant() === "ghost" ? "bg-fill-hover/40" : "bg-fill-hover/80",
             variant() === "underline" ? "rounded-lg" : "rounded-full",
           )}
         />
-        <TabsIndicator variant={variant()} />
+        <TabsIndicator variant={variant()} onPlaced={() => setReady(true)} />
       </KTabs.List>
     </TabsListContext>
   );
@@ -177,11 +200,11 @@ export function TabsList(props: TabsListProps) {
  * Glides under the selected tab with a spring (a fade when motion is reduced). Written here rather
  * than with Kobalte's indicator, which only tracks one axis.
  */
-function TabsIndicator(props: { variant: TabsVariant }) {
+function TabsIndicator(props: { variant: TabsVariant; onPlaced: () => void }) {
   const ctx = useTabsContext();
   let el!: HTMLSpanElement;
   const sync = () => {
-    if (props.variant === "default" || props.variant === "pill") {
+    if (props.variant !== "underline") {
       syncIndicatorClips(el?.parentElement ?? null, el ?? null);
     }
   };
@@ -203,6 +226,7 @@ function TabsIndicator(props: { variant: TabsVariant }) {
 
   onSettled(() => {
     place(false);
+    props.onPlaced();
     // Layout shifts (fonts, container width) snap; only selection changes glide.
     const ro = new ResizeObserver(() => place(false));
     const list = el.parentElement;
@@ -245,7 +269,8 @@ export function TabsTab(props: TabsTabProps) {
   const rest = omit(props, "class", "iconOnly", "children");
   let trigger!: HTMLButtonElement;
   let mask!: HTMLSpanElement;
-  const masked = () => list.variant === "default" || list.variant === "pill";
+  // The label's ink follows the gliding chip pixel for pixel: a copy of it, clipped to the chip.
+  const masked = () => list.variant !== "underline";
 
   onSettled(() => {
     if (!masked() || !trigger || !mask) return;
@@ -267,7 +292,7 @@ export function TabsTab(props: TabsTabProps) {
       data-slot="tabs-tab"
       data-size={list.size}
       data-icon-only={props.iconOnly ? "" : undefined}
-      class={cn(tabsTabVariants({ size: list.size, variant: list.variant }), props.class)}
+      class={cn(tabsTabVariants({ size: list.size, variant: list.variant }), !list.ready && SELECTED_FALLBACK[list.variant], props.class)}
       {...rest}
     >
       {props.children}
@@ -277,7 +302,10 @@ export function TabsTab(props: TabsTabProps) {
           data-indicator-mask=""
           aria-hidden="true"
           inert
-          class="pointer-events-none absolute inset-0 inline-flex items-center justify-center text-background [&_svg]:size-3.5 [&_svg]:shrink-0"
+          class={cn(
+            "pointer-events-none absolute inset-0 inline-flex items-center justify-center [&_svg]:size-3.5 [&_svg]:shrink-0",
+            list.variant === "ghost" ? "text-foreground" : "text-background",
+          )}
           style={{ gap: "inherit", padding: "inherit", "clip-path": "inset(0 100% 0 0)" }}
         />
       </Show>
