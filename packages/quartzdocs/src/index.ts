@@ -7,6 +7,22 @@ export { ThemeScript } from "./components/theme-script.tsx";
 export { CopyPage } from "./components/copy-page.tsx";
 export { Mark, QUARTZ_MARK } from "./components/icons.tsx";
 export { Callout, PmCommand, Step, Steps } from "./mdx.tsx";
-export { config, neighbours, pageAt, pages, sidebarGroups, type SidebarGroup } from "./site.ts";
+export {
+  config,
+  neighbours,
+  pageAt,
+  pageMeta,
+  pages,
+  sidebarGroups,
+  type SidebarGroup,
+} from "./site.ts";
 export { applyTheme, type ThemeMode } from "./theme.ts";
-export type { DocsPage, GroupConfig, GroupIcon, NavLink, QuartzdocsConfig } from "./types.ts";
+export type {
+  DocsPage,
+  GroupConfig,
+  GroupIcon,
+  NavLink,
+  PageMeta,
+  QuartzdocsConfig,
+  SearchEntry,
+} from "./types.ts";

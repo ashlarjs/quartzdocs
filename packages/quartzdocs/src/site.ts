@@ -3,8 +3,9 @@
 /// <reference path="./virtual.d.ts" />
 // Runtime side: the site index the preset generated, and lookups on it.
 
+import meta from "virtual:quartzdocs/meta";
 import site from "virtual:quartzdocs/site";
-import type { DocsPage } from "./types.ts";
+import type { DocsPage, PageMeta } from "./types.ts";
 
 export { site };
 export const config = site.config;
@@ -16,6 +17,14 @@ const normalize = (pathname: string) => pathname.replace(/(.)\/+$/, "$1");
 export function pageAt(pathname: string): DocsPage | undefined {
   const path = normalize(pathname);
   return pages.find((p) => p.url === path);
+}
+
+const EMPTY: PageMeta = { description: "", toc: [] };
+
+/** The page's description and outline. They load with the page, not with the site index. */
+export async function pageMeta(pathname: string): Promise<PageMeta> {
+  const load = meta[normalize(pathname)];
+  return load ? (await load()).default : EMPTY;
 }
 
 export type SidebarGroup = { title: string; icon?: string; pages: DocsPage[] };

@@ -16,6 +16,21 @@ and a few more), copied with everything they import into `quartzdocs/src/ui`.
 and commit in `src/ui/source.json`. The copies are never edited by hand, so a sync is the
 only change they see.
 
+## Sites that use AshlarUI too
+
+A site whose own pages import AshlarUI, like the AshlarUI docs, would otherwise ship two
+copies of the shared components. Set `ashlarUi` to the AshlarUI checkout, relative to the
+Vite root, and Quartzdocs imports the checkout's files in place of its copies:
+
+```ts title="vite.config.ts"
+quartzdocs({
+  title: "AshlarUI",
+  ashlarUi: "../..",
+});
+```
+
+A file the checkout doesn't have keeps the copy.
+
 ## Theme
 
 The stylesheet carries AshlarUI's tokens and Tailwind theme. Your own components can use

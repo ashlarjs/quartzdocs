@@ -6,9 +6,15 @@
 import path from "node:path";
 import { listContent, readContent, slugify } from "ashlarjs/content";
 import type { TocHeading } from "ashlarjs";
-import type { DocsPage, ResolvedConfig } from "./types.ts";
+import type { DocsPage, PageMeta, ResolvedConfig } from "./types.ts";
 
-export type ContentEntry = DocsPage & { body: string };
+export type ContentEntry = DocsPage &
+  PageMeta & {
+    /** Path from the app root, e.g. `src/routes/docs/index.mdx`. */
+    file: string;
+    order: number;
+    body: string;
+  };
 
 /**
  * The page's outline in reading order: its h2–h4 headings, and `<Step title>`

@@ -33,5 +33,7 @@ export default function Home() {
 
 ## The site index
 
-`pages`, `pageAt(pathname)`, `sidebarGroups()` and `neighbours(pathname)` give the page
-data the layout uses: title, description, group, order and headings of every page.
+`pages`, `pageAt(pathname)`, `sidebarGroups()` and `neighbours(pathname)` give the URL,
+title and group of every page, in sidebar order: what the sidebar and pager need, and all
+that ships with each page. `pageMeta(pathname)` loads one page's description and headings;
+the search dialog loads the full search index when it first opens.

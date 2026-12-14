@@ -285,7 +285,9 @@ export function BreadcrumbTrail(props: BreadcrumbTrailProps) {
     return s;
   };
 
-  const crumb = (item: BreadcrumbTrailItem, current: boolean) => {
+  // `current` is an accessor: the trail recomputes its layout whenever `items` changes, and a
+  // plain boolean read here would rebuild every crumb (replaying its enter transition) each time.
+  const crumb = (item: BreadcrumbTrailItem, current: () => boolean) => {
     const label = (
       <>
         {item.icon}
@@ -302,7 +304,7 @@ export function BreadcrumbTrail(props: BreadcrumbTrailProps) {
     };
     return (
       <BreadcrumbItem>
-        {current ? (
+        {current() ? (
           <BreadcrumbPage onPointerEnter={title}>{label}</BreadcrumbPage>
         ) : item.href ? (
           <BreadcrumbLink href={item.href} onClick={item.onClick} onPointerEnter={title}>
@@ -334,7 +336,7 @@ export function BreadcrumbTrail(props: BreadcrumbTrailProps) {
               <Show when={i() > 0}>
                 <BreadcrumbSeparator>{separator()}</BreadcrumbSeparator>
               </Show>
-              {crumb(item, !layout().hidden.length && i() === items().length - 1)}
+              {crumb(item, () => !layout().hidden.length && i() === items().length - 1)}
             </>
           )}
         </For>
@@ -347,7 +349,7 @@ export function BreadcrumbTrail(props: BreadcrumbTrailProps) {
             {(item, i) => (
               <>
                 <BreadcrumbSeparator>{separator()}</BreadcrumbSeparator>
-                {crumb(item, layout().tailStart + i() === items().length - 1)}
+                {crumb(item, () => layout().tailStart + i() === items().length - 1)}
               </>
             )}
           </For>

@@ -8,6 +8,10 @@
     "styles"
   ],
   "type": "module",
+  "sideEffects": [
+    "**/*.css",
+    "./src/ui/lib/focus-modality.ts"
+  ],
   "exports": {
     ".": "./src/index.ts",
     "./vite": "./src/vite.ts",

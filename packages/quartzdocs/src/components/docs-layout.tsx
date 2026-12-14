@@ -1,15 +1,15 @@
 // The docs app shell and article frame. Use it as the layout route of the docs
 // folder (`src/routes/docs.tsx`: `export { DocsLayout as default } from "quartzdocs"`).
-// The page's title, description and outline come from the site index, so .mdx
-// pages hold only their body. After AshlarUI's docs site (layouts/Docs.astro,
+// The page's title comes from the site index and its description and outline
+// from its own meta module (site.ts pageMeta), so .mdx pages hold only their body. After AshlarUI's docs site (layouts/Docs.astro,
 // layouts/Guide.astro, components/astro/Pager.astro).
 
 import { Meta, Title } from "@solidjs/meta";
 import { useLocation } from "@solidjs/router";
 import type { JSX } from "@solidjs/web";
 import { createMemo, Show, type ParentProps } from "solid-js";
-import { config, neighbours, pageAt } from "../site.ts";
-import type { DocsPage } from "../types.ts";
+import { config, neighbours, pageAt, pageMeta } from "../site.ts";
+import type { DocsPage, PageMeta } from "../types.ts";
 import { BreadcrumbTrail } from "../ui/components/breadcrumb.tsx";
 import { FloatingOutline } from "../ui/components/floating-outline.tsx";
 import { Outline, type OutlineItem } from "../ui/components/outline.tsx";
@@ -18,8 +18,8 @@ import { CopyPage } from "./copy-page.tsx";
 import { SiteHeader } from "./header.tsx";
 import { Sidebar } from "./sidebar.tsx";
 
-function outlineItems(page: DocsPage | undefined): OutlineItem[] {
-  return (page?.toc ?? []).map((h) => ({
+function outlineItems(meta: PageMeta): OutlineItem[] {
+  return meta.toc.map((h) => ({
     id: h.id,
     title: h.text,
     depth: h.depth as OutlineItem["depth"],
@@ -76,15 +76,22 @@ export function DocsShell(props: ParentProps) {
 export function DocsLayout(props: ParentProps & { children?: JSX.Element }) {
   const location = useLocation();
   const page = createMemo(() => pageAt(location.pathname));
+  const meta = createMemo(() => pageMeta(location.pathname));
   const nav = createMemo(() => neighbours(location.pathname));
-  const items = createMemo(() => outlineItems(page()));
+  const items = createMemo(() => outlineItems(meta()));
+  // The group crumb keeps its object while the group stays the same, so moving
+  // between pages of one group replaces only the title crumb (the trail keys
+  // crumbs by object, and a new crumb plays its enter transition).
+  const group = createMemo(() => page()?.group ?? "");
+  const groupCrumb = createMemo(() => ({ label: group() }));
+  const crumbs = createMemo(() => [groupCrumb(), { label: page()?.title ?? "" }]);
   const origin = () => config.siteUrl ?? "";
   const fullTitle = () => (page()?.title ? `${page()!.title} · ${config.title}` : config.title);
 
   return (
     <DocsShell>
       <Title>{fullTitle()}</Title>
-      <Show when={page()?.description || config.description}>
+      <Show when={meta().description || config.description}>
         {(d) => <Meta name="description" content={d()} />}
       </Show>
       <Show when={items().length > 1}>
@@ -104,7 +111,7 @@ export function DocsLayout(props: ParentProps & { children?: JSX.Element }) {
                   size="sm"
                   class="-ms-1.5"
                   aria-label="Breadcrumb"
-                  items={[{ label: p().group }, { label: p().title }]}
+                  items={crumbs()}
                 />
                 <div class="flex items-start justify-between gap-4">
                   <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">{p().title}</h1>
@@ -130,8 +137,8 @@ export function DocsLayout(props: ParentProps & { children?: JSX.Element }) {
                     </a>
                   </div>
                 </div>
-                <Show when={p().description}>
-                  <p class="max-w-2xl text-lg text-muted-foreground">{p().description}</p>
+                <Show when={meta().description}>
+                  <p class="max-w-2xl text-lg text-muted-foreground">{meta().description}</p>
                 </Show>
               </header>
             )}

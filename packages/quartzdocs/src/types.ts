@@ -72,18 +72,31 @@ export type ResolvedConfig = Omit<
   groups: GroupConfig[];
 };
 
+/** A page in the site index every page ships: enough for the sidebar and pager. */
 export type DocsPage = {
   url: string;
-  /** Path from the app root, e.g. `src/routes/docs/index.mdx`. */
-  file: string;
   title: string;
-  description: string;
   group: string;
-  order: number;
+};
+
+/** What only the page itself (and search) needs; loaded per page. */
+export type PageMeta = {
+  description: string;
   toc: TocHeading[];
 };
 
 export type SiteData = {
   config: ResolvedConfig;
   pages: DocsPage[];
+};
+
+/** One search result: a page, or a section of one. */
+export type SearchEntry = {
+  group: string;
+  title: string;
+  href: string;
+  description?: string;
+  kind: "page" | "heading";
+  /** For a heading: the page it belongs to. */
+  parent?: string;
 };
