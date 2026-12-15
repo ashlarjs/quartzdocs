@@ -102,10 +102,12 @@ export default function SearchDialog(props: {
       <CommandInput placeholder="Search pages and sections…" class="text-[20px] placeholder:text-muted-foreground/60" />
       <CommandList class="frame-p-2 max-h-none min-h-0 flex-1 pt-16 pb-6 scroll-pt-16 [mask-image:linear-gradient(to_bottom,transparent,rgb(0_0_0/0.35)_2.75rem,black_4.5rem,black_calc(100%-2.5rem),transparent)]">
         <CommandEmpty>No results for “{query()}”</CommandEmpty>
-        <For each={groups()}>
-          {([group, items]) => (
-            <CommandGroup heading={group} class="[&>[data-slot=command-group-heading]]:px-3 [&>[data-slot=command-group-heading]]:pt-3 [&>[data-slot=command-group-heading]]:pb-1.5 [&>[data-slot=command-group-heading]]:font-medium">
-              <For each={items}>
+        {/* Keyed by group name, and rows by entry: a keystroke adds and drops rows instead of
+            rebuilding every group, which made typing cost ~50–100ms a key in dev. */}
+        <For each={groups()} keyed={(g) => g[0]}>
+          {(group) => (
+            <CommandGroup heading={group()[0]} class="[&>[data-slot=command-group-heading]]:px-3 [&>[data-slot=command-group-heading]]:pt-3 [&>[data-slot=command-group-heading]]:pb-1.5 [&>[data-slot=command-group-heading]]:font-medium">
+              <For each={group()[1]}>
                 {(entry) => (
                   <CommandItem
                     class="min-h-11 gap-3 px-3 text-[15px]"
