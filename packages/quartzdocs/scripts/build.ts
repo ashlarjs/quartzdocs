@@ -25,7 +25,13 @@ const RELATIVE_IMPORT = /(\bfrom\s*|\bimport\s*\(?\s*)(["'])(\.\.?\/[^"']+)\2/g;
 
 function resolveDist(fromFile: string, spec: string): string | null {
   const base = path.posix.normalize(path.posix.join(path.posix.dirname(fromFile), spec));
-  for (const candidate of [base, `${base}.js`, `${base}.jsx`, `${base}/index.js`, `${base}/index.jsx`]) {
+  for (const candidate of [
+    base,
+    `${base}.js`,
+    `${base}.jsx`,
+    `${base}/index.js`,
+    `${base}/index.jsx`,
+  ]) {
     const full = path.join(dist, candidate);
     if (fs.existsSync(full) && fs.statSync(full).isFile()) return candidate;
   }
@@ -68,7 +74,9 @@ for (const [variant, generate] of [
       .replace(RELATIVE_IMPORT, (_, lead, quote, spec: string) => {
         const resolved = resolveDist(file, spec);
         if (resolved) {
-          let rel = path.posix.relative(path.posix.dirname(file), resolved).replace(/\.jsx$/, ".js");
+          let rel = path.posix
+            .relative(path.posix.dirname(file), resolved)
+            .replace(/\.jsx$/, ".js");
           if (!rel.startsWith(".")) rel = `./${rel}`;
           return `${lead}${quote}${rel}${quote}`;
         }

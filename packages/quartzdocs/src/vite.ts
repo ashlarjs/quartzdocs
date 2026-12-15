@@ -230,7 +230,9 @@ const uiComponent = (names: string) =>
  */
 const SHELL = [
   new RegExp(String.raw`${QD_ROOT}[\\/](?:index|site|theme)\.[jt]s$`),
-  new RegExp(String.raw`${QD_ROOT}[\\/]components[\\/](?!search-dialog|mobile-nav-drawer)[\w-]+\.[jt]sx?$`),
+  new RegExp(
+    String.raw`${QD_ROOT}[\\/]components[\\/](?!search-dialog|mobile-nav-drawer)[\w-]+\.[jt]sx?$`,
+  ),
   /^\0virtual:quartzdocs\/(?:site|meta|header)$/,
 ];
 /** What MDX pages render with: code blocks, package-manager tabs, callouts. */

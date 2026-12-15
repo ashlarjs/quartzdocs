@@ -20,9 +20,11 @@ import { TabsList, TabsTab } from "./tabs";
  * with pill tabs or a title and a round copy button on the tray.
  */
 /** The tray; its corners are concentric with the panel inside. */
-export const codeTrayClass = "frame-2xl frame-p-1.5 overflow-hidden bg-secondary/70 text-ui text-foreground dark:bg-card";
-/** The inset panel: a raised white card on the light tray, a well in the dark one. */
-export const codePanelClass = "min-w-0 overflow-hidden rounded-inner bg-card shadow-raised dark:bg-background/70 dark:shadow-none";
+export const codeTrayClass =
+  "frame-2xl frame-p-1.5 [--frame-b:1px] overflow-hidden border border-border bg-secondary/70 text-ui text-foreground dark:bg-card";
+/** The inset panel: a crisp white card on the light tray, a flat bordered well in dark mode. */
+export const codePanelClass =
+  "min-w-0 overflow-hidden rounded-inner border border-border-subtle bg-card shadow-raised dark:border-border dark:bg-background/70 dark:shadow-none";
 /** The round copy button on a tray. */
 export const codeCopyButtonClass = "size-8 rounded-full shadow-[inset_0_0_0_1px_var(--border)] hover:bg-fill-active";
 /** Pill tabs on a tray: ghost Tabs, a little taller, so the chip sits concentric with the tray. */

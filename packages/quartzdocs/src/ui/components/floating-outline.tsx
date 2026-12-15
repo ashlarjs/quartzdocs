@@ -263,7 +263,7 @@ export function FloatingOutline(props: FloatingOutlineProps) {
         inert={!open()}
         style={room() != null ? { "--floating-outline-room": `${room()}px` } : undefined}
         class={cn(
-          "absolute top-1/2 flex w-64 max-w-[var(--floating-outline-room,16rem)] -translate-y-1/2 flex-col gap-2 frame-lg frame-p-2 bg-popover text-ui text-popover-foreground shadow-surface",
+          "absolute top-1/2 flex w-64 max-w-[var(--floating-outline-room,16rem)] -translate-y-1/2 flex-col gap-2 frame-lg frame-p-2 border border-border bg-popover text-popover-foreground shadow-surface text-ui text-popover-foreground",
           // A bridge across the gap, so the pointer can travel from the rail without closing the panel.
           "before:absolute before:inset-y-0 before:w-3 before:content-['']",
           side() === "end" ? "end-full me-2 origin-right before:-end-3 rtl:origin-left" : "start-full ms-2 origin-left before:-start-3 rtl:origin-right",

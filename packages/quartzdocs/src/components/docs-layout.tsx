@@ -134,15 +134,14 @@ export function DocsLayout(props: ParentProps & DocsShellProps) {
           <Show when={page()}>
             {(p) => (
               <header data-docs-intro class="relative flex flex-col gap-3">
-                <BreadcrumbTrail
-                  size="sm"
-                  class="-ms-1.5"
-                  aria-label="Breadcrumb"
-                  items={crumbs()}
-                />
-                <div class="flex items-start justify-between gap-4">
-                  <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">{p().title}</h1>
-                  <div class="flex items-center gap-1 pt-1.5 max-sm:hidden">
+                <div class="flex items-center justify-between gap-4">
+                  <BreadcrumbTrail
+                    size="sm"
+                    class="-ms-1.5"
+                    aria-label="Breadcrumb"
+                    items={crumbs()}
+                  />
+                  <div class="flex shrink-0 items-center gap-1 max-sm:hidden">
                     <CopyPage markdownUrl={`${p().url}.md`} pageUrl={`${origin()}${p().url}`} />
                     <a
                       href={nav().prev?.url ?? "#"}
@@ -164,6 +163,7 @@ export function DocsLayout(props: ParentProps & DocsShellProps) {
                     </a>
                   </div>
                 </div>
+                <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">{p().title}</h1>
                 <Show when={meta().description}>
                   <p class="max-w-2xl text-lg text-muted-foreground">{meta().description}</p>
                 </Show>

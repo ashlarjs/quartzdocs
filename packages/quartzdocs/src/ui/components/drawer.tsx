@@ -98,7 +98,7 @@ export function DrawerContent(props: DrawerContentProps) {
         <div
           data-slot="drawer-content"
           class={cn(
-            "relative flex flex-col overflow-hidden rounded-3xl bg-popover text-popover-foreground shadow-xl",
+            "relative flex flex-col overflow-hidden rounded-3xl border border-border bg-popover text-popover-foreground shadow-xl",
             "group-data-[drawer-direction=left]/drawer:w-[min(24rem,calc(100vw-1rem))] group-data-[drawer-direction=right]/drawer:w-[min(24rem,calc(100vw-1rem))]",
             "group-data-[drawer-direction=top]/drawer:max-h-[80dvh] group-data-[drawer-direction=top]/drawer:w-full group-data-[drawer-direction=top]/drawer:max-w-xl",
             "group-data-[drawer-direction=bottom]/drawer:max-h-[80dvh] group-data-[drawer-direction=bottom]/drawer:w-full group-data-[drawer-direction=bottom]/drawer:max-w-xl",

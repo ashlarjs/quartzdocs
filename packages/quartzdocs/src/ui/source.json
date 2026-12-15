@@ -1,6 +1,6 @@
 {
   "note": "Copied from AshlarUI by scripts/sync-ashlar-ui.mjs. Do not edit; sync instead.",
-  "branch": "feat/forms-blocks",
+  "branch": "fix/card-surface-borders",
   "commit": "e1310c2",
   "date": "2026-12-15",
   "files": [

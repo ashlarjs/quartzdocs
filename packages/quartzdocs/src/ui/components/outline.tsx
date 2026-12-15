@@ -548,7 +548,7 @@ export function OutlinePopover(props: OutlinePopoverProps) {
                 width: props.presentation === "floating" ? "min(24rem, calc(100vw - 2rem))" : undefined,
               } : undefined}
               onEscapeKeyDown={() => requestAnimationFrame(() => trigger?.focus({ preventScroll: true }))}
-              class="pointer-events-auto z-50 flex origin-(--kb-popover-content-transform-origin) flex-col gap-2 frame-lg frame-p-2 bg-popover text-popover-foreground shadow-surface outline-none data-expanded:animate-in data-expanded:fade-in-0 data-expanded:zoom-in-98 data-expanded:duration-standard data-expanded:ease-ash data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98 data-closed:duration-quick data-closed:ease-exit motion-reduce:zoom-in-100 motion-reduce:zoom-out-100"
+              class="pointer-events-auto z-50 flex origin-(--kb-popover-content-transform-origin) flex-col gap-2 frame-lg frame-p-2 border border-border bg-popover text-popover-foreground shadow-surface outline-none data-expanded:animate-in data-expanded:fade-in-0 data-expanded:zoom-in-98 data-expanded:duration-standard data-expanded:ease-ash data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98 data-closed:duration-quick data-closed:ease-exit motion-reduce:zoom-in-100 motion-reduce:zoom-out-100"
             >
               <div
                 ref={setBox}

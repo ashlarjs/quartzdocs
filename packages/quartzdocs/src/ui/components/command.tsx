@@ -155,7 +155,7 @@ export function Command(props: CommandProps) {
             }
           }
         }}
-        class={cn("flex w-full flex-col overflow-hidden frame-xl bg-popover text-popover-foreground", props.class)}
+        class={cn("flex w-full flex-col overflow-hidden frame-xl border border-border bg-popover text-popover-foreground", props.class)}
         {...rest}
       />
     </CommandContext>

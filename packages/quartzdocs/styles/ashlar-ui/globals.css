@@ -278,9 +278,9 @@
   --info-border: oklch(54.61% 0.2152 262.88 / 0.3);
   --info-text: oklch(49% 0.215 262.88);
   /* Borders: whisper-quiet translucent hairlines (beUI / HeroUI borderless-first elevation). */
-  --border: oklch(10% 0 0 / 0.05);
-  --border-subtle: oklch(10% 0 0 / 0.03);
-  --border-strong: oklch(10% 0 0 / 0.1);
+  --border: oklch(10% 0 0 / 0.08);
+  --border-subtle: oklch(10% 0 0 / 0.045);
+  --border-strong: oklch(10% 0 0 / 0.14);
   --border-control: oklch(10% 0 0 / 0.36);
   --input: oklch(10% 0 0 / 0.07);
   /* Charts: chart-1…8, each ≥ 3:1 on the page and card. Never follow the accent. */
@@ -410,9 +410,9 @@
   --info-border: oklch(69% 0.1626 262.88 / 0.4);
   --info-text: oklch(69% 0.155 262.88);
   /* Borders: whisper-quiet translucent hairlines (beUI / HeroUI borderless-first elevation). */
-  --border: oklch(98.5% 0 0 / 0.055);
-  --border-subtle: oklch(98.5% 0 0 / 0.03);
-  --border-strong: oklch(98.5% 0 0 / 0.11);
+  --border: oklch(98.5% 0 0 / 0.09);
+  --border-subtle: oklch(98.5% 0 0 / 0.055);
+  --border-strong: oklch(98.5% 0 0 / 0.16);
   --border-control: oklch(98.5% 0 0 / 0.3);
   --input: oklch(98.5% 0 0 / 0.07);
   /* Charts: chart-1…8, each ≥ 3:1 on the page and card. Never follow the accent. */
@@ -465,15 +465,15 @@
   /* Shadow scale: flat, non-skeuomorphic ambient depth (borderless-first). */
   --shadow-border: none;
   --shadow-default: none;
-  --shadow-lg: 0 14px 32px -6px oklch(0% 0 0 / 0.55), 0 4px 12px -4px oklch(0% 0 0 / 0.38);
-  --shadow-xl: 0 24px 56px -12px oklch(0% 0 0 / 0.68), 0 10px 22px -8px oklch(0% 0 0 / 0.45);
+  --shadow-lg: none;
+  --shadow-xl: none;
   /* Named elevation (components use these), restated in .dark so they resolve per mode. */
   --skeuo-raised: none;
-  --skeuo-raised-hover: 0 6px 18px -4px oklch(0% 0 0 / 0.42);
+  --skeuo-raised-hover: none;
   --skeuo-pressed: none;
   --skeuo-primary: none;
   --skeuo-well: none;
-  --skeuo-surface: var(--shadow-lg);
+  --skeuo-surface: none;
   --skeuo-chip: none;
 }
 /* gen-theme:tokens:end */
@@ -1013,14 +1013,17 @@ html[data-accent="violet"].dark {
   --frame-inner-2: max(calc(var(--frame-r) - var(--frame-p) - var(--frame-b)), 0px);
 }
 
-/* ───────────── Semantic surfaces: borderless-first single source of truth ───────────── */
+/* ───────────── Semantic surfaces: crisp hairline border, zero dark-mode shadows ───────────── */
 @utility surface-card {
   border-radius: var(--radius-2xl);
+  border: 1px solid var(--border);
   background-color: var(--card);
   color: var(--card-foreground);
 }
 
 @utility surface-tray {
+  border: 1px solid var(--border);
+  --frame-b: 1px;
   background-color: color-mix(in oklab, var(--secondary) 65%, transparent);
   color: var(--foreground);
   &:where(.dark, .dark *) {
@@ -1030,8 +1033,16 @@ html[data-accent="violet"].dark {
 
 @utility surface-panel {
   border-radius: var(--frame-inner-1, var(--radius-xl));
+  border: 1px solid var(--border);
   background-color: var(--card);
   color: var(--card-foreground);
+}
+
+@utility surface-popover {
+  border: 1px solid var(--border);
+  background-color: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: var(--shadow-lg);
 }
 
 @utility surface-kbd {

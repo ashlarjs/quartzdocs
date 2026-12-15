@@ -53,7 +53,7 @@ export const MenuTrigger = KMenu.Trigger;
 
 /** Shared by Menu and ContextMenu popups. */
 const menuSurface =
-  "relative isolate z-50 max-h-(--kb-popper-content-available-height) min-w-52 origin-(--kb-menu-content-transform-origin) overflow-y-auto overscroll-contain frame-lg frame-p-1.5 bg-popover text-popover-foreground shadow-surface outline-none";
+  "relative isolate z-50 max-h-(--kb-popper-content-available-height) min-w-52 origin-(--kb-menu-content-transform-origin) overflow-y-auto overscroll-contain frame-lg frame-p-1.5 border border-border bg-popover text-popover-foreground shadow-surface outline-none";
 export const menuPopupClass = menuSurface + " " + popupMotion;
 
 const itemClass =

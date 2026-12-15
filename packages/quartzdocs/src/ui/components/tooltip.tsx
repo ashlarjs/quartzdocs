@@ -61,7 +61,7 @@ export function TooltipContent(props: KobalteAttrs<JSX.HTMLAttributes<HTMLDivEle
       <KTooltip.Content
         data-slot="tooltip-content"
         class={cn(
-          "z-50 flex origin-(--kb-tooltip-content-transform-origin) items-center gap-1.5 frame-md frame-inset-1 bg-popover px-2 py-1 text-ui-sm text-popover-foreground shadow-surface",
+          "z-50 flex origin-(--kb-tooltip-content-transform-origin) items-center gap-1.5 frame-md frame-inset-1 border border-border bg-popover text-popover-foreground shadow-surface px-2 py-1 text-ui-sm text-popover-foreground",
           tooltipMotion,
           props.class,
         )}

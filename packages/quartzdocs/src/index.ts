@@ -18,6 +18,14 @@ export { CopyPage } from "./components/copy-page.tsx";
 export { Mark, QUARTZ_MARK } from "./components/icons.tsx";
 export { Callout, PmCommand, Required, Step, Steps } from "./mdx.tsx";
 export {
+  CodeBlock,
+  CodeCopyButton,
+  CodeGroup,
+  type CodeBlockProps,
+  type CodeCopyButtonProps,
+  type CodeGroupProps,
+} from "./ui/components/code-block.tsx";
+export {
   config,
   neighbours,
   pageAt,
