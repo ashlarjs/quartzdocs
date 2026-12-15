@@ -61,7 +61,8 @@ export function Callout(props: ParentProps<{ title?: string; type?: "info" | "wa
       data-slot="callout"
       class={cn(
         "flex gap-3 rounded-xl px-4 py-3.5 text-ui",
-        props.type === "warning" ? "bg-warning-subtle" : "bg-surface-sunken shadow-well",
+        // A raised neutral note, a step lighter than the page; never a sunken well (black in dark mode).
+        props.type === "warning" ? "bg-warning-subtle" : "bg-secondary dark:bg-card/60",
       )}
     >
       {props.type === "warning" ? (
