@@ -312,6 +312,8 @@ export type CommandDialogProps = {
   children?: JSX.Element;
   /** Props for the inner Command (filter, loop, search…). */
   commandProps?: Omit<CommandProps, "children">;
+  /** Classes for the backdrop. `bg-transparent` floats the palette over the page, undimmed. */
+  overlayClass?: string;
 };
 
 /** The same Command in a centred dialog, for a ⌘K palette. Opening it focuses the input. */
@@ -344,7 +346,7 @@ export function CommandDialog(props: CommandDialogProps) {
       <KDialog.Portal>
         <KDialog.Overlay
           data-slot="command-dialog-backdrop"
-          class={cn("fixed inset-0 z-50 bg-black/30", backdropMotion)}
+          class={cn("fixed inset-0 z-50 bg-black/30", backdropMotion, props.overlayClass)}
         />
         <KDialog.Content
           data-slot="command-dialog"
