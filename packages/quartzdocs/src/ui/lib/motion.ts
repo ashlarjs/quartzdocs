@@ -225,6 +225,14 @@ export const dialogMotion = [
   reducedScale,
 ].join(" ");
 
+/** A command palette: it answers a shortcut, so it pops in place, quick and without travel. Enters on
+ * `data-entered`, which the palette sets a frame after mount so the mount's work can't eat it. */
+export const paletteMotion = [
+  "data-expanded:data-entered:animate-in data-expanded:data-entered:fade-in-0 data-expanded:data-entered:zoom-in-98 data-expanded:data-entered:duration-quick data-expanded:data-entered:ease-ash",
+  "data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98 data-closed:duration-instant data-closed:ease-exit",
+  reducedScale,
+].join(" ");
+
 /** The dimmed page behind a dialog. */
 export const backdropMotion =
   "data-expanded:animate-in data-expanded:fade-in-0 data-expanded:duration-standard data-expanded:ease-ash data-closed:animate-out data-closed:fade-out-0 data-closed:duration-quick data-closed:ease-exit";

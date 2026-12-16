@@ -4,6 +4,7 @@
 
 import { createSignal, lazy, Loading, onSettled, Show } from "solid-js";
 import { SearchButton } from "../ui/components/search-button.tsx";
+import { TooltipKbd } from "../ui/components/tooltip.tsx";
 
 const SearchDialog = lazy(() => import("./search-dialog.tsx"));
 
@@ -38,6 +39,12 @@ export function Search() {
     <>
       <SearchButton
         label="Search docs"
+        tooltip={
+          <>
+            Search docs
+            <TooltipKbd>⌘K</TooltipKbd>
+          </>
+        }
         onClick={() => show(true)}
         onPointerEnter={() => void import("./search-dialog.tsx")}
         class="w-8! justify-center! rounded-full! bg-transparent px-0! text-foreground/85 [&]:shadow-none hover:bg-foreground/[0.07] hover:text-foreground [&>span]:hidden"

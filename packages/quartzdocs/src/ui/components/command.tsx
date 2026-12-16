@@ -5,8 +5,8 @@ import type { JSX } from "@solidjs/web";
 import { Show, createContext, createEffect, createSignal, createUniqueId, omit, onSettled, untrack, useContext, type Accessor } from "solid-js";
 import { SearchIcon } from "../icons";
 import { createOverlayState } from "../lib/presence";
-import { backdropMotion, dialogMotion } from "../lib/motion";
-import { cn } from "../lib/utils";
+import { backdropMotion, createIndicatorMotion, paletteMotion } from "../lib/motion";
+import { cn, composing } from "../lib/utils";
 
 /*
  * A searchable list of actions: inline (a picker inside a popover or a panel) or in a dialog
@@ -43,6 +43,7 @@ type CommandContextValue = {
   shouldFilter: () => boolean;
   count: Accessor<number>;
   listId: string;
+  palette: Accessor<boolean>;
 };
 
 const CommandContext = createContext<CommandContextValue>();
@@ -66,10 +67,15 @@ export type CommandProps = Omit<JSX.HTMLAttributes<HTMLDivElement>, "onChange"> 
   shouldFilter?: boolean;
   /** Wrap from the last item to the first with the arrow keys. */
   loop?: boolean;
+  /**
+   * `palette` is the roomy ⌘K sheet: a large borderless field the list scrolls up under, taller
+   * rows, and a fixed height so typing never resizes it. Usually set on `CommandDialog`.
+   */
+  size?: "default" | "palette";
 };
 
 export function Command(props: CommandProps) {
-  const rest = omit(props, "search", "onSearchChange", "filter", "shouldFilter", "loop", "class", "onKeyDown");
+  const rest = omit(props, "search", "onSearchChange", "filter", "shouldFilter", "loop", "size", "class", "onKeyDown");
   const [inner, setInner] = createSignal("");
   const search = () => props.search ?? inner();
   const setSearch = (s: string) => {
@@ -96,12 +102,16 @@ export function Command(props: CommandProps) {
     return () => mo.disconnect();
   });
 
-  // A new search starts at the top.
+  // A new search starts at the top. A list that has just mounted is already there: scrolling it
+  // then forces a whole-page layout mid-mount (~80ms in a palette), which eats the opening motion.
+  let mounted = false;
   createEffect(search, () => {
+    const scroll = mounted;
+    mounted = true;
     queueMicrotask(() => {
       const first = items()[0];
       setActive(first ? valueOf(first) : null);
-      root?.querySelector("[data-slot=command-list]")?.scrollTo({ top: 0 });
+      if (scroll) root?.querySelector("[data-slot=command-list]")?.scrollTo({ top: 0 });
     });
   });
 
@@ -125,6 +135,7 @@ export function Command(props: CommandProps) {
     shouldFilter: () => props.shouldFilter !== false,
     count,
     listId,
+    palette: () => props.size === "palette",
   };
 
   return (
@@ -134,6 +145,8 @@ export function Command(props: CommandProps) {
         data-slot="command"
         onKeyDown={(e) => {
           if (typeof props.onKeyDown === "function") (props.onKeyDown as (e: KeyboardEvent) => void)(e);
+          // An IME's Enter confirms a character, and its arrows pick a candidate: not the list's.
+          if (composing(e)) return;
           if (e.defaultPrevented || e.isComposing) return;
           if (e.key === "ArrowDown" || (e.ctrlKey && e.key === "n")) {
             e.preventDefault();
@@ -155,7 +168,14 @@ export function Command(props: CommandProps) {
             }
           }
         }}
-        class={cn("flex w-full flex-col overflow-hidden frame-xl border border-border bg-popover text-popover-foreground", props.class)}
+        data-size={props.size ?? "default"}
+        class={cn(
+          "flex w-full flex-col overflow-hidden frame-xl bg-popover text-popover-foreground",
+          // The palette's field floats over the list (absolute), so the sheet needs a fixed height.
+          "border border-border",
+          ctx.palette() && "relative h-[min(24rem,70vh)]",
+          props.class,
+        )}
         {...rest}
       />
     </CommandContext>
@@ -166,8 +186,17 @@ export function CommandInput(props: Omit<JSX.InputHTMLAttributes<HTMLInputElemen
   const cmd = useCommand();
   const rest = omit(props, "class", "onInput", "onCompositionEnd");
   return (
-    <div data-slot="command-input-wrapper" class="flex h-10 shrink-0 items-center gap-2 border-b border-border px-3 focus-key-within:border-focus">
-      <SearchIcon class="size-4 shrink-0 text-muted-foreground" />
+    <div
+      data-slot="command-input-wrapper"
+      class={cn(
+        "flex shrink-0 items-center",
+        // Palette: a borderless field over the top of the list, which scrolls up beneath it and fades.
+        cmd.palette()
+          ? "absolute inset-x-0 top-0 z-20 h-12 gap-3 px-5"
+          : "h-10 gap-2 border-b border-border px-3 focus-key-within:border-focus",
+      )}
+    >
+      <SearchIcon class={cn("shrink-0 text-muted-foreground", cmd.palette() ? "size-[18px]" : "size-4")} />
       <input
         data-slot="command-input"
         role="combobox"
@@ -182,11 +211,15 @@ export function CommandInput(props: Omit<JSX.InputHTMLAttributes<HTMLInputElemen
           if (typeof props.onInput === "function") (props.onInput as (e: InputEvent) => void)(e as unknown as InputEvent);
           // An IME (pinyin, zhuyin, kana) types letters it will replace. Search the committed text
           // only, and don't re-set the value mid-composition, which would cancel it.
-          if ((e as unknown as InputEvent).isComposing) return;
+          if (composing(e as unknown as InputEvent)) return;
           cmd.setSearch(e.currentTarget.value);
         }}
         onCompositionEnd={(e) => cmd.setSearch(e.currentTarget.value)}
-        class={cn("h-full min-w-0 flex-1 bg-transparent text-ui outline-none placeholder:text-muted-foreground/72", props.class)}
+        class={cn(
+          "h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground/72",
+          cmd.palette() ? "text-base" : "text-ui",
+          props.class,
+        )}
         {...rest}
       />
     </div>
@@ -195,15 +228,48 @@ export function CommandInput(props: Omit<JSX.InputHTMLAttributes<HTMLInputElemen
 
 export function CommandList(props: JSX.HTMLAttributes<HTMLDivElement>) {
   const cmd = useCommand();
-  const rest = omit(props, "class");
+  const rest = omit(props, "class", "children");
+  let list!: HTMLDivElement;
+  let fill!: HTMLDivElement;
+  // One fill behind the rows that springs to the highlighted item, like the docs sidebar's hover:
+  // the pointer and the arrow keys move the same highlight, so it glides for both.
+  const move = createIndicatorMotion();
+  let search: string | undefined;
+  createEffect(
+    () => [cmd.active(), cmd.search(), cmd.count()] as const,
+    ([active, next]) => {
+      // Typing reflows the list; the highlight lands on the new first row rather than travelling.
+      const glide = search === next;
+      search = next;
+      const id = requestAnimationFrame(() => {
+        const row = active === null ? null : list.querySelector<HTMLElement>(`[data-slot=command-item][data-value="${CSS.escape(active)}"]:not([hidden])`);
+        if (!row) return move(fill, null, false);
+        // Layout offsets (the list is the rows' offset parent), not screen boxes: a palette measures
+        // while it zooms in, and a screen box would carry that scale.
+        move(fill, { x: row.offsetLeft, y: row.offsetTop, width: row.offsetWidth, height: row.offsetHeight }, glide);
+      });
+      return () => cancelAnimationFrame(id);
+    },
+  );
   return (
     <div
+      ref={list}
       id={cmd.listId}
       role="listbox"
       data-slot="command-list"
-      class={cn("frame-inner frame-p-1 max-h-80 scroll-py-1 overflow-y-auto overscroll-contain", props.class)}
+      class={cn(
+        "frame-inner relative overflow-y-auto overscroll-contain",
+        // Palette: fills the sheet and starts under the field; rows fade out under it and the footer.
+        cmd.palette()
+          ? "frame-p-2 min-h-0 flex-1 pt-12 pb-3 scroll-pt-12 [mask-image:linear-gradient(to_bottom,transparent,rgb(0_0_0/0.35)_1.75rem,black_3.25rem,black_calc(100%-1.5rem),transparent)]"
+          : "frame-p-1 max-h-80 scroll-py-1",
+        props.class,
+      )}
       {...rest}
-    />
+    >
+      <div ref={fill} aria-hidden="true" data-slot="command-highlight" class="pointer-events-none absolute top-0 left-0 rounded-inner bg-fill-hover opacity-0" />
+      {props.children}
+    </div>
   );
 }
 
@@ -220,6 +286,7 @@ export function CommandEmpty(props: JSX.HTMLAttributes<HTMLDivElement>) {
 
 /** Items under a heading; hidden while none of them match. */
 export function CommandGroup(props: JSX.HTMLAttributes<HTMLDivElement> & { heading?: JSX.Element }) {
+  const cmd = useCommand();
   const id = createUniqueId();
   const rest = omit(props, "class", "heading", "children");
   return (
@@ -231,7 +298,11 @@ export function CommandGroup(props: JSX.HTMLAttributes<HTMLDivElement> & { headi
       {...rest}
     >
       <Show when={props.heading}>
-        <div id={id} data-slot="command-group-heading" class="px-2 pt-1.5 pb-1 text-ui-sm text-muted-foreground">
+        <div
+          id={id}
+          data-slot="command-group-heading"
+          class={cn("text-ui-sm text-muted-foreground", cmd.palette() ? "px-3 pt-1.5 pb-1 font-medium" : "px-2 pt-1.5 pb-1")}
+        >
           {props.heading}
         </div>
       </Show>
@@ -291,7 +362,9 @@ export function CommandItem(props: CommandItemProps) {
         if (!props.disabled && !e.defaultPrevented) props.onSelect?.(value());
       }}
       class={cn(
-        "relative flex min-h-8 cursor-default items-center gap-2 rounded-inner px-2 text-ui outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-64 data-selected:bg-secondary [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground data-selected:[&_svg:not([class*='text-'])]:text-foreground",
+        "relative flex cursor-default items-center rounded-inner outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-64 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground data-selected:[&_svg:not([class*='text-'])]:text-foreground",
+        // Palette rows are taller; their corners follow the sheet's (rounded-inner = sheet radius − padding).
+        cmd.palette() ? "min-h-8 gap-2.5 px-3 text-ui" : "min-h-8 gap-2 px-2 text-ui",
         props.class,
       )}
       {...rest}
@@ -306,6 +379,26 @@ export function CommandShortcut(props: JSX.HTMLAttributes<HTMLSpanElement>) {
   return <span data-slot="command-shortcut" class={cn("ms-auto ps-4 text-ui-xs tracking-widest text-muted-foreground/72", props.class)} {...rest} />;
 }
 
+/**
+ * A row under the list for key hints or a status, e.g. ↑↓ Navigate · ↵ Open · Esc Close. Hints
+ * repeat what the keyboard already does, so mark a hints-only footer `aria-hidden`.
+ */
+export function CommandFooter(props: JSX.HTMLAttributes<HTMLDivElement>) {
+  const cmd = useCommand();
+  const rest = omit(props, "class");
+  return (
+    <div
+      data-slot="command-footer"
+      class={cn(
+        "flex shrink-0 items-center justify-end text-ui-sm text-muted-foreground [&>span]:flex [&>span]:items-center [&>span]:gap-1.5",
+        cmd.palette() ? "h-10 gap-4 px-5" : "h-9 gap-3 border-t border-border px-3",
+        props.class,
+      )}
+      {...rest}
+    />
+  );
+}
+
 export type CommandDialogProps = {
   open?: boolean;
   defaultOpen?: boolean;
@@ -318,6 +411,8 @@ export type CommandDialogProps = {
   commandProps?: Omit<CommandProps, "children">;
   /** Classes for the backdrop. `bg-transparent` floats the palette over the page, undimmed. */
   overlayClass?: string;
+  /** `palette`: the roomy ⌘K sheet (see `Command`), wider, floating over the page undimmed. */
+  size?: "default" | "palette";
 };
 
 /** The same Command in a centred dialog, for a ⌘K palette. Opening it focuses the input. */
@@ -336,6 +431,10 @@ export function CommandDialog(props: CommandDialogProps) {
       return () => cancelAnimationFrame(id);
     },
   );
+  // Mounting a palette (Kobalte's presence forces a page layout, then the rows render) is one long
+  // task. An animation keyed to mount starts its clock inside that task and is mostly over by the
+  // first paint, so the panel pops. Hold it invisible and start the motion a frame after mount.
+  const [entered, setEntered] = createSignal(false, { ownedWrite: true });
   const state = createOverlayState({
     get open() {
       return props.open === undefined ? undefined : shown();
@@ -350,10 +449,15 @@ export function CommandDialog(props: CommandDialogProps) {
       <KDialog.Portal>
         <KDialog.Overlay
           data-slot="command-dialog-backdrop"
-          class={cn("fixed inset-0 z-50 bg-black/30", backdropMotion, props.overlayClass)}
+          class={cn("fixed inset-0 z-50", props.size === "palette" ? "bg-transparent" : "bg-black/30", backdropMotion, props.overlayClass)}
         />
         <KDialog.Content
           data-slot="command-dialog"
+          ref={(el) => {
+            setEntered(false);
+            requestAnimationFrame(() => el.isConnected && setEntered(true));
+          }}
+          data-entered={entered() ? "" : undefined}
           onOpenAutoFocus={() => (returnTo = document.activeElement as HTMLElement | null)}
           onCloseAutoFocus={(e: Event) => {
             if (!returnTo?.isConnected || returnTo === document.body) return;
@@ -361,13 +465,21 @@ export function CommandDialog(props: CommandDialogProps) {
             returnTo.focus({ preventScroll: true });
           }}
           class={cn(
-            "fixed top-[14vh] left-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 overflow-hidden rounded-xl shadow-xl outline-none",
-            dialogMotion,
+            "fixed left-1/2 z-50 w-[calc(100%-2rem)] -translate-x-1/2 overflow-hidden rounded-xl outline-none",
+            // Undimmed, so light mode lifts the sheet with a soft shadow; dark stays flat, set apart by tone
+            // and the sheet's hairline border (a palette is a focal surface).
+            props.size === "palette"
+              ? "top-[12vh] max-w-xl shadow-[0_12px_32px_-10px_rgb(0_0_0/0.18),0_32px_72px_-28px_rgb(0_0_0/0.25)] dark:shadow-none"
+              : "top-[14vh] max-w-lg shadow-xl",
+            "data-expanded:not-data-entered:opacity-0",
+            paletteMotion,
             props.class,
           )}
         >
           <KDialog.Title class="sr-only">{props.title ?? "Command palette"}</KDialog.Title>
-          <Command {...props.commandProps}>{props.children}</Command>
+          <Command size={props.size} {...props.commandProps}>
+            {props.children}
+          </Command>
         </KDialog.Content>
       </KDialog.Portal>
     </KDialog.Root>

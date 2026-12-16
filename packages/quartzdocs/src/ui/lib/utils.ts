@@ -24,3 +24,13 @@ export function cn(...inputs: ClassValue[]): string {
 
 /** DOM attributes for parts rendered by a Kobalte primitive, whose `id` must be a plain string. */
 export type KobalteAttrs<T> = Omit<T, "id" | "style"> & { id?: string; style?: string | import("@solidjs/web").JSX.CSSProperties };
+
+/**
+ * True while an IME (pinyin, zhuyin, kana, Hangul) is composing. Its Enter confirms a character and
+ * its Escape cancels the composition, so neither should submit, add or cancel anything, and its
+ * input is not yet the text the person means. Safari reports the confirming keydown with
+ * isComposing false but keyCode 229.
+ */
+export function composing(e: KeyboardEvent | InputEvent): boolean {
+  return e.isComposing || (e as KeyboardEvent).keyCode === 229;
+}

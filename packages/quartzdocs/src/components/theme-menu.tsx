@@ -11,6 +11,7 @@ import {
   PopoverTrigger,
 } from "../ui/components/popover.tsx";
 import { SegmentedControl } from "../ui/components/segmented-control.tsx";
+import { WithTooltip } from "../ui/components/tooltip.tsx";
 import { AppearanceIcon, MonitorIcon, MoonIcon, SunIcon } from "../ui/icons/index.tsx";
 import { iconLink } from "./theme-toggle.tsx";
 
@@ -43,7 +44,7 @@ export function ThemeMenu() {
           );
       }}
     >
-      <PopoverTrigger class={iconLink} aria-label={`Theme: ${ACCENT_LABELS[accent()]}`}>
+      <PopoverTrigger as={WithTooltip} tip="Theme" class={iconLink} aria-label={`Theme: ${ACCENT_LABELS[accent()]}`}>
         <AppearanceIcon class="size-4" />
       </PopoverTrigger>
       <PopoverContent class="w-[19rem] max-h-[calc(100svh-1rem)] gap-3 overflow-y-auto rounded-2xl p-3">
