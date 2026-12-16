@@ -53,7 +53,7 @@ function packageJson(o: ScaffoldOptions): string {
       "@solidjs/meta": "^2.0.0",
       "@solidjs/router": "2.0.1",
       "@solidjs/web": "^2.0.5",
-      quartzdocs: "^0.1.4",
+      quartzdocs: "^0.2.0",
       "solid-js": "^2.0.5",
     },
     devDependencies: {
