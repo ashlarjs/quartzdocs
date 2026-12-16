@@ -5,6 +5,7 @@
 import { useNavigate } from "@solidjs/router";
 import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
 import ENTRIES from "virtual:quartzdocs/search";
+import { useHref } from "../locale.ts";
 import type { SearchEntry as Entry } from "../types.ts";
 import {
   CommandDialog,
@@ -47,6 +48,7 @@ export default function SearchDialog(props: {
   onOpenChange: (open: boolean) => void;
 }) {
   const navigate = useNavigate();
+  const href = useHref();
   const [query, setQuery] = createSignal("");
   // Rendering every page in the opening frame blocks the thread for ~220ms and swallows the
   // animation. Open with the first rows, then fill in the rest once the panel has landed.
@@ -120,7 +122,7 @@ export default function SearchDialog(props: {
                     value={entry.href}
                     onSelect={() => {
                       props.onOpenChange(false);
-                      navigate(entry.href);
+                      navigate(href(entry.href));
                     }}
                   >
                     <span

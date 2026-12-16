@@ -1,12 +1,13 @@
 // Components every .mdx page renders with (wired by the quartzdocs() preset as
 // ashlar's `mdx.components`): heading anchors, code blocks with a copy button,
-// tables that scroll when narrow, and
+// tables that scroll when narrow, links that keep the page's locale, and
 // the components pages use without importing them: <Callout>, <Steps>/<Step>,
 // <PmCommand>, <Required>. After AshlarUI's docs site (components/astro/*.astro).
 
 import { slugify } from "ashlarjs/slug";
 import { Dynamic, type JSX } from "@solidjs/web";
 import type { ParentProps } from "solid-js";
+import { useHref } from "./locale.ts";
 import { CodeCopyButton, codeCopyButtonClass } from "./ui/components/code-block.tsx";
 import { CommandGroup } from "./ui/components/command-copy.tsx";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/components/tooltip.tsx";
@@ -165,7 +166,14 @@ export function Required() {
   );
 }
 
+/** A Markdown link; site paths keep the locale of the page it is on (/ja/docs/x links to /ja/…). */
+function Link(props: Props & { href?: string }) {
+  const href = useHref();
+  return <a {...props} href={props.href ? href(props.href) : undefined} />;
+}
+
 export const components = {
+  a: Link,
   h2: heading("h2"),
   h3: heading("h3"),
   h4: heading("h4"),

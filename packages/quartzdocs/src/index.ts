@@ -15,6 +15,7 @@ export { ThemeToggle, iconLink } from "./components/theme-toggle.tsx";
 export { ThemeScript } from "./components/theme-script.tsx";
 export { NavigationProgress } from "./components/navigation-progress.tsx";
 export { CopyPage } from "./components/copy-page.tsx";
+export { docsPath, DocsLabelsContext, useDocsLabels, useHref, type DocsLabels } from "./locale.ts";
 export { Mark, QUARTZ_MARK } from "./components/icons.tsx";
 export { Callout, PmCommand, Required, Step, Steps } from "./mdx.tsx";
 export {

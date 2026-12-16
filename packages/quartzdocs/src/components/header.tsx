@@ -3,6 +3,7 @@
 
 import { useLocation } from "@solidjs/router";
 import { For, onSettled, Show } from "solid-js";
+import { docsPath, useHref } from "../locale.ts";
 import { config } from "../site.ts";
 import { GithubStars } from "./github-stars.tsx";
 import { Mark } from "./icons.tsx";
@@ -28,8 +29,9 @@ export type SiteHeaderProps = {
 
 export function SiteHeader(props: SiteHeaderProps = {}) {
   const location = useLocation();
+  const href = useHref();
   const current = (href: string) => {
-    const path = location.pathname.replace(/(.)\/$/, "$1");
+    const path = docsPath(location.pathname).replace(/(.)\/$/, "$1");
     return href !== "/" && (path === href || path.startsWith(href + "/"));
   };
   let header: HTMLElement | undefined;
@@ -58,7 +60,7 @@ export function SiteHeader(props: SiteHeaderProps = {}) {
         ]}
       >
         <a
-          href="/"
+          href={href("/")}
           aria-label={`${config.title} home`}
           class="-ms-1 flex h-full shrink-0 items-center gap-2 rounded-lg ps-1 pe-1.5 text-[15px] font-semibold tracking-[-0.02em] outline-none transition-opacity duration-instant hover:opacity-70 focus-key:focus-underline"
         >
@@ -72,7 +74,7 @@ export function SiteHeader(props: SiteHeaderProps = {}) {
             <For each={config.links}>
               {(link) => (
                 <a
-                  href={link.href}
+                  href={href(link.href)}
                   aria-current={current(link.href) ? "page" : undefined}
                   class={headerNavLink}
                 >
@@ -97,7 +99,7 @@ export function SiteHeader(props: SiteHeaderProps = {}) {
           <Show when={config.cta}>
             {(cta) => (
               <a
-                href={cta().href}
+                href={href(cta().href)}
                 data-header-cta
                 class="flex h-8 items-center whitespace-nowrap rounded-full bg-foreground px-4 text-ui font-medium text-background outline-none transition-opacity duration-instant hover:opacity-90 focus-key:focus-underline max-md:hidden"
               >

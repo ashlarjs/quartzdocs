@@ -5,6 +5,7 @@
 import { useLocation } from "@solidjs/router";
 import type { JSX } from "@solidjs/web";
 import { createMemo, createSignal, For, Show } from "solid-js";
+import { docsPath, useDocsLabels, useHref } from "../locale.ts";
 import { sidebarGroups, type SidebarGroup } from "../site.ts";
 import type { GroupIcon } from "../types.ts";
 import {
@@ -26,9 +27,12 @@ function Group(props: {
   onNavigate?: () => void;
 }) {
   const Icon = GROUP_ICONS[props.group.icon as GroupIcon] ?? FolderIcon;
+  const href = useHref();
+  const labels = useDocsLabels();
+  const title = () => labels().group(props.group.title);
   const visible = createMemo(() => {
     const q = props.query.trim().toLowerCase();
-    if (!q || props.group.title.toLowerCase().includes(q)) return props.group.pages;
+    if (!q || title().toLowerCase().includes(q)) return props.group.pages;
     return props.group.pages.filter((p) => p.title.toLowerCase().includes(q));
   });
   const [open, setOpen] = createSignal(true);
@@ -41,7 +45,7 @@ function Group(props: {
           class="group/trigger flex w-full gap-2.5 px-2 font-semibold hover:bg-secondary focus-key:bg-focus-highlight data-expanded:bg-transparent data-expanded:hover:bg-secondary"
         >
           <Icon class="size-4 shrink-0 text-muted-foreground" />
-          <span class="truncate">{props.group.title}</span>
+          <span class="truncate">{title()}</span>
           <span class="rounded-full bg-secondary px-1.5 text-[11px] leading-4.5 font-medium tabular-nums text-muted-foreground">
             {props.group.pages.length}
           </span>
@@ -62,7 +66,7 @@ function Group(props: {
                       )}
                     />
                     <a
-                      href={page.url}
+                      href={href(page.url)}
                       aria-current={here() ? "page" : undefined}
                       onClick={() => props.onNavigate?.()}
                       class="flex h-8 items-center rounded-lg px-2 text-ui text-muted-foreground outline-none transition-colors duration-instant hover:text-foreground focus-key:text-foreground focus-key:focus-underline aria-[current=page]:font-medium aria-[current=page]:text-foreground"
@@ -84,7 +88,7 @@ function Group(props: {
 export function DocsNav(props: { onNavigate?: () => void; class?: string }) {
   const location = useLocation();
   const [query, setQuery] = createSignal("");
-  const current = () => normalize(location.pathname);
+  const current = () => normalize(docsPath(location.pathname));
   const empty = () =>
     !!query().trim() &&
     !GROUPS.some(

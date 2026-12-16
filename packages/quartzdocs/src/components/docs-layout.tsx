@@ -8,6 +8,7 @@ import { Meta, Title } from "@solidjs/meta";
 import { useLocation } from "@solidjs/router";
 import type { JSX } from "@solidjs/web";
 import { createMemo, Show, type ParentProps } from "solid-js";
+import { DocsLabelsContext, useDocsLabels, useHref, type DocsLabels } from "../locale.ts";
 import { config, neighbours, pageAt, pageMeta } from "../site.ts";
 import type { DocsPage, PageMeta } from "../types.ts";
 import { BreadcrumbTrail } from "../ui/components/breadcrumb.tsx";
@@ -32,24 +33,26 @@ const card =
   "group flex min-w-0 flex-1 flex-col gap-0.5 rounded-xl px-4 py-3 bg-shell outline-none hover:bg-fill-active focus-key:bg-focus-highlight";
 
 function Pager(props: { prev?: DocsPage; next?: DocsPage }) {
+  const href = useHref();
+  const labels = useDocsLabels();
   return (
     <Show when={props.prev || props.next}>
       <nav aria-label="Pagination" class="flex flex-col gap-3 pt-6 sm:flex-row">
         <Show when={props.prev} fallback={<span class="hidden flex-1 sm:block" />}>
           {(prev) => (
-            <a href={prev().url} data-focus="self" class={card}>
-              <span class="text-ui-sm text-muted-foreground">← Previous</span>
+            <a href={href(prev().url)} data-focus="self" class={card}>
+              <span class="text-ui-sm text-muted-foreground">← {labels().previous}</span>
               <span class="truncate text-ui-lg font-medium">{prev().title}</span>
-              <span class="text-ui-sm text-muted-foreground">{prev().group}</span>
+              <span class="text-ui-sm text-muted-foreground">{labels().group(prev().group)}</span>
             </a>
           )}
         </Show>
         <Show when={props.next} fallback={<span class="hidden flex-1 sm:block" />}>
           {(next) => (
-            <a href={next().url} data-focus="self" class={`${card} items-end text-end`}>
-              <span class="text-ui-sm text-muted-foreground">Next →</span>
+            <a href={href(next().url)} data-focus="self" class={`${card} items-end text-end`}>
+              <span class="text-ui-sm text-muted-foreground">{labels().next} →</span>
               <span class="truncate text-ui-lg font-medium">{next().title}</span>
-              <span class="text-ui-sm text-muted-foreground">{next().group}</span>
+              <span class="text-ui-sm text-muted-foreground">{labels().group(next().group)}</span>
             </a>
           )}
         </Show>
@@ -67,6 +70,11 @@ export type DocsShellProps = {
    * from `sidebarGroups()`; `GROUP_ICONS` has the group icons.
    */
   sidebar?: JSX.Element;
+  /**
+   * The words around the docs (outline title, pager, sidebar group names), for a site in
+   * several languages. Give the current locale's; anything left out stays English.
+   */
+  labels?: Partial<DocsLabels>;
 };
 
 /**
@@ -77,30 +85,43 @@ export type DocsShellProps = {
 export function DocsShell(props: ParentProps & DocsShellProps) {
   const centered = config.layout === "centered";
   return (
-    <div data-docs-layout={config.layout} class="min-h-svh bg-background">
-      <SiteHeader />
-      <div
-        class={
-          centered
-            ? "relative mx-auto flex min-h-[calc(100svh-3.5rem)] w-full max-w-(--docs-frame) lg:border-x lg:border-border"
-            : "flex"
-        }
-      >
-        <Show when={centered}>
-          <span aria-hidden="true" class={`${corner} -start-[4px]`} />
-          <span aria-hidden="true" class={`${corner} -end-[4px]`} />
-        </Show>
-        <Sidebar>{props.sidebar}</Sidebar>
-        <main data-docs-main class="min-w-0 flex-1 bg-background">
-          {props.children}
-        </main>
+    <DocsLabelsContext value={() => props.labels}>
+      <div data-docs-layout={config.layout} class="min-h-svh bg-background">
+        <SiteHeader />
+        <div
+          class={
+            centered
+              ? "relative mx-auto flex min-h-[calc(100svh-3.5rem)] w-full max-w-(--docs-frame) lg:border-x lg:border-border"
+              : "flex"
+          }
+        >
+          <Show when={centered}>
+            <span aria-hidden="true" class={`${corner} -start-[4px]`} />
+            <span aria-hidden="true" class={`${corner} -end-[4px]`} />
+          </Show>
+          <Sidebar>{props.sidebar}</Sidebar>
+          <main data-docs-main class="min-w-0 flex-1 bg-background">
+            {props.children}
+          </main>
+        </div>
       </div>
-    </div>
+    </DocsLabelsContext>
   );
 }
 
 export function DocsLayout(props: ParentProps & DocsShellProps) {
+  return (
+    <DocsShell sidebar={props.sidebar} labels={props.labels}>
+      <DocsArticle>{props.children}</DocsArticle>
+    </DocsShell>
+  );
+}
+
+/** The article frame: title, breadcrumbs, outline and pager around the page. */
+function DocsArticle(props: ParentProps) {
   const location = useLocation();
+  const href = useHref();
+  const labels = useDocsLabels();
   const page = createMemo(() => pageAt(location.pathname));
   const meta = createMemo(() => pageMeta(location.pathname));
   const nav = createMemo(() => neighbours(location.pathname));
@@ -109,13 +130,13 @@ export function DocsLayout(props: ParentProps & DocsShellProps) {
   // between pages of one group replaces only the title crumb (the trail keys
   // crumbs by object, and a new crumb plays its enter transition).
   const group = createMemo(() => page()?.group ?? "");
-  const groupCrumb = createMemo(() => ({ label: group() }));
+  const groupCrumb = createMemo(() => ({ label: labels().group(group()) }));
   const crumbs = createMemo(() => [groupCrumb(), { label: page()?.title ?? "" }]);
   const origin = () => config.siteUrl ?? "";
   const fullTitle = () => (page()?.title ? `${page()!.title} · ${config.title}` : config.title);
 
   return (
-    <DocsShell sidebar={props.sidebar}>
+    <>
       <Title>{fullTitle()}</Title>
       <Show when={meta().description || config.description}>
         {(d) => <Meta name="description" content={d()} />}
@@ -123,7 +144,7 @@ export function DocsLayout(props: ParentProps & DocsShellProps) {
       <Show when={items().length > 1}>
         <FloatingOutline
           items={items()}
-          title="On this page"
+          title={labels().onThisPage}
           offset={6}
           class="z-20 max-md:hidden xl:hidden"
         />
@@ -142,21 +163,28 @@ export function DocsLayout(props: ParentProps & DocsShellProps) {
                     items={crumbs()}
                   />
                   <div class="flex shrink-0 items-center gap-1 max-sm:hidden">
-                    <CopyPage markdownUrl={`${p().url}.md`} pageUrl={`${origin()}${p().url}`} />
+                    <CopyPage
+                      markdownUrl={`${p().url}.md`}
+                      pageUrl={`${origin()}${href(p().url)}`}
+                    />
                     <a
-                      href={nav().prev?.url ?? "#"}
+                      href={nav().prev ? href(nav().prev!.url) : "#"}
                       aria-disabled={nav().prev ? undefined : "true"}
                       aria-label={
-                        nav().prev ? `Previous: ${nav().prev!.title}` : "No previous page"
+                        nav().prev
+                          ? `${labels().previous}: ${nav().prev!.title}`
+                          : labels().previous
                       }
                       class={arrow}
                     >
                       <ArrowLeftIcon class="size-4" />
                     </a>
                     <a
-                      href={nav().next?.url ?? "#"}
+                      href={nav().next ? href(nav().next!.url) : "#"}
                       aria-disabled={nav().next ? undefined : "true"}
-                      aria-label={nav().next ? `Next: ${nav().next!.title}` : "No next page"}
+                      aria-label={
+                        nav().next ? `${labels().next}: ${nav().next!.title}` : labels().next
+                      }
                       class={arrow}
                     >
                       <ArrowRightIcon class="size-4" />
@@ -176,11 +204,11 @@ export function DocsLayout(props: ParentProps & DocsShellProps) {
         <aside class="hidden xl:block">
           <div class="sticky top-20">
             <Show when={items().length > 1}>
-              <Outline items={items()} title="On this page" class="text-ui" />
+              <Outline items={items()} title={labels().onThisPage} class="text-ui" />
             </Show>
           </div>
         </aside>
       </div>
-    </DocsShell>
+    </>
   );
 }

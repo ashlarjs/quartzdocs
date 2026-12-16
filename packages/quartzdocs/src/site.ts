@@ -5,14 +5,15 @@
 
 import meta from "virtual:quartzdocs/meta";
 import site from "virtual:quartzdocs/site";
+import { docsPath } from "./locale.ts";
 import type { DocsPage, PageMeta } from "./types.ts";
 
 export { site };
 export const config = site.config;
 export const pages = site.pages;
 
-/** "/docs/x/" and "/docs/x" are the same page. */
-const normalize = (pathname: string) => pathname.replace(/(.)\/+$/, "$1");
+/** "/docs/x/", "/docs/x" and, with i18n, "/ja/docs/x" are the same page. */
+const normalize = (pathname: string) => docsPath(pathname).replace(/(.)\/+$/, "$1");
 
 export function pageAt(pathname: string): DocsPage | undefined {
   const path = normalize(pathname);
