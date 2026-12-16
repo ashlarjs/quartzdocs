@@ -1,12 +1,11 @@
-import type { PaletteId } from "./types.ts";
-import { applyPalette as setPalette } from "./ui/components/palette-picker.tsx";
+import type { AccentId } from "./types.ts";
 
-// Light, dark or the system's choice, kept in localStorage. From AshlarUI's docs
-// site (apps/docs/lib/theme.ts), without the accent picker.
+// Light, dark or the system's choice, and the accent, kept in localStorage. From AshlarUI's docs
+// site (apps/docs/lib/theme.ts), without its custom colour.
 
 export const THEME_KEY = "theme";
 export type ThemeMode = "light" | "dark" | "system";
-/** Same-tab broadcast when the theme or palette changes (AshlarUI's pickers listen too). */
+/** Same-tab broadcast when the theme or accent changes (AshlarUI's pickers listen too). */
 export const THEME_CHANGE_EVENT = "ashlar-theme-change";
 
 /** Runs before paint (inlined in <head>), so the page never flashes the wrong theme. */
@@ -62,16 +61,22 @@ export function storedTheme(): ThemeMode {
   return "system";
 }
 
-// ---- palettes: AshlarUI's (ui/components/palette-picker.tsx), switched with a crossfade ----
+// ---- accent: AshlarUI's presets (ui/components/accent-picker.tsx), data-accent on <html> ----
 
-export { paletteScript, readPalette as currentPalette } from "./ui/components/palette-picker.tsx";
+export const ACCENT_KEY = "accent";
+export const ACCENTS: readonly AccentId[] = [
+  "neutral",
+  "blue",
+  "green",
+  "orange",
+  "rose",
+  "violet",
+];
 
-/** Switch the whole site to a palette ("original": the default theme) and keep the pick, crossfading like the theme. */
-export function applyPalette(id: PaletteId) {
-  const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
-  if (!doc.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches)
-    return setPalette(id);
-  doc.documentElement.dataset.vt = "theme";
-  const t = doc.startViewTransition(() => setPalette(id)) as { finished: Promise<void> };
-  void t.finished.finally(() => delete doc.documentElement.dataset.vt);
+/**
+ * Runs before paint (inlined in <head>): the reader's accent, else the site's. Neutral has no
+ * attribute.
+ */
+export function accentScript(fallback: AccentId = "neutral") {
+  return `(function(){try{var a=localStorage.getItem("${ACCENT_KEY}");if(${JSON.stringify(ACCENTS)}.indexOf(a)<0)a=${JSON.stringify(fallback)};if(a!=="neutral")document.documentElement.dataset.accent=a;}catch(_){}})()`;
 }

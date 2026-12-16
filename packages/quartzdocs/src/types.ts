@@ -29,29 +29,8 @@ export type GroupIcon =
 
 export type GroupConfig = { title: string; icon?: GroupIcon };
 
-/** AshlarUI's palettes: whole-theme presets grown from four stops (@ashlar-ui/tokens). */
-export type PaletteId =
-  | "original"
-  | "wonder-horizon"
-  | "keynote-solar"
-  | "velvet-eclipse"
-  | "aurora-slate"
-  | "opera-rose"
-  | "kyoto-dusk"
-  | "glacier-violet"
-  | "copper-mirage"
-  | "emerald-nocturne"
-  | "titanium-mist";
-
-export type Palette = {
-  id: PaletteId;
-  /** Two words; the second is set in italic in galleries. */
-  name: string;
-  collection: string;
-  line: string;
-  /** Light to dark. */
-  stops: [string, string, string, string];
-};
+/** AshlarUI's accent presets (@ashlar-ui/tokens theme-accents.css). */
+export type AccentId = "neutral" | "blue" | "green" | "orange" | "rose" | "violet";
 
 export type QuartzdocsConfig = {
   /** Site name, in the header and page titles. */
@@ -82,10 +61,10 @@ export type QuartzdocsConfig = {
   /** Group of top-level pages without a `group`. Default "Getting started". */
   defaultGroup?: string;
   /**
-   * The site's palette: one of AshlarUI's whole-theme presets. Readers can pick another
-   * (applyPalette); their pick is kept. Default: "original", the neutral theme.
+   * The site's accent: one of AshlarUI's presets. Readers can pick another in the theme menu;
+   * their pick is kept. Default "neutral".
    */
-  palette?: PaletteId;
+  accent?: AccentId;
   /**
    * How the docs sit on wide screens. "full": the sidebar at the left edge, the page filling
    * the rest, its outline at the right edge. "centered": header, sidebar, page and outline in
@@ -112,9 +91,9 @@ export type HeaderSlots = {
 
 export type ResolvedConfig = Omit<
   Required<QuartzdocsConfig>,
-  "logo" | "siteUrl" | "github" | "cta" | "docs" | "groups" | "description" | "palette"
+  "logo" | "siteUrl" | "github" | "cta" | "docs" | "groups" | "description" | "accent"
 > & {
-  palette: PaletteId;
+  accent: AccentId;
   description: string;
   logo: string | null;
   siteUrl: string | null;

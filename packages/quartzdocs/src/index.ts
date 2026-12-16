@@ -35,8 +35,8 @@ export {
   sidebarGroups,
   type SidebarGroup,
 } from "./site.ts";
-export { palettes } from "./palettes.ts";
-export { applyPalette, applyTheme, currentPalette, storedTheme, type ThemeMode } from "./theme.ts";
+export { ACCENTS, applyTheme, storedTheme, type ThemeMode } from "./theme.ts";
+export { ACCENT_LABELS, useAccent } from "./ui/components/accent-picker.tsx";
 export type {
   DocsPage,
   GroupConfig,
@@ -44,8 +44,7 @@ export type {
   HeaderSlots,
   NavLink,
   PageMeta,
-  Palette,
-  PaletteId,
+  AccentId,
   DocsLayoutMode,
   QuartzdocsConfig,
   SearchEntry,

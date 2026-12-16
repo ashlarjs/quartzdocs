@@ -4,7 +4,7 @@ Documentation sites on [AshlarJS](https://js.ashlarui.com) and Solid 2, styled w
 
 - File-based MDX docs with sidebar navigation, table of contents, and instant search
 - Built-in LLM/AI support: `/llms.txt`, `/llms-full.txt`, per-page `.md` twins, and **Copy page** (Markdown, ChatGPT, Claude)
-- Light/dark theme switcher, palette presets, and code highlighting via Shiki
+- Light/dark theme switcher, accent presets, and code highlighting via Shiki
 
 ## Install
 

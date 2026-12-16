@@ -4,6 +4,7 @@
   "commit": "e1310c2",
   "date": "2026-12-15",
   "files": [
+    "components/accent-picker.tsx",
     "components/badge.tsx",
     "components/breadcrumb.tsx",
     "components/button.tsx",
@@ -20,7 +21,6 @@
     "components/locale-provider.tsx",
     "components/menu.tsx",
     "components/outline.tsx",
-    "components/palette-picker.tsx",
     "components/popover.tsx",
     "components/scroll-area.tsx",
     "components/search-button.tsx",

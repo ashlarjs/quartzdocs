@@ -18,9 +18,9 @@ the docs folder.
 | `NavigationProgress` | Floating `Blocks` loading badge while client navigations are pending (top-end on desktop, bottom-end on mobile) |
 | `CopyPage`           | Copy Markdown button and AI assistant menu beside page titles                                                   |
 | `Search`             | The search button and its ⌘K dialog                                                                             |
-| `ThemeMenu`          | The header's theme menu: AshlarUI palettes and light, dark or system                                            |
+| `ThemeMenu`          | The header's theme menu: AshlarUI accents and light, dark or system                                             |
 | `ThemeToggle`        | The light and dark switch                                                                                       |
-| `ThemeScript`        | The pre-paint theme and palette script, for the document's head                                                 |
+| `ThemeScript`        | The pre-paint theme and accent script, for the document's head                                                  |
 | `Mark`               | Renders the site's configured `logo` SVG (or `QUARTZ_MARK`)                                                     |
 
 ```tsx
@@ -55,9 +55,9 @@ export default function Docs(props: ParentProps) {
 }
 ```
 
-## Theme and palette helpers
+## Theme and accent helpers
 
-`palettes` lists all built-in AshlarUI palettes. `storedTheme()`, `applyTheme(mode)`, `currentPalette()` and `applyPalette(id)` read and persist the reader's choice alongside `<ThemeScript />`.
+`ACCENTS` lists AshlarUI's accent presets and `ACCENT_LABELS` their names. `storedTheme()` and `applyTheme(mode)` read and persist light, dark or system; `useAccent()` returns the accent and a setter that persists it. Both work alongside `<ThemeScript />`.
 
 ## The site index
 

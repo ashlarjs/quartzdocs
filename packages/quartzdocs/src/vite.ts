@@ -47,7 +47,7 @@ function resolveConfig(options: QuartzdocsOptions): ResolvedConfig {
     docs: { dir: options.docs?.dir ?? "src/routes/docs", base },
     groups: (options.groups ?? []).map((g) => (typeof g === "string" ? { title: g } : g)),
     defaultGroup: options.defaultGroup ?? "Getting started",
-    palette: options.palette ?? "original",
+    accent: options.accent ?? "neutral",
     layout: options.layout ?? "full",
   };
 }
