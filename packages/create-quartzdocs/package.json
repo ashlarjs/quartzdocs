@@ -18,10 +18,10 @@
   ],
   "type": "module",
   "publishConfig": {
-    "access": "public",
     "bin": {
       "create-quartzdocs": "./dist/index.js"
-    }
+    },
+    "access": "public"
   },
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
@@ -33,7 +33,8 @@
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vite-plus": "^1.10.0"
   },
   "engines": {
     "node": ">=22.18"

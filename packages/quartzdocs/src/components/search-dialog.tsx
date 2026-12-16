@@ -99,14 +99,20 @@ export default function SearchDialog(props: {
         loop: true,
       }}
     >
-      <CommandInput placeholder="Search pages and sections…" class="text-[20px] placeholder:text-muted-foreground/60" />
+      <CommandInput
+        placeholder="Search pages and sections…"
+        class="text-[20px] placeholder:text-muted-foreground/60"
+      />
       <CommandList class="frame-p-2 max-h-none min-h-0 flex-1 pt-16 pb-6 scroll-pt-16 [mask-image:linear-gradient(to_bottom,transparent,rgb(0_0_0/0.35)_2.75rem,black_4.5rem,black_calc(100%-2.5rem),transparent)]">
         <CommandEmpty>No results for “{query()}”</CommandEmpty>
         {/* Keyed by group name, and rows by entry: a keystroke adds and drops rows instead of
             rebuilding every group, which made typing cost ~50–100ms a key in dev. */}
         <For each={groups()} keyed={(g) => g[0]}>
           {(group) => (
-            <CommandGroup heading={group()[0]} class="[&>[data-slot=command-group-heading]]:px-3 [&>[data-slot=command-group-heading]]:pt-3 [&>[data-slot=command-group-heading]]:pb-1.5 [&>[data-slot=command-group-heading]]:font-medium">
+            <CommandGroup
+              heading={group()[0]}
+              class="[&>[data-slot=command-group-heading]]:px-3 [&>[data-slot=command-group-heading]]:pt-3 [&>[data-slot=command-group-heading]]:pb-1.5 [&>[data-slot=command-group-heading]]:font-medium"
+            >
               <For each={group()[1]}>
                 {(entry) => (
                   <CommandItem
@@ -121,7 +127,11 @@ export default function SearchDialog(props: {
                       aria-hidden="true"
                       class="grid size-7 shrink-0 place-items-center rounded-lg bg-foreground/[0.07] text-muted-foreground"
                     >
-                      {entry.kind === "heading" ? <span class="text-ui-sm font-medium">#</span> : <FileTextIcon class="size-3.5" />}
+                      {entry.kind === "heading" ? (
+                        <span class="text-ui-sm font-medium">#</span>
+                      ) : (
+                        <FileTextIcon class="size-3.5" />
+                      )}
                     </span>
                     <span class="truncate font-medium">{entry.title}</span>
                     <Show when={entry.parent}>

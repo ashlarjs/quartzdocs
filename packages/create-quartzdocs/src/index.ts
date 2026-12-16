@@ -107,13 +107,19 @@ Options:
   if (shouldInstall) {
     const s = p.spinner();
     s.start(`Installing dependencies with ${pm}...`);
-    const r = spawnSync(pm, ["install"], { cwd: dir, stdio: "ignore", shell: process.platform === "win32" });
+    const r = spawnSync(pm, ["install"], {
+      cwd: dir,
+      stdio: "ignore",
+      shell: process.platform === "win32",
+    });
     if (r.status === 0) s.stop("Dependencies installed");
     else s.stop(`Install exited with code ${r.status}; run \`${pm} install\` manually.`);
   }
 
   const runCmd = pm === "npm" ? "npm run" : pm;
-  p.outro(`Next steps:\n  cd ${targetDir}\n  ${shouldInstall ? "" : `${pm} install\n  `}${runCmd} dev`);
+  p.outro(
+    `Next steps:\n  cd ${targetDir}\n  ${shouldInstall ? "" : `${pm} install\n  `}${runCmd} dev`,
+  );
 }
 
 main().catch((err) => {

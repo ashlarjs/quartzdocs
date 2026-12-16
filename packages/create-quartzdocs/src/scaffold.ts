@@ -62,9 +62,7 @@ function packageJson(o: ScaffoldOptions): string {
       "filesystem-routing": "0.5.0",
       typescript: "^7.0.2",
       "vite-plus": "^1.10.0",
-      ...(o.deploy === "cloudflare"
-        ? { "@cloudflare/vite-plugin": "^2.0.3", cf: "1.0.0" }
-        : {}),
+      ...(o.deploy === "cloudflare" ? { "@cloudflare/vite-plugin": "^2.0.3", cf: "1.0.0" } : {}),
     },
   };
   if (o.pm !== "pnpm") {
