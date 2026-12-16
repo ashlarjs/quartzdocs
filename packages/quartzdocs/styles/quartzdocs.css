@@ -52,12 +52,6 @@
   box-shadow: inset 0 0 0 1px var(--focus-border);
 }
 
-/* A slightly warm dark canvas, with a visible step to the shell surface. */
-:root.dark {
-  --background: #0e0e0d;
-  --shell: #131312;
-}
-
 /* A scrolling <pre> ignores its end padding, so the code carries it: long lines stop
    short of the copy button instead of running under it. */
 pre > code {
