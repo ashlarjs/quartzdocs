@@ -88,20 +88,25 @@ check(
   "theme menu switches the mode",
   (await page.evaluate(() => document.documentElement.classList.contains("dark"))) !== dark,
 );
-await page.click("[data-slot=popover-content] [data-palette='aurora-slate']");
+// The site's accent is green; the reader picks blue.
+check(
+  "the site's accent applies before any pick",
+  (await page.evaluate(() => document.documentElement.dataset.accent)) === "green",
+);
+await page.click("[data-slot=popover-content] [data-slot=accent-picker] [data-accent='blue']");
 await page.waitForTimeout(600);
 check(
-  "theme menu switches the palette",
-  (await page.evaluate(() => document.documentElement.dataset.palette)) === "aurora-slate",
+  "theme menu switches the accent",
+  (await page.evaluate(() => document.documentElement.dataset.accent)) === "blue",
 );
 await page.keyboard.press("Escape");
 await page.reload({ waitUntil: "networkidle" });
 check(
-  "mode and palette survive a reload",
+  "mode and accent survive a reload",
   await page.evaluate(
     (dark) =>
       document.documentElement.classList.contains("dark") !== dark &&
-      document.documentElement.dataset.palette === "aurora-slate",
+      document.documentElement.dataset.accent === "blue",
     dark,
   ),
 );
