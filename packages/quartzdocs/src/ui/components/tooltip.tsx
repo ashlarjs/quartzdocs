@@ -1,6 +1,6 @@
 import { Tooltip as KTooltip } from "@kobalte/core/tooltip";
 import { dynamic, type JSX } from "@solidjs/web";
-import { Show, createContext, omit, untrack, useContext, type Component } from "solid-js";
+import { Show, createContext, createEffect, omit, untrack, useContext, type Component } from "solid-js";
 import { Kbd, type KbdProps } from "./kbd";
 import { createOverlayState } from "../lib/presence";
 import { tooltipMotion } from "../lib/motion";
@@ -41,6 +41,14 @@ export function Tooltip(props: TooltipProps) {
     return (align === "center" ? side : `${side}-${align}`) as "top";
   };
   const state = createOverlayState(props);
+  // `disabled` only stops the next open; a tooltip already showing (hovered just before a click that
+  // opens a menu, say) would stay on top of what opened. Close it too.
+  createEffect(
+    () => !!props.disabled && state.open(),
+    (close) => {
+      if (close) state.setOpen(false);
+    },
+  );
   return (
     <KTooltip
       open={state.open()}

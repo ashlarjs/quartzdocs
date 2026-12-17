@@ -126,11 +126,15 @@
   --color-focus-highlight: var(--focus-highlight);
 
   /* Inter for interface text (system UI faces, with CJK, behind it), Geist Mono for code, Newsreader for reading (with Noto Serif SC); mono and serif fall back to system faces when the font files are not installed. */
+  /* --sans-font and --sans-font-features swap the UI face at runtime (this block is inlined), as --heading-font does for titles. */
   --font-sans:
-    "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "PingFang TC", "PingFang SC",
-    "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Microsoft JhengHei", "Microsoft YaHei", "Meiryo", sans-serif,
-    "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
-  --font-sans--font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    var(
+      --sans-font,
+      "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "PingFang TC", "PingFang SC",
+      "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Microsoft JhengHei", "Microsoft YaHei", "Meiryo", sans-serif,
+      "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"
+    );
+  --font-sans--font-feature-settings: var(--sans-font-features, "cv02", "cv03", "cv04", "cv11");
   --font-mono:
     "Geist Mono Variable", "Geist Mono", ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas,
     "Liberation Mono", "PingFang SC", "Microsoft YaHei", monospace;
@@ -188,6 +192,14 @@
   --shadow-well: var(--skeuo-well);
   --shadow-surface: var(--skeuo-surface);
   --shadow-chip: var(--skeuo-chip);
+}
+
+/*
+ * Floating panels (menus, list popups, Popover, the Command palette) share one radius, 2xl by default. Not inlined:
+ * utilities read var(--radius-overlay), so a theme (or the docs' customizer) can change it live.
+ */
+@theme {
+  --radius-overlay: min(calc(var(--radius) * 1.8), var(--radius-max));
 }
 
 /* Desktop type scale (text-ui is the default UI size, 13px) and the weight scale. */
@@ -389,7 +401,7 @@
   --destructive-foreground: oklch(14.5% 0 0);
   --destructive-subtle: oklch(65.51% 0.2212 23.35 / 0.16);
   --destructive-border: oklch(65.51% 0.2212 23.35 / 0.4);
-  --destructive-text: oklch(73.5% 0.1878 22.22);
+  --destructive-text: oklch(77% 0.165 22.22);
   --success: oklch(69.6% 0.1518 162.48);
   --success-hover: oklch(73.1% 0.1518 162.48);
   --success-foreground: oklch(14.5% 0 0);
@@ -913,6 +925,19 @@
   background-color: var(--popover);
   color: var(--popover-foreground);
   box-shadow: var(--shadow-lg);
+}
+
+/*
+ * Floating panels anchored to a trigger: Menu, Context Menu, Select, the pickers, Popover, Hover
+ * Card and the Command palette. Solid by default. A theme frosts them all at once with
+ * --overlay-alpha (how much of the popover colour is kept) and --overlay-backdrop (a
+ * backdrop-filter such as blur(20px) saturate(1.6)). Pair with frame-overlay for the shared radius.
+ */
+@utility surface-overlay {
+  background-color: color-mix(in oklab, var(--popover) var(--overlay-alpha, 100%), transparent);
+  -webkit-backdrop-filter: var(--overlay-backdrop, none);
+  backdrop-filter: var(--overlay-backdrop, none);
+  color: var(--popover-foreground);
 }
 
 @utility surface-kbd {

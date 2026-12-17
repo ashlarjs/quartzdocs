@@ -53,7 +53,7 @@ export const MenuTrigger = KMenu.Trigger;
 
 /** Shared by Menu and ContextMenu popups. */
 const menuSurface =
-  "relative isolate z-50 max-h-(--kb-popper-content-available-height) min-w-52 origin-(--kb-menu-content-transform-origin) overflow-y-auto overscroll-contain frame-lg frame-p-1.5 border border-border bg-popover text-popover-foreground shadow-surface outline-none";
+  "relative isolate z-50 max-h-(--kb-popper-content-available-height) min-w-52 origin-(--kb-menu-content-transform-origin) overflow-y-auto overscroll-contain frame-overlay frame-p-1.5 border border-border surface-overlay shadow-surface outline-none";
 export const menuPopupClass = menuSurface + " " + popupMotion;
 
 const itemClass =
@@ -64,7 +64,12 @@ export function MenuGlide() {
   return <PopupGlide highlight />;
 }
 
-export function MenuContent(props: KobalteAttrs<JSX.HTMLAttributes<HTMLDivElement>>) {
+export type MenuContentProps = KobalteAttrs<JSX.HTMLAttributes<HTMLDivElement>> & {
+  /** Runs as focus returns to the trigger on close; `preventDefault()` keeps focus where an action put it. */
+  onCloseAutoFocus?: (event: Event) => void;
+};
+
+export function MenuContent(props: MenuContentProps) {
   const rest = omit(props, "class", "children");
   return (
     <KMenu.Portal>
@@ -197,14 +202,15 @@ export function MenuLabel(props: KobalteAttrs<JSX.HTMLAttributes<HTMLDivElement>
   );
 }
 
+/** Inset to the labels, so groups read as one surface rather than stacked panels. */
 export function MenuSeparator(props: { class?: string }) {
-  return <KMenu.Separator data-slot="menu-separator" class={cn("-mx-1.5 my-1.5 h-px border-0 bg-border", props.class)} />;
+  return <KMenu.Separator data-slot="menu-separator" class={cn("mx-2.5 my-1.5 h-px border-0 bg-border", props.class)} />;
 }
 
 export function MenuShortcut(props: JSX.HTMLAttributes<HTMLSpanElement>) {
   const rest = omit(props, "class");
   // Key glyphs keep their order in right-to-left text.
-  return <span data-slot="menu-shortcut" dir="ltr" class={cn("ms-auto ps-4 font-sans text-ui-xs tracking-widest text-muted-foreground/72", props.class)} {...rest} />;
+  return <span data-slot="menu-shortcut" dir="ltr" class={cn("ms-auto ps-4 font-sans text-ui-xs tracking-wide text-muted-foreground/72", props.class)} {...rest} />;
 }
 
 export const MenuSub = (props: { children: JSX.Element; open?: boolean; defaultOpen?: boolean; onOpenChange?: (open: boolean) => void }) => (
@@ -327,3 +333,25 @@ function MenuItemText(props: { label: string; description?: string }) {
     </Show>
   );
 }
+
+/*
+ * The same parts under the names shadcn/ui and Radix use, so `DropdownMenu` is found by anyone
+ * looking for it. They are the Menu parts, not a second implementation.
+ */
+export {
+  Menu as DropdownMenu,
+  MenuTrigger as DropdownMenuTrigger,
+  MenuContent as DropdownMenuContent,
+  MenuItem as DropdownMenuItem,
+  MenuLinkItem as DropdownMenuLinkItem,
+  MenuCheckboxItem as DropdownMenuCheckboxItem,
+  MenuRadioGroup as DropdownMenuRadioGroup,
+  MenuRadioItem as DropdownMenuRadioItem,
+  MenuGroup as DropdownMenuGroup,
+  MenuLabel as DropdownMenuLabel,
+  MenuSeparator as DropdownMenuSeparator,
+  MenuShortcut as DropdownMenuShortcut,
+  MenuSub as DropdownMenuSub,
+  MenuSubTrigger as DropdownMenuSubTrigger,
+  MenuSubContent as DropdownMenuSubContent,
+};

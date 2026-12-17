@@ -18,7 +18,7 @@ export const NavMenuGroup = KMenu.Group;
 export const NavMenuRadioGroup = KMenu.RadioGroup;
 
 export const navMenuContentClass =
-  "relative isolate z-50 max-h-(--kb-popper-content-available-height) min-w-44 origin-(--kb-menu-content-transform-origin) overflow-y-auto overscroll-contain frame-lg frame-p-1 bg-popover text-popover-foreground shadow-surface outline-none " + popupMotion;
+  "relative isolate z-50 max-h-(--kb-popper-content-available-height) min-w-44 origin-(--kb-menu-content-transform-origin) overflow-y-auto overscroll-contain frame-overlay frame-p-1.5 surface-overlay shadow-surface outline-none " + popupMotion;
 
 export const navMenuItemClass =
   "relative flex min-h-6.5 w-full cursor-default items-center gap-2 rounded-inner px-2 py-px text-ui text-foreground no-underline outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-64 [&_svg]:size-3.5 [&_svg]:shrink-0 [&_svg]:text-muted-foreground data-highlighted:[&_svg]:text-foreground";

@@ -170,10 +170,10 @@ export function Command(props: CommandProps) {
         }}
         data-size={props.size ?? "default"}
         class={cn(
-          "flex w-full flex-col overflow-hidden frame-xl bg-popover text-popover-foreground",
-          // The palette's field floats over the list (absolute), so the sheet needs a fixed height.
-          "border border-border",
-          ctx.palette() && "relative h-[min(24rem,70vh)]",
+          "flex w-full flex-col overflow-hidden border border-border",
+          // The palette floats, so it takes the shared overlay surface; its field floats over the
+          // list (absolute), so the sheet needs a fixed height. Inline, it is a plain panel.
+          ctx.palette() ? "relative h-[min(24rem,70vh)] frame-overlay surface-overlay" : "frame-xl bg-popover text-popover-foreground",
           props.class,
         )}
         {...rest}
@@ -465,12 +465,12 @@ export function CommandDialog(props: CommandDialogProps) {
             returnTo.focus({ preventScroll: true });
           }}
           class={cn(
-            "fixed left-1/2 z-50 w-[calc(100%-2rem)] -translate-x-1/2 overflow-hidden rounded-xl outline-none",
+            "fixed left-1/2 z-50 w-[calc(100%-2rem)] -translate-x-1/2 overflow-hidden outline-none",
             // Undimmed, so light mode lifts the sheet with a soft shadow; dark stays flat, set apart by tone
             // and the sheet's hairline border (a palette is a focal surface).
             props.size === "palette"
-              ? "top-[12vh] max-w-xl shadow-[0_12px_32px_-10px_rgb(0_0_0/0.18),0_32px_72px_-28px_rgb(0_0_0/0.25)] dark:shadow-none"
-              : "top-[14vh] max-w-lg shadow-xl",
+              ? "top-[12vh] max-w-xl rounded-overlay shadow-[0_12px_32px_-10px_rgb(0_0_0/0.18),0_32px_72px_-28px_rgb(0_0_0/0.25)] dark:shadow-none"
+              : "top-[14vh] max-w-lg rounded-xl shadow-xl",
             "data-expanded:not-data-entered:opacity-0",
             paletteMotion,
             props.class,
