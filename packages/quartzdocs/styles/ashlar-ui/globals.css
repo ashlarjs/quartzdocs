@@ -120,6 +120,10 @@
   /* App chrome: the window band/sidebar tone and the hairline of the inset content panel. */
   --color-shell: var(--shell);
   --color-shell-border: var(--shell-border);
+  /* The surface ladder: canvas (the page), surface (raised panels), well (areas set into a surface). */
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-well: var(--well);
   /* gen-theme:inline:end */
   /* Keyboard focus (see "Keyboard focus" below): border-focus, bg-focus-highlight. */
   --color-focus: var(--focus-border);
@@ -221,6 +225,18 @@
   --font-weight-bold: 700;
 }
 
+/*
+ * Layout spacing by relationship, on the 4px grid (gap-related, p-group, mt-section, py-page…).
+ * Proximity: space inside a group is always smaller than space between groups, and a nested
+ * container's padding never exceeds its parent's. Controls keep their own 2px steps inside.
+ */
+@theme {
+  --spacing-related: 0.5rem;
+  --spacing-group: 1rem;
+  --spacing-section: 2rem;
+  --spacing-page: 3rem;
+}
+
 /* gen-theme:tokens:start (tooling/scripts/gen-theme.mjs; do not edit) */
 :root {
   --radius: 0.625rem;
@@ -310,6 +326,15 @@
   /* Shell band (sidebar chrome, rail, tile wells) and its hairline border. */
   --shell: oklch(97.6% 0 0);
   --shell-border: oklch(10% 0 0 / 0.035);
+  /*
+   * The surface ladder, all solid so a level looks the same on any parent: canvas is the page,
+   * surface the panels raised off it, well the areas set into a surface (columns, stat tiles,
+   * tracks, trays; pair with shadow-well). Inside a well, raise again with surface.
+   * Translucent fills (fill-hover/-active/-strong) are for states, never to paint a region.
+   */
+  --canvas: oklch(98.3% 0 0);
+  --surface: var(--card);
+  --well: oklch(96% 0 0);
   /* Tags and highlights: per colour, text, a highlight background and a pill fill; text is ≥ 4.5:1 on all three. They never follow the accent. */
   --tag-default-text: oklch(10% 0 0);
   --tag-default-bg: transparent;
@@ -358,11 +383,11 @@
 
 .dark {
   /* Surfaces: pure white light canvas and deep achromatic dark canvas, elevated container (card) and modal (popover), opaque. */
-  --background: oklch(14.5% 0 0);
-  --card: oklch(22.5% 0 0);
-  /* Floating surfaces (menus, popovers, dialogs, drawers, the command palette): #121212, a step above
-     the page and below cards, so overlays read as one dark layer held apart by their hairline edge. */
-  --popover: oklch(18.22% 0 0);
+  --background: oklch(20.5% 0 0); /* #171717 */
+  --card: oklch(26.5% 0 0);
+  /* Floating surfaces (menus, popovers, dialogs, drawers, bars pinned to the screen): level with
+     cards and well above the page, so a borderless bar still reads in the dark by tone alone. */
+  --popover: oklch(26.5% 0 0);
   /* Sunken wells, and the inverted standout surface (neutral callouts, toasts). */
   --surface-sunken: oklch(0% 0 0 / 0.36);
   --surface-standout: oklch(98.5% 0 0);
@@ -436,12 +461,16 @@
   --chart-7: oklch(70.5% 0.1936 47.6);
   --chart-8: oklch(70.8% 0 0);
   /* Code well; scrollbar thumb at rest and hovered. */
-  --code: oklch(18.5% 0 0);
+  --code: oklch(23.5% 0 0);
   --scrollbar: oklch(98.5% 0 0 / 0.16);
   --scrollbar-hover: oklch(98.5% 0 0 / 0.28);
   /* Shell band (sidebar chrome, rail, tile wells) and its hairline border. */
-  --shell: oklch(18% 0 0);
+  --shell: oklch(23.5% 0 0);
   --shell-border: oklch(98.5% 0 0 / 0.04);
+  --canvas: var(--background);
+  --surface: var(--card);
+  /* Below the page and below card and popover (both 26.5%), so a well reads as set in on any of them. */
+  --well: oklch(18% 0 0);
   /* Tags and highlights: per colour, text, a highlight background and a pill fill; text is ≥ 4.5:1 on all three. They never follow the accent. */
   --tag-default-text: oklch(98.5% 0 0);
   --tag-default-bg: transparent;
@@ -483,7 +512,8 @@
   --skeuo-raised-hover: none;
   --skeuo-pressed: none;
   --skeuo-primary: none;
-  --skeuo-well: none;
+  --skeuo-well: inset 0 0 0 1px oklch(98.5% 0 0 / 0.05);
+  /* Flat in dark: no drop shadow or lit edge. The lighter fill alone lifts the surface off the page. */
   --skeuo-surface: none;
   --skeuo-chip: none;
 }
@@ -636,7 +666,7 @@
     --radius: 1rem;
     --radius-max: 2.2rem;
   }
-  :is([class*="rounded"], [class*="frame-"], .shell-inset, .shell-cap):not(.rounded-full):not(.rounded-l-full):not(.rounded-r-full):not(.rounded-none),
+  :is([class*="rounded"], [class*="frame-"], .shell-inset, .shell-cap, .surface-card, .surface-panel, .surface-popover):not(.rounded-full):not(.rounded-l-full):not(.rounded-r-full):not(.rounded-none),
   :is([class*="before:rounded"], [class*="before:frame-"]):not([class*="before:rounded-full"]):not([class*="before:rounded-none"])::before,
   :is([class*="after:rounded"], [class*="after:frame-"]):not([class*="after:rounded-full"]):not([class*="after:rounded-none"])::after {
     corner-shape: squircle;
@@ -904,20 +934,23 @@
 }
 
 @utility surface-tray {
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-subtle);
   --frame-b: 1px;
-  background-color: color-mix(in oklab, var(--secondary) 65%, transparent);
+  background-color: color-mix(in oklab, var(--secondary) 75%, transparent);
   color: var(--foreground);
   &:where(.dark, .dark *) {
-    background-color: color-mix(in oklab, var(--card) 55%, var(--background));
+    background-color: var(--card);
   }
 }
 
 @utility surface-panel {
   border-radius: var(--frame-inner-1, var(--radius-xl));
-  border: 1px solid var(--border);
+  border: 0;
   background-color: var(--card);
   color: var(--card-foreground);
+  &:where(.dark, .dark *) {
+    background-color: color-mix(in oklab, var(--background) 80%, var(--card));
+  }
 }
 
 @utility surface-popover {
