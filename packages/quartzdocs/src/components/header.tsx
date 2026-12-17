@@ -9,7 +9,7 @@ import { GithubStars } from "./github-stars.tsx";
 import { Mark } from "./icons.tsx";
 import { MobileNav } from "./mobile-nav.tsx";
 import { Search } from "./search.tsx";
-import { HeaderActions, HeaderEnd, HeaderNav } from "virtual:quartzdocs/header";
+import { HeaderActions, HeaderEnd, HeaderNav, ThemeMenu as SiteThemeMenu } from "virtual:quartzdocs/header";
 import { ThemeMenu } from "./theme-menu.tsx";
 
 export const headerLink =
@@ -90,7 +90,7 @@ export function SiteHeader(props: SiteHeaderProps = {}) {
             {(href) => <GithubStars href={href()} class="ms-1 me-0.5 max-lg:hidden" />}
           </Show>
           {HeaderActions && <HeaderActions />}
-          <ThemeMenu />
+          {SiteThemeMenu ? <SiteThemeMenu /> : <ThemeMenu />}
           <MobileNav />
           {HeaderEnd && <HeaderEnd linkClass={headerLink} />}
           <Show when={config.cta}>

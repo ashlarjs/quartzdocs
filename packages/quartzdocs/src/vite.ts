@@ -24,7 +24,8 @@ export type QuartzdocsOptions = QuartzdocsConfig & {
   /**
    * A module that adds to the header, relative to the Vite root. It may export
    * `HeaderNav` (replaces the section links), `HeaderActions` (before the theme
-   * menu) and `HeaderEnd` (after the mobile menu, before `cta`). See `HeaderSlots`.
+   * menu), `ThemeMenu` (replaces the theme menu) and `HeaderEnd` (after the mobile
+   * menu, before `cta`). See `HeaderSlots`.
    */
   header?: string;
 };
@@ -123,7 +124,7 @@ function sitePlugin(config: ResolvedConfig, header?: string): Plugin {
   };
 
   const headerModule = () => {
-    const slots = ["HeaderNav", "HeaderActions", "HeaderEnd"];
+    const slots = ["HeaderNav", "HeaderActions", "ThemeMenu", "HeaderEnd"];
     if (!header) return slots.map((s) => `export const ${s} = undefined;`).join("\n");
     const file = JSON.stringify(path.resolve(root, header));
     return `import * as m from ${file};\n${slots.map((s) => `export const ${s} = m.${s};`).join("\n")}`;

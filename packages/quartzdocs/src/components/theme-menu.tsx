@@ -18,6 +18,8 @@ import { iconLink } from "./theme-toggle.tsx";
 export function ThemeMenu() {
   const [accent] = useAccent();
   const [mode, setMode] = createSignal<ThemeMode>("system");
+  // The trigger's tooltip would sit on top of the open panel.
+  const [open, setOpen] = createSignal(false);
   onSettled(() => {
     const sync = () => setMode(storedTheme());
     sync();
@@ -29,10 +31,11 @@ export function ThemeMenu() {
     <Popover
       align="end"
       sideOffset={10}
-      onOpenChange={(open) => {
+      onOpenChange={(next) => {
+        setOpen(next);
         // The popover focuses its first control; start on the accent in use instead, so arrow
         // keys move from there.
-        if (open)
+        if (next)
           requestAnimationFrame(() =>
             requestAnimationFrame(() =>
               document
@@ -44,7 +47,7 @@ export function ThemeMenu() {
           );
       }}
     >
-      <PopoverTrigger as={WithTooltip} tip="Theme" class={iconLink} aria-label={`Theme: ${ACCENT_LABELS[accent()]}`}>
+      <PopoverTrigger as={WithTooltip} tip="Theme" tipDisabled={open()} class={iconLink} aria-label={`Theme: ${ACCENT_LABELS[accent()]}`}>
         <AppearanceIcon class="size-4" />
       </PopoverTrigger>
       <PopoverContent class="w-[19rem] max-h-[calc(100svh-1rem)] gap-3 overflow-y-auto rounded-2xl p-3">

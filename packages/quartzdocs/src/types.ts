@@ -85,6 +85,8 @@ export type HeaderSlots = {
   }) => import("@solidjs/web").JSX.Element;
   /** Before the theme menu: a language menu, say. */
   HeaderActions?: () => import("@solidjs/web").JSX.Element;
+  /** Replaces the theme menu (accent and mode): a fuller customizer, say. */
+  ThemeMenu?: () => import("@solidjs/web").JSX.Element;
   /** After the mobile menu, before `cta`: an account link, say. */
   HeaderEnd?: (props: { linkClass: string }) => import("@solidjs/web").JSX.Element;
 };

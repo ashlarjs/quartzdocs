@@ -18,5 +18,6 @@ declare module "virtual:quartzdocs/header" {
   type Slots = import("./types.ts").HeaderSlots;
   export const HeaderNav: Slots["HeaderNav"];
   export const HeaderActions: Slots["HeaderActions"];
+  export const ThemeMenu: Slots["ThemeMenu"];
   export const HeaderEnd: Slots["HeaderEnd"];
 }
