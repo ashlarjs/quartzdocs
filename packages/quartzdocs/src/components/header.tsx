@@ -9,7 +9,12 @@ import { GithubStars } from "./github-stars.tsx";
 import { Mark } from "./icons.tsx";
 import { MobileNav } from "./mobile-nav.tsx";
 import { Search } from "./search.tsx";
-import { HeaderActions, HeaderEnd, HeaderNav, ThemeMenu as SiteThemeMenu } from "virtual:quartzdocs/header";
+import {
+  HeaderActions,
+  HeaderEnd,
+  HeaderNav,
+  ThemeMenu as SiteThemeMenu,
+} from "virtual:quartzdocs/header";
 import { ThemeMenu } from "./theme-menu.tsx";
 
 export const headerLink =

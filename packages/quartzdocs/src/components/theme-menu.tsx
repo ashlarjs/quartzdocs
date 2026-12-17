@@ -47,7 +47,13 @@ export function ThemeMenu() {
           );
       }}
     >
-      <PopoverTrigger as={WithTooltip} tip="Theme" tipDisabled={open()} class={iconLink} aria-label={`Theme: ${ACCENT_LABELS[accent()]}`}>
+      <PopoverTrigger
+        as={WithTooltip}
+        tip="Theme"
+        tipDisabled={open()}
+        class={iconLink}
+        aria-label={`Theme: ${ACCENT_LABELS[accent()]}`}
+      >
         <AppearanceIcon class="size-4" />
       </PopoverTrigger>
       <PopoverContent class="w-[19rem] max-h-[calc(100svh-1rem)] gap-3 overflow-y-auto rounded-2xl p-3">
