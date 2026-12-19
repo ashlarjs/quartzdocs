@@ -5,7 +5,8 @@ import { cva } from "class-variance-authority";
 import { ChevronRightIcon, MoreHorizontalIcon } from "../icons";
 import { cn } from "../lib/utils";
 import { NavMenu, NavMenuContent, NavMenuItem, NavMenuTrigger } from "../lib/nav-menu";
-import { useLocale } from "./locale-provider";
+import { useLabels } from "./locale-provider";
+import { WithTooltip } from "./tooltip";
 
 /*
  * The trail from the top of a hierarchy to the page you are on. Compose the parts yourself, or
@@ -19,9 +20,9 @@ export type BreadcrumbSize = "sm" | "default" | "lg";
 const BreadcrumbSizeContext = createContext<() => BreadcrumbSize>(() => "default");
 
 export function Breadcrumb(props: JSX.HTMLAttributes<HTMLElement>) {
-  const locale = useLocale();
+  const labels = useLabels("breadcrumb");
   const rest = omit(props, "aria-label");
-  return <nav data-slot="breadcrumb" aria-label={props["aria-label"] ?? locale.labels.breadcrumb} {...rest} />;
+  return <nav data-slot="breadcrumb" aria-label={props["aria-label"] ?? labels().breadcrumb} {...rest} />;
 }
 
 // Crumb heights step with Button: sm 24px, default 28px (the toolbar size), lg 32px.
@@ -151,7 +152,7 @@ export type BreadcrumbEllipsisProps = Omit<JSX.HTMLAttributes<HTMLSpanElement>, 
 };
 
 export function BreadcrumbEllipsis(props: BreadcrumbEllipsisProps) {
-  const locale = useLocale();
+  const labels = useLabels("breadcrumb");
   const size = useContext(BreadcrumbSizeContext);
   const rest = omit(props, "class", "items", "label");
   const box = () =>
@@ -171,8 +172,10 @@ export function BreadcrumbEllipsis(props: BreadcrumbEllipsisProps) {
     >
       <NavMenu placement="bottom-start" gutter={4}>
         <NavMenuTrigger
+          as={WithTooltip}
+          tip={props.label ?? labels().showHiddenBreadcrumbs}
           data-slot="breadcrumb-ellipsis"
-          aria-label={props.label ?? locale.labels.showHiddenBreadcrumbs}
+          aria-label={props.label ?? labels().showHiddenBreadcrumbs}
           class={cn(
             box(),
             "cursor-pointer transition-[background-color,color,box-shadow] duration-instant outline-none hover:bg-muted hover:text-foreground focus-key:focus-border data-expanded:bg-secondary data-expanded:text-foreground",

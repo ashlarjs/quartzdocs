@@ -92,18 +92,23 @@ export function ScrollArea(props: ScrollAreaProps) {
   const [hovering, setHovering] = createSignal(false);
   const [scrolling, setScrolling] = createSignal(false);
   let scrollTimer: number | undefined;
+  let scrollRaf: number | undefined;
+  let isRtl = false;
+  let cornerY = "";
+  let cornerX = "";
 
   function measure() {
     if (!viewport) return;
     const v = viewport;
-    const rtl = getComputedStyle(v).direction === "rtl";
-    const left = rtl ? -v.scrollLeft : v.scrollLeft;
+    const left = isRtl ? -v.scrollLeft : v.scrollLeft;
     const maxY = v.scrollHeight - v.clientHeight;
     const maxX = v.scrollWidth - v.clientWidth;
-    root.style.setProperty("--scroll-area-overflow-y-start", `${Math.max(0, v.scrollTop)}px`);
-    root.style.setProperty("--scroll-area-overflow-y-end", `${Math.max(0, maxY - v.scrollTop)}px`);
-    root.style.setProperty("--scroll-area-overflow-x-start", `${Math.max(0, left)}px`);
-    root.style.setProperty("--scroll-area-overflow-x-end", `${Math.max(0, maxX - left)}px`);
+    if (props.fade) {
+      v.style.setProperty("--scroll-area-overflow-y-start", `${Math.max(0, v.scrollTop)}px`);
+      v.style.setProperty("--scroll-area-overflow-y-end", `${Math.max(0, maxY - v.scrollTop)}px`);
+      v.style.setProperty("--scroll-area-overflow-x-start", `${Math.max(0, left)}px`);
+      v.style.setProperty("--scroll-area-overflow-x-end", `${Math.max(0, maxX - left)}px`);
+    }
     const axis = (track: HTMLDivElement | undefined, client: number, total: number, pos: number, max: number): Metrics => {
       if (!track || max <= 1) return NONE;
       const len = track.clientHeight || track.clientWidth;
@@ -115,18 +120,26 @@ export function ScrollArea(props: ScrollAreaProps) {
     setY(orientation() !== "horizontal" ? axis(tracks.y, v.clientHeight, v.scrollHeight, v.scrollTop, maxY) : NONE);
     setX(orientation() !== "vertical" ? axis(tracks.x, v.clientWidth, v.scrollWidth, left, maxX) : NONE);
     if (orientation() === "both") {
-      root.style.setProperty("--scroll-area-corner-y", maxX > 1 ? "8px" : "0px");
-      root.style.setProperty("--scroll-area-corner-x", maxY > 1 ? "8px" : "0px");
+      const nextY = maxX > 1 ? "8px" : "0px";
+      const nextX = maxY > 1 ? "8px" : "0px";
+      if (nextY !== cornerY) {
+        cornerY = nextY;
+        root.style.setProperty("--scroll-area-corner-y", nextY);
+      }
+      if (nextX !== cornerX) {
+        cornerX = nextX;
+        root.style.setProperty("--scroll-area-corner-x", nextX);
+      }
     }
   }
 
   function insets() {
     const cs = getComputedStyle(root);
     const cap = Math.min(root.offsetWidth, root.offsetHeight) / 2;
-    const rtl = cs.direction === "rtl";
+    isRtl = cs.direction === "rtl";
     const radius = (corner: string) => Math.min(parseFloat(cs.getPropertyValue(`border-${corner}-radius`)) || 0, cap);
     const [tl, tr, bl, br] = [radius("top-left"), radius("top-right"), radius("bottom-left"), radius("bottom-right")];
-    const [topEnd, bottomEnd, bottomStart] = rtl ? [tl, bl, br] : [tr, br, bl];
+    const [topEnd, bottomEnd, bottomStart] = isRtl ? [tl, bl, br] : [tr, br, bl];
     const set = (name: string, value: string) => root.style.getPropertyValue(name) !== value && root.style.setProperty(name, value);
     set("--scroll-area-end-top", `${cornerClearance(topEnd, inset())}px`);
     set("--scroll-area-end-bottom", `${cornerClearance(bottomEnd, inset())}px`);
@@ -155,12 +168,18 @@ export function ScrollArea(props: ScrollAreaProps) {
       ro.disconnect();
       mo.disconnect();
       window.clearTimeout(scrollTimer);
+      if (scrollRaf !== undefined) window.cancelAnimationFrame(scrollRaf);
     };
   });
 
   function onScroll(e: Event) {
-    measure();
-    setScrolling(true);
+    if (scrollRaf === undefined) {
+      scrollRaf = window.requestAnimationFrame(() => {
+        scrollRaf = undefined;
+        measure();
+      });
+    }
+    if (!scrolling()) setScrolling(true);
     window.clearTimeout(scrollTimer);
     scrollTimer = window.setTimeout(() => setScrolling(false), 700);
     props.onScroll?.(e);

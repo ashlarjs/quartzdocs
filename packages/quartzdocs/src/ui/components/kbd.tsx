@@ -2,6 +2,7 @@ import type { JSX } from "@solidjs/web";
 import { For, Show, createMemo, createSignal, omit, onSettled } from "solid-js";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../lib/utils";
+import { useLabels, type UiMessages } from "./locale-provider";
 
 export const kbdVariants = cva(
   "inline-flex shrink-0 items-center justify-center gap-0.5 surface-kbd font-mono font-medium select-none [&_svg]:pointer-events-none [&_svg]:shrink-0",
@@ -32,27 +33,28 @@ export type KbdProps = JSX.HTMLAttributes<HTMLElement> &
     platform?: KbdPlatform;
   };
 
-type Named = { mac: string; other: string; spoken: [mac: string, other: string] };
+type SpokenKey = keyof UiMessages["kbd"];
+type Named = { mac: string; other: string; spoken: [mac: SpokenKey, other: SpokenKey] };
 const NAMED: Record<string, Named> = {
-  mod: { mac: "⌘", other: "Ctrl", spoken: ["Command", "Control"] },
-  cmd: { mac: "⌘", other: "⌘", spoken: ["Command", "Command"] },
-  ctrl: { mac: "⌃", other: "Ctrl", spoken: ["Control", "Control"] },
-  alt: { mac: "⌥", other: "Alt", spoken: ["Option", "Alt"] },
-  shift: { mac: "⇧", other: "Shift", spoken: ["Shift", "Shift"] },
-  enter: { mac: "↵", other: "Enter", spoken: ["Return", "Enter"] },
-  esc: { mac: "Esc", other: "Esc", spoken: ["Escape", "Escape"] },
-  tab: { mac: "Tab", other: "Tab", spoken: ["Tab", "Tab"] },
-  space: { mac: "Space", other: "Space", spoken: ["Space", "Space"] },
-  backspace: { mac: "⌫", other: "Backspace", spoken: ["Delete", "Backspace"] },
-  delete: { mac: "⌦", other: "Del", spoken: ["Forward delete", "Delete"] },
-  up: { mac: "↑", other: "↑", spoken: ["Up arrow", "Up arrow"] },
-  down: { mac: "↓", other: "↓", spoken: ["Down arrow", "Down arrow"] },
-  left: { mac: "←", other: "←", spoken: ["Left arrow", "Left arrow"] },
-  right: { mac: "→", other: "→", spoken: ["Right arrow", "Right arrow"] },
-  pageup: { mac: "PgUp", other: "PgUp", spoken: ["Page up", "Page up"] },
-  pagedown: { mac: "PgDn", other: "PgDn", spoken: ["Page down", "Page down"] },
-  home: { mac: "Home", other: "Home", spoken: ["Home", "Home"] },
-  end: { mac: "End", other: "End", spoken: ["End", "End"] },
+  mod: { mac: "⌘", other: "Ctrl", spoken: ["command", "control"] },
+  cmd: { mac: "⌘", other: "⌘", spoken: ["command", "command"] },
+  ctrl: { mac: "⌃", other: "Ctrl", spoken: ["control", "control"] },
+  alt: { mac: "⌥", other: "Alt", spoken: ["option", "alt"] },
+  shift: { mac: "⇧", other: "Shift", spoken: ["shift", "shift"] },
+  enter: { mac: "↵", other: "Enter", spoken: ["return", "enter"] },
+  esc: { mac: "Esc", other: "Esc", spoken: ["escape", "escape"] },
+  tab: { mac: "Tab", other: "Tab", spoken: ["tab", "tab"] },
+  space: { mac: "Space", other: "Space", spoken: ["space", "space"] },
+  backspace: { mac: "⌫", other: "Backspace", spoken: ["delete", "backspace"] },
+  delete: { mac: "⌦", other: "Del", spoken: ["forwardDelete", "delete"] },
+  up: { mac: "↑", other: "↑", spoken: ["upArrow", "upArrow"] },
+  down: { mac: "↓", other: "↓", spoken: ["downArrow", "downArrow"] },
+  left: { mac: "←", other: "←", spoken: ["leftArrow", "leftArrow"] },
+  right: { mac: "→", other: "→", spoken: ["rightArrow", "rightArrow"] },
+  pageup: { mac: "PgUp", other: "PgUp", spoken: ["pageUp", "pageUp"] },
+  pagedown: { mac: "PgDn", other: "PgDn", spoken: ["pageDown", "pageDown"] },
+  home: { mac: "Home", other: "Home", spoken: ["home", "home"] },
+  end: { mac: "End", other: "End", spoken: ["end", "end"] },
 };
 /** Other spellings people use for the same key. */
 const ALIAS: Record<string, string> = {
@@ -73,29 +75,30 @@ const ALIAS: Record<string, string> = {
   pgdn: "pagedown",
 };
 /** Spoken names for punctuation a screen reader might skip. */
-const SPOKEN: Record<string, string> = {
-  ".": "Period",
-  ",": "Comma",
-  "/": "Slash",
-  "\\": "Backslash",
-  "?": "Question mark",
-  "[": "Left bracket",
-  "]": "Right bracket",
-  "-": "Minus",
-  "+": "Plus",
-  "=": "Equals",
-  ";": "Semicolon",
-  "'": "Quote",
-  "`": "Backtick",
+const SPOKEN: Record<string, SpokenKey> = {
+  ".": "period",
+  ",": "comma",
+  "/": "slash",
+  "\\": "backslash",
+  "?": "questionMark",
+  "[": "leftBracket",
+  "]": "rightBracket",
+  "-": "minus",
+  "+": "plus",
+  "=": "equals",
+  ";": "semicolon",
+  "'": "quote",
+  "`": "backtick",
 };
 
-function describe(raw: string, os: KbdPlatform) {
+function describe(raw: string, os: KbdPlatform, words: UiMessages["kbd"]) {
   const key = raw.trim();
   const named = NAMED[ALIAS[key.toLowerCase()] ?? key.toLowerCase()];
-  if (named) return { label: os === "mac" ? named.mac : named.other, spoken: named.spoken[os === "mac" ? 0 : 1] };
+  if (named) return { label: os === "mac" ? named.mac : named.other, spoken: words[named.spoken[os === "mac" ? 0 : 1]] };
   // A single letter reads as a capital, like on the key itself.
   const label = key.length === 1 ? key.toUpperCase() : key;
-  return { label, spoken: SPOKEN[key] ?? label };
+  const spoken = SPOKEN[key];
+  return { label, spoken: spoken ? words[spoken] : label };
 }
 
 const isMac = () => {
@@ -106,13 +109,14 @@ const isMac = () => {
 /** One key or a combo. Inside a tooltip or a primary button it picks up a muted fill instead of a chip. */
 export function Kbd(props: KbdProps) {
   const rest = omit(props, "class", "size", "keys", "platform", "children");
+  const words = useLabels("kbd");
   // "other" on the server and while hydrating, then the real platform, so the markup always matches.
   const [detected, setDetected] = createSignal<KbdPlatform>("other");
   onSettled(() => void (props.keys != null && props.platform === undefined && isMac() && setDetected("mac")));
   const parts = createMemo(() => {
     const list = props.keys == null ? [] : typeof props.keys === "string" ? [props.keys] : [...props.keys];
     const os = props.platform ?? detected();
-    return list.filter((k) => typeof k === "string" && k.trim() !== "").map((k) => describe(k, os));
+    return list.filter((k) => typeof k === "string" && k.trim() !== "").map((k) => describe(k, os, words()));
   });
   return (
     <kbd data-slot="kbd" data-size={props.size ?? "default"} dir="ltr" class={cn(kbdVariants({ size: props.size }), props.class)} {...rest}>

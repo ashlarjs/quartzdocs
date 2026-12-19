@@ -3,6 +3,7 @@ import { dynamic } from "@solidjs/web";
 import { Show, omit } from "solid-js";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../lib/utils";
+import { useFormatLocale } from "./locale-provider";
 
 export const badgeVariants = cva(
   "group/badge inline-flex w-fit max-w-full shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-control-sm font-medium whitespace-nowrap tabular-nums icon-bold transition-[box-shadow,background-color] [&>svg]:pointer-events-none [&>svg]:size-3.5",
@@ -48,10 +49,10 @@ export type BadgeProps = JSX.HTMLAttributes<HTMLElement> &
   };
 
 /** 7 · 1,234 · 99+: whole numbers, never below zero, in the reader's own digits. */
-function formatCount(count: number, max: number) {
+function formatCount(count: number, max: number, locale: string) {
   const n = Math.max(0, Math.floor(count));
   const top = Math.max(0, Math.floor(Number.isFinite(max) ? max : 99));
-  const format = (v: number) => new Intl.NumberFormat().format(v);
+  const format = (v: number) => new Intl.NumberFormat(locale).format(v);
   return n > top ? `${format(top)}+` : format(n);
 }
 
@@ -60,6 +61,7 @@ function formatCount(count: number, max: number) {
  * dense rows, `dot` / `live` for state, `count` for a round number pill.
  */
 export function Badge(props: BadgeProps) {
+  const locale = useFormatLocale();
   const rest = omit(props, "class", "variant", "size", "as", "dot", "live", "count", "max", "children");
   const Tag = dynamic(() => props.as ?? "span");
   const isCount = () => typeof props.count === "number" && Number.isFinite(props.count);
@@ -79,7 +81,7 @@ export function Badge(props: BadgeProps) {
         </span>
       </Show>
       <Show when={isCount()} fallback={props.children}>
-        {formatCount(props.count!, props.max ?? 99)}
+        {formatCount(props.count!, props.max ?? 99, locale())}
       </Show>
     </Tag>
   );

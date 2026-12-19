@@ -55,6 +55,43 @@ export default function Docs(props: ParentProps) {
 }
 ```
 
+## Languages
+
+With `ashlar({ i18n })`, `/ja/docs/x` shows the page at `/docs/x`, and links stay in the page's
+locale. Two kinds of words around the page can follow it:
+
+- **Quartzdocs' own words** (outline title, pager, sidebar group names): pass the current
+  locale's as `labels`. Anything left out stays English.
+- **The AshlarUI components inside** (breadcrumb, outline, search, drawer): pass their words as
+  `messages`. `uiJa`, `uiZhHant` and `uiZhHans` are full translations. The components format dates
+  and numbers in the URL's locale, or in `locale` if you set it.
+
+```tsx
+// src/routes/docs.tsx
+import { useLocale } from "ashlarjs/i18n";
+import { DocsLayout, uiJa, uiZhHant, type DocsLabels, type UiMessagesInput } from "quartzdocs";
+import type { ParentProps } from "solid-js";
+
+const LABELS: Record<string, Partial<DocsLabels>> = {
+  ja: { onThisPage: "目次", previous: "前へ", next: "次へ" },
+  "zh-hant": { onThisPage: "本頁內容", previous: "上一頁", next: "下一頁" },
+};
+const MESSAGES: Record<string, UiMessagesInput> = { ja: uiJa, "zh-hant": uiZhHant };
+
+export default function Docs(props: ParentProps) {
+  const locale = useLocale();
+  return (
+    <DocsLayout labels={LABELS[locale()]} messages={MESSAGES[locale()]}>
+      {props.children}
+    </DocsLayout>
+  );
+}
+```
+
+Both are built on [`@solid-primitives/i18n`](https://primitives.solidjs.community/package/i18n),
+like AshlarJS's `defineMessages()` for your own words. `LocaleProvider`, `useI18n()`,
+`useLabels()` and `useFormatLocale()` are exported too, for components of your own.
+
 ## Theme and accent helpers
 
 `ACCENTS` lists AshlarUI's accent presets and `ACCENT_LABELS` their names. `storedTheme()` and `applyTheme(mode)` read and persist light, dark or system; `useAccent()` returns the accent and a setter that persists it. Both work alongside `<ThemeScript />`.

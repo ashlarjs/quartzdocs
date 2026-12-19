@@ -2,6 +2,7 @@ import type { JSX } from "@solidjs/web";
 import { omit } from "solid-js";
 import { cva, type VariantProps } from "class-variance-authority";
 import { useControlSize } from "../core/control-size";
+import { WithTooltip, useInTooltip, type TooltipProps } from "./tooltip";
 import { cn } from "../lib/utils";
 
 // Native desktop density: 32px default, 13px label, flat fills, and hover changes only the fill.
@@ -46,20 +47,38 @@ export type ButtonProps = JSX.ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: ButtonVariant;
   /** Falls back to the nearest ControlSizeContext, then `default`. */
   size?: ButtonSize;
+  /**
+   * Shown on hover and keyboard focus. An icon-size button shows its `aria-label` by default, since
+   * the glyph alone may not say what it does; pass `false` for glyphs the context already explains
+   * (a close ×, a stepper's + and −).
+   */
+  tooltip?: JSX.Element | false;
+  tooltipSide?: TooltipProps["side"];
 };
+
+const isIconSize = (size: ButtonSize) => size.startsWith("icon");
 
 export function Button(props: ButtonProps) {
   const size = useControlSize<ButtonSize>(() => props.size);
   const variant = () => props.variant ?? "default";
-  const rest = omit(props, "class", "variant", "size");
+  const rest = omit(props, "class", "variant", "size", "tooltip", "tooltipSide");
+  // Already a Tooltip's trigger (`<TooltipTrigger as={Button}>`): that tooltip is the one.
+  const nested = useInTooltip();
+  const tip = () => {
+    if (props.tooltip === false || nested) return undefined;
+    return props.tooltip ?? (isIconSize(size()) ? props["aria-label"] : undefined);
+  };
+  const cls = () => cn(buttonVariants({ variant: variant(), size: size() }), props.class);
   return (
-    <button
+    <WithTooltip
+      tip={tip()}
+      tipSide={props.tooltipSide}
       type="button"
       data-slot="button"
       data-variant={variant()}
       data-size={size()}
       {...rest}
-      class={cn(buttonVariants({ variant: variant(), size: size() }), props.class)}
+      class={cls()}
     />
   );
 }

@@ -7,6 +7,7 @@ import { cn } from "../lib/utils";
 import { animate } from "motion";
 import { DURATION, EASE_OUT, FADE_REDUCED, SPRING_TABS, reducedMotion } from "../lib/motion";
 import { CodeCopyButton, codeCopyButtonClass, codePanelClass, codeTabClass, codeTrayClass, ghostOf } from "./code-block";
+import { useLabels } from "./locale-provider";
 
 /*
  * One shell command with a copy button; `CommandGroup` puts variants of it (npm, pnpm, yarn) on pill
@@ -26,7 +27,7 @@ const copyButton = codeCopyButtonClass;
 export const commandCopyVariants = cva("flex h-11 w-full min-w-0 items-center gap-2 rounded-full ps-4.5 pe-1.5 text-ui text-foreground", {
   variants: {
     variant: {
-      default: "bg-secondary/70 dark:bg-card",
+      default: "bg-well dark:bg-card",
       floating: "bg-card/80 shadow-xl backdrop-blur-xl",
       /** Inside your own frame: the row is just the command line. */
       plain: "bg-transparent",
@@ -137,6 +138,7 @@ export type CommandCopyProps = Omit<JSX.HTMLAttributes<HTMLDivElement>, "childre
   };
 
 export function CommandCopy(props: CommandCopyProps) {
+  const labels = useLabels("commandCopy");
   const rest = omit(props, "command", "prompt", "label", "onCopy", "variant", "class");
   return (
     <div
@@ -146,7 +148,7 @@ export function CommandCopy(props: CommandCopyProps) {
       {...rest}
     >
       <Command command={props.command} prompt={props.prompt} />
-      <CodeCopyButton value={() => props.command} label={props.label ?? "Copy command"} onCopy={props.onCopy} class={copyButton} />
+      <CodeCopyButton value={() => props.command} label={props.label ?? labels().copyCommand} onCopy={props.onCopy} class={copyButton} />
     </div>
   );
 }
@@ -181,6 +183,7 @@ function readStored(key: string, values: readonly string[]) {
 
 /** Pill tabs and a round copy button on a tray, the command in one inset panel under them. */
 export function CommandGroup(props: CommandGroupProps) {
+  const labels = useLabels("commandCopy");
   const rest = omit(props, "items", "value", "defaultValue", "onValueChange", "storageKey", "prompt", "label", "class");
   const values = createMemo(() => props.items.map((i) => i.value));
   const [internal, setInternal] = createSignal(props.defaultValue);
@@ -250,7 +253,7 @@ export function CommandGroup(props: CommandGroupProps) {
       >
         <Tabs value={current()} onChange={select} class="flex flex-col gap-1.5">
           <div data-slot="command-group-header" class="flex items-center justify-between gap-2">
-            <TabsList variant="ghost" size="sm" aria-label={props.label ?? "Package manager"} class="min-w-0 shrink">
+            <TabsList variant="ghost" size="sm" aria-label={props.label ?? labels().packageManager} class="min-w-0 shrink">
               <For each={props.items}>
                 {(item) => (
                   <TabsTab value={item.value} data-value={item.value} class={codeTabClass}>
@@ -291,6 +294,7 @@ export type PromptCopyProps = Omit<JSX.HTMLAttributes<HTMLDivElement>, "children
 
 /** Multi-line text to copy, such as a prompt for an agent: a title bar with the copy button, the text under it. */
 export function PromptCopy(props: PromptCopyProps) {
+  const labels = useLabels("commandCopy");
   const rest = omit(props, "text", "title", "label", "onCopy", "class");
   return (
     <div
@@ -302,7 +306,7 @@ export function PromptCopy(props: PromptCopyProps) {
         <span data-slot="prompt-copy-title" class="min-w-0 truncate text-ui-sm font-medium text-muted-foreground">
           {props.title}
         </span>
-        <CodeCopyButton value={() => props.text} label={props.label ?? "Copy prompt"} onCopy={props.onCopy} class={copyButton} />
+        <CodeCopyButton value={() => props.text} label={props.label ?? labels().copyPrompt} onCopy={props.onCopy} class={copyButton} />
       </div>
       <div
         data-slot="prompt-copy-text"

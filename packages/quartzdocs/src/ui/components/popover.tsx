@@ -3,9 +3,11 @@ import type { JSX } from "@solidjs/web";
 import { omit } from "solid-js";
 import { XIcon } from "../icons";
 import { createOverlayState } from "../lib/presence";
+import { HoverOpenContext, createHoverOpen, useHoverPopup, withHoverTrigger, type HoverOpenProps } from "../lib/hover-open";
 import { PopupGlide } from "../lib/glide";
 import { popupMotion } from "../lib/motion";
 import { cn, type KobalteAttrs } from "../lib/utils";
+import { useLabels } from "./locale-provider";
 
 type Side = "top" | "bottom" | "left" | "right";
 type Align = "start" | "center" | "end";
@@ -25,7 +27,7 @@ export type PopoverProps = {
   alignOffset?: number;
   /** Trap focus and block the page while open. Default false. */
   modal?: boolean;
-};
+} & HoverOpenProps;
 
 /** Root. Placement lives here because the primitive positions from the root. */
 export function Popover(props: PopoverProps) {
@@ -35,25 +37,28 @@ export function Popover(props: PopoverProps) {
     return (align === "center" ? side : `${side}-${align}`) as "bottom";
   };
   const state = createOverlayState(props);
+  const hover = createHoverOpen(props, state.open, state.setOpen);
   return (
-    <KPopover
-      open={state.open()}
-      onOpenChange={state.setOpen}
-      forceMount={state.forceMount()}
-      placement={placement()}
-      gutter={props.sideOffset ?? 8}
-      shift={props.alignOffset ?? 0}
-      overflowPadding={8}
-      modal={props.modal ?? false}
-      // Close parts take their name from their text, not a generic "Dismiss".
-      translations={{ dismiss: "" }}
-    >
-      {props.children}
-    </KPopover>
+    <HoverOpenContext value={hover}>
+      <KPopover
+        open={state.open()}
+        onOpenChange={hover.setOpen}
+        forceMount={state.forceMount()}
+        placement={placement()}
+        gutter={props.sideOffset ?? 8}
+        shift={props.alignOffset ?? 0}
+        overflowPadding={8}
+        modal={props.modal ?? false}
+        // Close parts take their name from their text, not a generic "Dismiss".
+        translations={{ dismiss: "" }}
+      >
+        {props.children}
+      </KPopover>
+    </HoverOpenContext>
   );
 }
 
-export const PopoverTrigger = KPopover.Trigger;
+export const PopoverTrigger = withHoverTrigger(KPopover.Trigger);
 export const PopoverAnchor = KPopover.Anchor;
 
 /**
@@ -81,13 +86,20 @@ export function focusFirstIn(el: HTMLElement) {
   watch.observe(el, { attributes: true, attributeFilter: ["data-closed"] });
 }
 
-export function PopoverContent(props: KobalteAttrs<JSX.HTMLAttributes<HTMLDivElement>>) {
-  const rest = omit(props, "class", "children");
+export function PopoverContent(
+  props: KobalteAttrs<JSX.HTMLAttributes<HTMLDivElement>> & {
+    /** Runs as focus returns on close; `preventDefault()` keeps focus where it is. */
+    onCloseAutoFocus?: (event: Event) => void;
+  },
+) {
+  const rest = omit(props, "class", "children", "onPointerEnter", "onPointerLeave", "onCloseAutoFocus", "onFocusOut");
+  const hover = useHoverPopup(props);
   return (
     <KPopover.Portal>
       <KPopover.Content
-        // Runs on every open, when the popup element is created.
-        ref={focusFirstIn}
+        // Runs on every open, when the popup element is created. A hover-open popup leaves focus
+        // where it was (the user may be typing elsewhere); a press pins it and focus stays on the trigger.
+        ref={(el: HTMLElement) => !hover.byHover() && focusFirstIn(el)}
         tabindex={-1}
         data-slot="popover-content"
         class={cn(
@@ -95,6 +107,10 @@ export function PopoverContent(props: KobalteAttrs<JSX.HTMLAttributes<HTMLDivEle
           popupMotion,
           props.class,
         )}
+        onPointerEnter={hover.onPointerEnter}
+        onPointerLeave={hover.onPointerLeave}
+        onCloseAutoFocus={hover.onCloseAutoFocus}
+        onFocusOut={hover.onFocusOut}
         {...rest}
       >
         <PopupGlide />
@@ -129,11 +145,12 @@ export const PopoverClose = KPopover.CloseButton;
 
 /** Round × button pinned to the popover's top-right corner. */
 export function PopoverCloseButton(props: KobalteAttrs<JSX.ButtonHTMLAttributes<HTMLButtonElement>>) {
+  const labels = useLabels("popover");
   const rest = omit(props, "class", "aria-label");
   return (
     <KPopover.CloseButton
       data-slot="popover-close-button"
-      aria-label={(props["aria-label"] as string | undefined) ?? "Close"}
+      aria-label={(props["aria-label"] as string | undefined) ?? labels().close}
       class={cn(
         "absolute end-2 top-2 inline-flex size-6 cursor-pointer items-center justify-center rounded-inner-or-xs text-muted-foreground transition-colors duration-instant outline-none hover:bg-secondary hover:text-foreground focus-key:focus-border",
         props.class,

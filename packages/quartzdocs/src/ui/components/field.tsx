@@ -2,6 +2,7 @@ import { dynamic, type JSX } from "@solidjs/web";
 import { Show, createContext, createMemo, createSignal, createUniqueId, omit, onSettled, useContext, type ValidComponent } from "solid-js";
 import { ControlSizeContext, useControlSize, type ControlSize } from "../core/control-size";
 import { cn } from "../lib/utils";
+import { useLabels } from "./locale-provider";
 
 /*
  * A form field: label, control, help text and error, wired together by ids.
@@ -116,6 +117,7 @@ export type FieldLabelProps = JSX.LabelHTMLAttributes<HTMLLabelElement> & {
 };
 
 export function FieldLabel(props: FieldLabelProps) {
+  const labels = useLabels("field");
   const field = useField();
   const size = useControlSize<ControlSize>(() => undefined);
   const rest = omit(props, "class", "children", "optional");
@@ -139,7 +141,7 @@ export function FieldLabel(props: FieldLabelProps) {
         </span>
       </Show>
       <Show when={props.optional}>
-        <span class="font-normal text-muted-foreground">Optional</span>
+        <span class="font-normal text-muted-foreground">{labels().optional}</span>
       </Show>
     </label>
   );

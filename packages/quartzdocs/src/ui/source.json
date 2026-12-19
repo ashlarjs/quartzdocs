@@ -1,8 +1,8 @@
 {
   "note": "Copied from AshlarUI by scripts/sync-ashlar-ui.mjs. Do not edit; sync instead.",
-  "branch": "fix/card-surface-borders",
-  "commit": "e1310c2",
-  "date": "2026-12-15",
+  "branch": "dev",
+  "commit": "7ba992c",
+  "date": "2026-12-19",
   "files": [
     "components/accent-picker.tsx",
     "components/badge.tsx",
@@ -19,6 +19,10 @@
     "components/loading/classic-v2.tsx",
     "components/loading/shared.ts",
     "components/locale-provider.tsx",
+    "components/locales/en.ts",
+    "components/locales/ja.ts",
+    "components/locales/zh-hans.ts",
+    "components/locales/zh-hant.ts",
     "components/menu.tsx",
     "components/outline.tsx",
     "components/popover.tsx",
@@ -35,10 +39,13 @@
     "lib/drawer-motion.ts",
     "lib/focus-modality.ts",
     "lib/glide.tsx",
+    "lib/hover-open.tsx",
     "lib/motion.ts",
     "lib/nav-menu.tsx",
     "lib/presence.ts",
-    "lib/utils.ts"
+    "lib/utils.ts",
+    "lib/virtual-items.tsx",
+    "lib/virtual.ts"
   ],
   "styles": [
     "globals.css",
@@ -46,12 +53,13 @@
     "typeset.css",
     "motion.css",
     "loading.css",
-    "theme-accents.css",
-    "theme-palettes.css"
+    "theme-accents.css"
   ],
   "dependencies": {
     "@kobalte/core": "^2.1.0",
     "@sinhong2011/solid-drawer": "^0.1.4",
+    "@solid-primitives/i18n": "^3.0.1",
+    "@tanstack/virtual-core": "^3.19.17",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "motion": "14.13.0",

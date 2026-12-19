@@ -2,6 +2,7 @@ import { RadioGroup as KRadioGroup } from "@kobalte/core/radio-group";
 import { For, Show, createSignal, onSettled } from "solid-js";
 import { CheckIcon } from "../icons";
 import { cn } from "../lib/utils";
+import { en, useLabels } from "./locale-provider";
 
 /*
  * Accent colour picker for an app's appearance settings. Switches the accent roles the theme
@@ -15,13 +16,14 @@ import { cn } from "../lib/utils";
 export const ACCENTS = ["neutral", "blue", "green", "orange", "rose", "violet"] as const;
 export type Accent = (typeof ACCENTS)[number];
 
+/** English names; the LocaleProvider's `accentPicker` set translates them. */
 export const ACCENT_LABELS: Record<Accent, string> = {
-  neutral: "Neutral",
-  blue: "Blue",
-  green: "Green",
-  orange: "Orange",
-  rose: "Rose",
-  violet: "Violet",
+  neutral: en.accentPicker.neutral,
+  blue: en.accentPicker.blue,
+  green: en.accentPicker.green,
+  orange: en.accentPicker.orange,
+  rose: en.accentPicker.rose,
+  violet: en.accentPicker.violet,
 };
 
 const STORAGE_KEY = "accent";
@@ -93,15 +95,16 @@ export type AccentPickerProps = {
 };
 
 export function AccentPicker(props: AccentPickerProps) {
+  const labels = useLabels("accentPicker");
   const [accent, setAccent] = useAccent();
-  const label = (a: Accent) => props.labels?.[a] ?? ACCENT_LABELS[a];
+  const label = (a: Accent) => props.labels?.[a] ?? labels()[a];
   return (
     <KRadioGroup
       data-slot="accent-picker"
       value={accent()}
       onChange={(v: string) => isAccent(v) && setAccent(v)}
       orientation="horizontal"
-      aria-label={props["aria-label"] ?? "Accent colour"}
+      aria-label={props["aria-label"] ?? labels().label}
       class={cn("flex flex-wrap items-start gap-3", props.class)}
     >
       <For each={props.accents ?? ACCENTS}>

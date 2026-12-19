@@ -4,6 +4,7 @@ import { cva } from "class-variance-authority";
 import { useControlSize, type ControlSize } from "../core/control-size";
 import { cn } from "../lib/utils";
 import { createIndicatorMotion, SPRING_TABS, syncIndicatorClips } from "../lib/motion";
+import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
 
 /*
  * Pick one of a few options in place: billing cycle, chart type, light / dark, date range.
@@ -46,7 +47,7 @@ export interface SegmentedControlProps<V extends string> {
   class?: string;
 }
 
-const track = cva("relative isolate max-w-full items-center gap-0.5 overflow-x-auto bg-secondary/80 scrollbar-none", {
+const track = cva("relative isolate max-w-full items-center gap-0.5 overflow-x-auto bg-well scrollbar-none dark:bg-fill-hover", {
   variants: {
     size: {
       xs: "frame-control-sm frame-p-0.5",
@@ -175,49 +176,53 @@ export function SegmentedControl<V extends string>(props: SegmentedControlProps<
         {(opt, i) => {
           const on = () => opt.value === props.value;
           return (
-            <button
-              ref={(el) => {
-                buttons[i()] = el;
-                queueMicrotask(() => {
-                  const mask = el.querySelector<HTMLElement>("[data-indicator-mask]");
-                  if (!mask) return;
-                  mask.replaceChildren(
-                    ...Array.from(el.childNodes)
-                      .filter((n) => n !== mask)
-                      .map((n) => n.cloneNode(true)),
-                  );
-                  syncIndicatorClips(root, thumb);
-                });
-              }}
-              type="button"
-              role="radio"
-              data-slot="segmented-control-item"
-              aria-checked={on() ? "true" : "false"}
-              aria-label={opt.ariaLabel}
-              title={opt.ariaLabel}
-              tabindex={on() || (index() < 0 && i() === 0) ? 0 : -1}
-              disabled={opt.disabled}
-              onClick={() => select(i())}
-              class={cn(
-                item({ size: size() }),
-                pill() && "rounded-full",
-                props.block && "min-w-0 flex-1",
-                "text-muted-foreground hover:text-foreground",
-                !ready() && on() && [THUMB[opt.tone ?? "neutral"], ACTIVE_TEXT[opt.tone ?? "neutral"]],
-              )}
-            >
-              {opt.label}
-              <span
-                data-indicator-mask=""
-                aria-hidden="true"
-                inert
+            // An icon segment names itself in a tooltip as well as to screen readers.
+            <Tooltip disabled={!opt.ariaLabel}>
+              <TooltipTrigger
+                as="button"
+                ref={(el) => {
+                  buttons[i()] = el;
+                  queueMicrotask(() => {
+                    const mask = el.querySelector<HTMLElement>("[data-indicator-mask]");
+                    if (!mask) return;
+                    mask.replaceChildren(
+                      ...Array.from(el.childNodes)
+                        .filter((n) => n !== mask)
+                        .map((n) => n.cloneNode(true)),
+                    );
+                    syncIndicatorClips(root, thumb);
+                  });
+                }}
+                type="button"
+                role="radio"
+                data-slot="segmented-control-item"
+                aria-checked={on() ? "true" : "false"}
+                aria-label={opt.ariaLabel}
+                tabindex={on() || (index() < 0 && i() === 0) ? 0 : -1}
+                disabled={opt.disabled}
+                onClick={() => select(i())}
                 class={cn(
-                  "pointer-events-none absolute inset-0 inline-flex items-center justify-center [&_svg]:size-3.5 [&_svg]:shrink-0",
-                  ACTIVE_TEXT[opt.tone ?? "neutral"],
+                  item({ size: size() }),
+                  pill() && "rounded-full",
+                  props.block && "min-w-0 flex-1",
+                  "text-muted-foreground hover:text-foreground",
+                  !ready() && on() && [THUMB[opt.tone ?? "neutral"], ACTIVE_TEXT[opt.tone ?? "neutral"]],
                 )}
-                style={{ gap: "inherit", padding: "inherit", "clip-path": "inset(0 100% 0 0)" }}
-              />
-            </button>
+              >
+                {opt.label}
+                <span
+                  data-indicator-mask=""
+                  aria-hidden="true"
+                  inert
+                  class={cn(
+                    "pointer-events-none absolute inset-0 inline-flex items-center justify-center [&_svg]:size-3.5 [&_svg]:shrink-0",
+                    ACTIVE_TEXT[opt.tone ?? "neutral"],
+                  )}
+                  style={{ gap: "inherit", padding: "inherit", "clip-path": "inset(0 100% 0 0)" }}
+                />
+              </TooltipTrigger>
+              <TooltipContent>{opt.ariaLabel}</TooltipContent>
+            </Tooltip>
           );
         }}
       </For>

@@ -6,7 +6,7 @@ import { ArrowUpIcon, ChevronDownIcon } from "../icons";
 import { cn } from "../lib/utils";
 import { DURATION, EASE_DRAWER, EASE_IN_OUT, reducedMotion, SPRING_PANEL } from "../lib/motion";
 import { buttonVariants } from "./button";
-import { useLocale } from "./locale-provider";
+import { useLabels } from "./locale-provider";
 
 /*
  * The page outline: links to the page's headings, with a track that steps in for nested headings
@@ -352,7 +352,7 @@ function scrollToTop(e: MouseEvent) {
 }
 
 function BackToTop(props: { visible: boolean; onClick: (e: MouseEvent) => void }) {
-  const locale = useLocale();
+  const labels = useLabels("outline");
   return (
     <a
       href="#top"
@@ -362,7 +362,7 @@ function BackToTop(props: { visible: boolean; onClick: (e: MouseEvent) => void }
       onClick={(e) => props.onClick(e)}
       class="flex w-fit items-center gap-1 rounded-sm text-ui-sm text-muted-foreground transition-colors duration-instant outline-none hover:text-foreground focus-key:focus-underline"
     >
-      {locale.labels.backToTop}
+      {labels().backToTop}
       <ArrowUpIcon class="size-3" />
     </a>
   );
@@ -389,9 +389,9 @@ export type OutlineProps = Omit<JSX.HTMLAttributes<HTMLElement>, "title" | "chil
  * fades at the cut edges and keeps the current entry in view. Long titles wrap.
  */
 export function Outline(props: OutlineProps) {
-  const locale = useLocale();
+  const labels = useLabels("outline");
   const rest = omit(props, "items", "title", "activeLine", "backToTop", "maxHeight", "variant", "track", "class", "style", "aria-label");
-  const title = () => (props.title === undefined ? locale.labels.onThisPage : props.title);
+  const title = () => (props.title === undefined ? labels().onThisPage : props.title);
   const variant = () => props.variant ?? "section";
   const ids = createMemo(() => props.items.map((i) => i.id));
   const state = createHeadingState(ids, () => props.activeLine ?? DEFAULT_LINE, () => variant() === "progress");
@@ -404,7 +404,7 @@ export function Outline(props: OutlineProps) {
     <nav
       data-slot="outline"
       data-variant={variant()}
-      aria-label={props["aria-label"] ?? title() ?? locale.labels.onThisPage}
+      aria-label={props["aria-label"] ?? title() ?? labels().onThisPage}
       style={{ "max-height": props.maxHeight ?? "calc(100svh - 6.5rem)", ...(typeof props.style === "object" ? props.style : {}) }}
       class={cn("flex min-h-0 flex-col gap-3 text-ui", props.class)}
       {...rest}
@@ -442,9 +442,9 @@ export type OutlinePopoverProps = Omit<OutlineProps, "maxHeight" | "style"> & {
  * the page has scrolled, opening the same list in a popover as wide as the button.
  */
 export function OutlinePopover(props: OutlinePopoverProps) {
-  const locale = useLocale();
+  const labels = useLabels("outline");
   const rest = omit(props, "items", "title", "activeLine", "backToTop", "presentation", "variant", "track", "class", "aria-label");
-  const title = () => (props.title === undefined ? locale.labels.onThisPage : props.title);
+  const title = () => (props.title === undefined ? labels().onThisPage : props.title);
   const variant = () => props.variant ?? "section";
   const ids = createMemo(() => props.items.map((i) => i.id));
   let trigger: HTMLButtonElement | undefined;
@@ -495,7 +495,7 @@ export function OutlinePopover(props: OutlinePopoverProps) {
   onCleanup(() => animation?.stop());
 
   return (
-    <nav data-slot="outline-popover" aria-label={props["aria-label"] ?? title() ?? locale.labels.onThisPage} class={props.class} {...rest}>
+    <nav data-slot="outline-popover" aria-label={props["aria-label"] ?? title() ?? labels().onThisPage} class={props.class} {...rest}>
       <KPopover
         open={open()}
         forceMount={exiting()}
@@ -509,7 +509,7 @@ export function OutlinePopover(props: OutlinePopoverProps) {
         <KPopover.Trigger ref={trigger} class={cn(buttonVariants({ variant: "secondary" }), "group/trigger w-full")}>
           <span class="flex min-w-0 flex-1 items-center gap-2 text-start">
             <ProgressRing value={state.position()} />
-            <span class="shrink-0 text-foreground">{title() ?? locale.labels.onThisPage}</span>
+            <span class="shrink-0 text-foreground">{title() ?? labels().onThisPage}</span>
             <Show when={(props.presentation || scrolled()) && current()}>
               {(c) => (
                 <>
