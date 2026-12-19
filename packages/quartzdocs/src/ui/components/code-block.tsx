@@ -135,7 +135,7 @@ function swapIn() {
 export type CodeCopyButtonProps = {
   value: string | (() => string);
   class?: string;
-  /** Accessible name. Default "Copy code". */
+  /** Accessible name. Default the locale's "Copy code". */
   label?: string;
   onCopy?: (text: string) => void;
 };
@@ -175,7 +175,7 @@ export function CodeCopyButton(props: CodeCopyButtonProps) {
         }}
       </Show>
       <span class="sr-only" aria-live="polite">
-        {copied() ? "Copied" : ""}
+        {copied() ? labels().copied : ""}
       </span>
     </WithTooltip>
   );

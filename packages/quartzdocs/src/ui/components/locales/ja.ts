@@ -285,6 +285,7 @@ export const ja: UiMessages = {
   },
   endpoint: {
     deprecated: "非推奨",
+    copyUrl: "URLをコピー",
   },
   eventCalendar: {
     label: "カレンダー",

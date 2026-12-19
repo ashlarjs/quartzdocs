@@ -2,6 +2,8 @@
 // GitHub's public API and kept in sessionStorage for an hour, so a visit costs one request.
 
 import { createSignal, onSettled, Show } from "solid-js";
+import { useDocsLabels } from "../locale.ts";
+import { useFormatLocale } from "../ui/components/locale-provider.tsx";
 import { GithubIcon } from "../ui/icons/index.tsx";
 
 const TTL = 60 * 60 * 1000;
@@ -37,6 +39,8 @@ async function readStars(repo: string): Promise<number | undefined> {
 
 export function GithubStars(props: { href: string; class?: string }) {
   // undefined while loading, null when there is no count to show (none yet, or the request failed).
+  const labels = useDocsLabels();
+  const locale = useFormatLocale();
   const [stars, setStars] = createSignal<number | null>();
   onSettled(() => {
     const repo = repoOf(props.href);
@@ -52,8 +56,8 @@ export function GithubStars(props: { href: string; class?: string }) {
       data-slot="github-stars"
       aria-label={
         typeof stars() === "number"
-          ? `GitHub, ${stars()!.toLocaleString("en")} stars`
-          : "Star on GitHub"
+          ? labels().githubStars(stars()!.toLocaleString(locale()))
+          : labels().starOnGitHub
       }
       class={[
         "group flex h-8 items-center rounded-lg group-data-scrolled/header:group-data-transparent/header:rounded-full text-ui font-medium text-foreground/85 outline-none transition-colors duration-instant hover:bg-foreground/[0.07] hover:text-foreground focus-key:focus-border",
@@ -62,7 +66,7 @@ export function GithubStars(props: { href: string; class?: string }) {
     >
       <span class="flex items-center gap-1.5 ps-2 pe-2">
         <GithubIcon class="size-4" />
-        <span>Star</span>
+        <span>{labels().star}</span>
       </span>
       <Show when={stars() !== null}>
         <span aria-hidden="true" class="h-3.5 w-px bg-foreground/15" />

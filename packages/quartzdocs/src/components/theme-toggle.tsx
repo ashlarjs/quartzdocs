@@ -1,3 +1,4 @@
+import { useDocsLabels } from "../locale.ts";
 import { applyTheme, isDark } from "../theme.ts";
 import { AppearanceIcon } from "../ui/icons/index.tsx";
 
@@ -6,11 +7,12 @@ const iconLink =
 
 /** Switches between light and dark; the choice is remembered. */
 export function ThemeToggle() {
+  const labels = useDocsLabels();
   return (
     <button
       type="button"
       class={iconLink}
-      aria-label="Toggle dark mode"
+      aria-label={labels().toggleDarkMode}
       onClick={() => applyTheme(isDark() ? "light" : "dark")}
     >
       <AppearanceIcon class="size-4" />

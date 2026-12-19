@@ -289,6 +289,7 @@ export const en = {
   },
   endpoint: {
     deprecated: "Deprecated",
+    copyUrl: "Copy URL",
   },
   eventCalendar: {
     label: "Calendar",

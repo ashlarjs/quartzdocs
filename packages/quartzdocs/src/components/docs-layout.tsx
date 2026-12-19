@@ -185,7 +185,7 @@ function DocsArticle(props: ParentProps) {
                   <BreadcrumbTrail
                     size="sm"
                     class="-ms-1.5"
-                    aria-label="Breadcrumb"
+                    aria-label={labels().breadcrumb}
                     items={crumbs()}
                   />
                   <div class="flex shrink-0 items-center gap-1 max-sm:hidden">
