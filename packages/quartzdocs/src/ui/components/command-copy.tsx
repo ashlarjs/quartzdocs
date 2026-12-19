@@ -262,7 +262,7 @@ export function CommandGroup(props: CommandGroupProps) {
                 )}
               </For>
             </TabsList>
-            <CodeCopyButton value={() => active()!.command} label="Copy command" class={copyButton} />
+            <CodeCopyButton value={() => active()!.command} label={labels().copyCommand} class={copyButton} />
           </div>
           {/* One persistent code container: switching tabs morphs only the command words inside it. */}
           <div class={cn(panel, "flex min-h-13 items-center px-4.5 py-3")}>

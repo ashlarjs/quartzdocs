@@ -2,7 +2,7 @@
 // drawer's motion code only ships to people who open it.
 
 import { For } from "solid-js";
-import { useHref } from "../locale.ts";
+import { useDocsLabels, useHref } from "../locale.ts";
 import { config } from "../site.ts";
 import { Button } from "../ui/components/button.tsx";
 import {
@@ -22,6 +22,7 @@ export default function MobileNavDrawer(props: {
 }) {
   const setOpen = (open: boolean) => props.onOpenChange(open);
   const href = useHref();
+  const labels = useDocsLabels();
   return (
     <Drawer open={props.open} onOpenChange={setOpen}>
       <DrawerContent showClose={false} class="max-w-80 border border-border/60">
@@ -32,7 +33,7 @@ export default function MobileNavDrawer(props: {
             as={Button}
             variant="ghost"
             size="icon-sm"
-            aria-label="Close navigation"
+            aria-label={labels().closeNavigation}
             class="ms-auto"
           >
             <XIcon />

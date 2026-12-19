@@ -3,12 +3,14 @@
 // (apps/docs/components/site/search.tsx).
 
 import { createSignal, lazy, Loading, onSettled, Show } from "solid-js";
+import { useDocsLabels } from "../locale.ts";
 import { SearchButton } from "../ui/components/search-button.tsx";
 import { TooltipKbd } from "../ui/components/tooltip.tsx";
 
 const SearchDialog = lazy(() => import("./search-dialog.tsx"));
 
 export function Search() {
+  const labels = useDocsLabels();
   const [open, setOpen] = createSignal(false);
   const [used, setUsed] = createSignal(false);
 
@@ -38,10 +40,10 @@ export function Search() {
   return (
     <>
       <SearchButton
-        label="Search docs"
+        label={labels().searchDocs}
         tooltip={
           <>
-            Search docs
+            {labels().searchDocs}
             <TooltipKbd>⌘K</TooltipKbd>
           </>
         }

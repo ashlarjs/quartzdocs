@@ -285,6 +285,7 @@ export const zhHans: UiMessages = {
   },
   endpoint: {
     deprecated: "已弃用",
+    copyUrl: "复制网址",
   },
   eventCalendar: {
     label: "日历",

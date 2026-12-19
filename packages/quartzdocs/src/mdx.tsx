@@ -7,7 +7,7 @@
 import { slugify } from "ashlarjs/slug";
 import { Dynamic, type JSX } from "@solidjs/web";
 import type { ParentProps } from "solid-js";
-import { useHref } from "./locale.ts";
+import { useDocsLabels, useHref } from "./locale.ts";
 import { CodeCopyButton, codeCopyButtonClass } from "./ui/components/code-block.tsx";
 import { CommandGroup } from "./ui/components/command-copy.tsx";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/components/tooltip.tsx";
@@ -17,17 +17,20 @@ import { cn } from "./ui/lib/utils.ts";
 type Props = Record<string, unknown> & { children?: JSX.Element; id?: string; class?: string };
 
 function heading(tag: "h2" | "h3" | "h4") {
-  return (props: Props) => (
-    // A string tag must go through Dynamic: <Tag> would compile to a component call.
-    <Dynamic component={tag} {...props} class={cn("group/heading scroll-mt-20", props.class)}>
-      {props.children}
-      {props.id && (
-        <a href={`#${props.id}`} class="heading-anchor" aria-label="Link to this section">
-          #
-        </a>
-      )}
-    </Dynamic>
-  );
+  return (props: Props) => {
+    const labels = useDocsLabels();
+    return (
+      // A string tag must go through Dynamic: <Tag> would compile to a component call.
+      <Dynamic component={tag} {...props} class={cn("group/heading scroll-mt-20", props.class)}>
+        {props.children}
+        {props.id && (
+          <a href={`#${props.id}`} class="heading-anchor" aria-label={labels().linkToSection}>
+            #
+          </a>
+        )}
+      </Dynamic>
+    );
+  };
 }
 
 /** Shiki's <pre> on AshlarUI's code surface (a headerless CodeBlock), with a round copy button in the corner. */
@@ -39,11 +42,7 @@ function Pre(props: Props) {
       class="group/code not-typeset relative frame-2xl overflow-hidden bg-secondary/70 dark:bg-card"
     >
       <div class="absolute end-1.5 top-1.5 z-10 rounded-full bg-secondary/80 opacity-0 backdrop-blur-sm transition-opacity duration-quick group-focus-within/code:opacity-100 group-hover/code:opacity-100 pointer-coarse:opacity-100 dark:bg-card/80">
-        <CodeCopyButton
-          value={() => pre?.textContent ?? ""}
-          label="Copy code"
-          class={codeCopyButtonClass}
-        />
+        <CodeCopyButton value={() => pre?.textContent ?? ""} class={codeCopyButtonClass} />
       </div>
       <pre
         ref={(el) => (pre = el)}
@@ -89,6 +88,7 @@ export function Steps(props: ParentProps) {
 }
 
 export function Step(props: ParentProps<{ title: string; id?: string }>) {
+  const labels = useDocsLabels();
   const id = () => props.id ?? slugify(props.title);
   return (
     <li class="step relative flex flex-col gap-3 ps-10">
@@ -97,7 +97,7 @@ export function Step(props: ParentProps<{ title: string; id?: string }>) {
         class="group/heading flex scroll-mt-20 items-center gap-2 text-lg font-semibold tracking-tight"
       >
         {props.title}
-        <a href={`#${id()}`} class="heading-anchor" aria-label="Link to this section">
+        <a href={`#${id()}`} class="heading-anchor" aria-label={labels().linkToSection}>
           #
         </a>
       </h3>
@@ -147,9 +147,10 @@ function Table(props: Props) {
 
 /**
  * Marks a required prop in an API table: the asterisk a required Field label shows, with
- * "Required" on hover and focus, and read out as "required".
+ * the locale's "Required" on hover and focus, read out the same.
  */
 export function Required() {
+  const labels = useDocsLabels();
   return (
     <Tooltip>
       <TooltipTrigger
@@ -159,9 +160,9 @@ export function Required() {
         class="ms-0.5 inline-flex size-4 items-center justify-center rounded-full align-middle text-destructive-text outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <AsteriskIcon class="size-3" aria-hidden="true" />
-        <span class="sr-only">required</span>
+        <span class="sr-only">{labels().required}</span>
       </TooltipTrigger>
-      <TooltipContent>Required</TooltipContent>
+      <TooltipContent>{labels().required}</TooltipContent>
     </Tooltip>
   );
 }

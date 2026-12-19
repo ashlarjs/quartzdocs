@@ -2,8 +2,10 @@
 // colour a reader picks; surfaces, text and lines stay the theme's own.
 
 import { createSignal, onSettled } from "solid-js";
+import { useDocsLabels } from "../locale.ts";
 import { applyTheme, storedTheme, THEME_CHANGE_EVENT, type ThemeMode } from "../theme.ts";
-import { ACCENT_LABELS, AccentPicker, useAccent } from "../ui/components/accent-picker.tsx";
+import { AccentPicker, useAccent } from "../ui/components/accent-picker.tsx";
+import { useLabels } from "../ui/components/locale-provider.tsx";
 import {
   Popover,
   PopoverContent,
@@ -17,6 +19,9 @@ import { iconLink } from "./theme-toggle.tsx";
 
 export function ThemeMenu() {
   const [accent] = useAccent();
+  const labels = useDocsLabels();
+  // Accent names are AshlarUI's words, so they follow DocsLayout `messages`.
+  const accents = useLabels("accentPicker");
   const [mode, setMode] = createSignal<ThemeMode>("system");
   // The trigger's tooltip would sit on top of the open panel.
   const [open, setOpen] = createSignal(false);
@@ -49,26 +54,26 @@ export function ThemeMenu() {
     >
       <PopoverTrigger
         as={WithTooltip}
-        tip="Theme"
+        tip={labels().theme}
         tipDisabled={open()}
         class={iconLink}
-        aria-label={`Theme: ${ACCENT_LABELS[accent()]}`}
+        aria-label={`${labels().theme}: ${accents()[accent()]}`}
       >
         <AppearanceIcon class="size-4" />
       </PopoverTrigger>
       <PopoverContent class="w-[19rem] max-h-[calc(100svh-1rem)] gap-3 overflow-y-auto rounded-2xl p-3">
         <div class="flex items-center justify-between gap-2 px-0.5">
-          <PopoverTitle>Accent</PopoverTitle>
-          <span class="truncate text-ui-sm text-muted-foreground">{ACCENT_LABELS[accent()]}</span>
+          <PopoverTitle>{labels().accent}</PopoverTitle>
+          <span class="truncate text-ui-sm text-muted-foreground">{accents()[accent()]}</span>
         </div>
         <AccentPicker
-          aria-label="Accent"
+          aria-label={labels().accent}
           class="justify-between gap-2 px-0.5 [&_.ring-offset-background]:ring-offset-popover"
         />
         <div class="flex items-center justify-between px-0.5 pt-1">
-          <span class="font-medium">Mode</span>
+          <span class="font-medium">{labels().mode}</span>
           <SegmentedControl
-            ariaLabel="Mode"
+            ariaLabel={labels().mode}
             size="sm"
             value={mode()}
             onChange={(m) => {
@@ -76,9 +81,13 @@ export function ThemeMenu() {
               applyTheme(m);
             }}
             options={[
-              { value: "light", ariaLabel: "Light", label: <SunIcon class="size-3.5" /> },
-              { value: "dark", ariaLabel: "Dark", label: <MoonIcon class="size-3.5" /> },
-              { value: "system", ariaLabel: "System", label: <MonitorIcon class="size-3.5" /> },
+              { value: "light", ariaLabel: labels().light, label: <SunIcon class="size-3.5" /> },
+              { value: "dark", ariaLabel: labels().dark, label: <MoonIcon class="size-3.5" /> },
+              {
+                value: "system",
+                ariaLabel: labels().system,
+                label: <MonitorIcon class="size-3.5" />,
+              },
             ]}
           />
         </div>

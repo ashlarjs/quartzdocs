@@ -60,35 +60,54 @@ export default function Docs(props: ParentProps) {
 With `ashlar({ i18n })`, `/ja/docs/x` shows the page at `/docs/x`, and links stay in the page's
 locale. Two kinds of words around the page can follow it:
 
-- **Quartzdocs' own words** (outline title, pager, sidebar group names): pass the current
-  locale's as `labels`. Anything left out stays English.
-- **The AshlarUI components inside** (breadcrumb, outline, search, drawer): pass their words as
-  `messages`. `uiJa`, `uiZhHant` and `uiZhHans` are full translations. The components format dates
-  and numbers in the URL's locale, or in `locale` if you set it.
+- **Quartzdocs' own words** (header, search, sidebar, "Copy page", pager, heading anchors,
+  `<Required />`): pass them as `labels`. `docsJa`, `docsZhHant` and `docsZhHans` are full
+  translations. Your sidebar group names are your own, so add `group` yourself. Anything left out
+  stays English.
+- **The AshlarUI components inside** (breadcrumb, outline, code copy buttons, accent names,
+  drawer): pass their words as `messages`. `uiJa`, `uiZhHant` and `uiZhHans` are full
+  translations. The components format dates and numbers in the URL's locale, or in `locale` if
+  you set it.
 
 ```tsx
 // src/routes/docs.tsx
 import { useLocale } from "ashlarjs/i18n";
-import { DocsLayout, uiJa, uiZhHant, type DocsLabels, type UiMessagesInput } from "quartzdocs";
+import {
+  DocsLayout,
+  docsJa,
+  docsZhHant,
+  uiJa,
+  uiZhHant,
+  type DocsLabels,
+  type UiMessagesInput,
+} from "quartzdocs";
 import type { ParentProps } from "solid-js";
 
-const LABELS: Record<string, Partial<DocsLabels>> = {
-  ja: { onThisPage: "目次", previous: "前へ", next: "次へ" },
-  "zh-hant": { onThisPage: "本頁內容", previous: "上一頁", next: "下一頁" },
+const GROUPS: Record<string, Record<string, string>> = {
+  ja: { "Getting started": "はじめに", Reference: "リファレンス" },
+  "zh-hant": { "Getting started": "開始使用", Reference: "參考" },
 };
+const LABELS: Record<string, Partial<DocsLabels>> = { ja: docsJa, "zh-hant": docsZhHant };
 const MESSAGES: Record<string, UiMessagesInput> = { ja: uiJa, "zh-hant": uiZhHant };
 
 export default function Docs(props: ParentProps) {
   const locale = useLocale();
   return (
-    <DocsLayout labels={LABELS[locale()]} messages={MESSAGES[locale()]}>
+    <DocsLayout
+      labels={{ ...LABELS[locale()], group: (title) => GROUPS[locale()]?.[title] ?? title }}
+      messages={MESSAGES[locale()]}
+    >
       {props.children}
     </DocsLayout>
   );
 }
 ```
 
-Both are built on [`@solid-primitives/i18n`](https://primitives.solidjs.community/package/i18n),
+To change a few words, spread a built-in set and override keys: `{ ...docsJa, onThisPage: "目次" }`.
+Labels that take a value are functions, such as ``searchEmpty: (query) => `「${query}」は見つかりません` ``.
+`DocsLabels` lists every key with its English default.
+
+`messages` is built on [`@solid-primitives/i18n`](https://primitives.solidjs.community/package/i18n),
 like AshlarJS's `defineMessages()` for your own words. `LocaleProvider`, `useI18n()`,
 `useLabels()` and `useFormatLocale()` are exported too, for components of your own.
 

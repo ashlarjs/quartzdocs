@@ -87,13 +87,14 @@ function Group(props: {
 /** The navigation list; also used inside the mobile drawer. */
 export function DocsNav(props: { onNavigate?: () => void; class?: string }) {
   const location = useLocation();
+  const labels = useDocsLabels();
   const [query, setQuery] = createSignal("");
   const current = () => normalize(docsPath(location.pathname));
   const empty = () =>
     !!query().trim() &&
     !GROUPS.some(
       (g) =>
-        g.title.toLowerCase().includes(query().trim().toLowerCase()) ||
+        labels().group(g.title).toLowerCase().includes(query().trim().toLowerCase()) ||
         g.pages.some((p) => p.title.toLowerCase().includes(query().trim().toLowerCase())),
     );
   return (
@@ -104,18 +105,18 @@ export function DocsNav(props: { onNavigate?: () => void; class?: string }) {
           type="search"
           value={query()}
           onInput={(e) => setQuery(e.currentTarget.value)}
-          placeholder="Filter navigation"
-          aria-label="Filter navigation"
+          placeholder={labels().filterNavigation}
+          aria-label={labels().filterNavigation}
           class="h-full min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
         />
       </label>
       <Show when={empty()}>
         <p role="status" class="px-6 pt-5 text-ui text-muted-foreground">
-          No pages match.
+          {labels().noPagesMatch}
         </p>
       </Show>
       <nav
-        aria-label="Docs"
+        aria-label={labels().docsNavigation}
         class="scroll-fade-y mt-2 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3 pt-2 pb-6 [scrollbar-width:none]"
       >
         <For each={GROUPS}>

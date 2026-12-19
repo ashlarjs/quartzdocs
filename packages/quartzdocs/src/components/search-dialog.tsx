@@ -5,7 +5,7 @@
 import { useNavigate } from "@solidjs/router";
 import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
 import ENTRIES from "virtual:quartzdocs/search";
-import { useHref } from "../locale.ts";
+import { useDocsLabels, useHref } from "../locale.ts";
 import type { SearchEntry as Entry } from "../types.ts";
 import {
   CommandDialog,
@@ -42,6 +42,7 @@ export default function SearchDialog(props: {
 }) {
   const navigate = useNavigate();
   const href = useHref();
+  const labels = useDocsLabels();
   const [query, setQuery] = createSignal("");
   // Rendering every page in the opening frame blocks the thread for ~220ms and swallows the
   // animation. Open with the first rows, then fill in the rest once the panel has landed.
@@ -71,7 +72,7 @@ export default function SearchDialog(props: {
   const groups = createMemo(() => {
     const map = new Map<string, Entry[]>();
     for (const entry of results()) {
-      const g = query().trim() && entry.kind === "heading" ? "Sections" : entry.group;
+      const g = query().trim() && entry.kind === "heading" ? labels().sections : entry.group;
       map.set(g, [...(map.get(g) ?? []), entry]);
     }
     return [...map.entries()];
@@ -81,7 +82,7 @@ export default function SearchDialog(props: {
     <CommandDialog
       open={props.open}
       onOpenChange={props.onOpenChange}
-      title="Search docs"
+      title={labels().searchDocs}
       size="palette"
       commandProps={{
         get search() {
@@ -92,9 +93,9 @@ export default function SearchDialog(props: {
         loop: true,
       }}
     >
-      <CommandInput placeholder="Search pages and sections…" />
+      <CommandInput placeholder={labels().searchPlaceholder} />
       <CommandList>
-        <CommandEmpty>No results for “{query()}”</CommandEmpty>
+        <CommandEmpty>{labels().searchEmpty(query())}</CommandEmpty>
         {/* Keyed by group name, and rows by entry: a keystroke adds and drops rows instead of
             rebuilding every group, which made typing cost ~50–100ms a key in dev. */}
         <For each={groups()} keyed={(g) => g[0]}>
@@ -124,7 +125,7 @@ export default function SearchDialog(props: {
                       <span class="truncate text-muted-foreground">{entry.parent}</span>
                     </Show>
                     <span class="ms-auto shrink-0 ps-4 text-ui-sm text-muted-foreground">
-                      {entry.kind === "heading" ? "Section" : "Page"}
+                      {entry.kind === "heading" ? labels().section : labels().page}
                     </span>
                   </CommandItem>
                 )}
@@ -137,15 +138,15 @@ export default function SearchDialog(props: {
         <span>
           <Kbd keys="up" />
           <Kbd keys="down" />
-          Navigate
+          {labels().searchNavigate}
         </span>
         <span>
           <Kbd keys="enter" />
-          Open
+          {labels().searchOpen}
         </span>
         <span>
           <Kbd keys="esc" />
-          Close
+          {labels().searchClose}
         </span>
       </CommandFooter>
     </CommandDialog>

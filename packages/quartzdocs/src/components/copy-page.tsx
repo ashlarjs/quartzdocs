@@ -3,6 +3,7 @@
 // (components/site/copy-page.tsx).
 
 import { createSignal, Show } from "solid-js";
+import { useDocsLabels } from "../locale.ts";
 import { Button } from "../ui/components/button.tsx";
 import { Menu, MenuContent, MenuLinkItem, MenuTrigger } from "../ui/components/menu.tsx";
 import {
@@ -14,6 +15,7 @@ import {
 } from "../ui/icons/index.tsx";
 
 export function CopyPage(props: { markdownUrl: string; pageUrl: string }) {
+  const labels = useDocsLabels();
   const [done, setDone] = createSignal(false);
 
   async function copy() {
@@ -26,7 +28,7 @@ export function CopyPage(props: { markdownUrl: string; pageUrl: string }) {
       // Network or clipboard blocked: nothing to show.
     }
   }
-  const prompt = () => encodeURIComponent(`Read ${props.pageUrl} so I can ask questions about it.`);
+  const prompt = () => encodeURIComponent(labels().askAbout(props.pageUrl));
 
   return (
     <div class="inline-flex shrink-0 rounded-control-md text-muted-foreground">
@@ -34,16 +36,21 @@ export function CopyPage(props: { markdownUrl: string; pageUrl: string }) {
         <Show when={done()} fallback={<CopyIcon data-icon="inline-start" />}>
           <CheckIcon data-icon="inline-start" />
         </Show>
-        {done() ? "Copied" : "Copy page"}
+        {done() ? labels().copied : labels().copyPage}
       </Button>
       <Menu align="end">
-        <MenuTrigger as={Button} size="icon-sm" variant="ghost" aria-label="More page actions">
+        <MenuTrigger
+          as={Button}
+          size="icon-sm"
+          variant="ghost"
+          aria-label={labels().morePageActions}
+        >
           <ChevronDownIcon />
         </MenuTrigger>
         <MenuContent class="w-56">
           <MenuLinkItem href={props.markdownUrl} target="_blank" rel="noreferrer">
             <FileTextIcon />
-            View as Markdown
+            {labels().viewMarkdown}
           </MenuLinkItem>
           <MenuLinkItem
             href={`https://chatgpt.com/?q=${prompt()}`}
@@ -51,7 +58,7 @@ export function CopyPage(props: { markdownUrl: string; pageUrl: string }) {
             rel="noreferrer"
           >
             <SparklesIcon />
-            Open in ChatGPT
+            {labels().openIn("ChatGPT")}
           </MenuLinkItem>
           <MenuLinkItem
             href={`https://claude.ai/new?q=${prompt()}`}
@@ -59,7 +66,7 @@ export function CopyPage(props: { markdownUrl: string; pageUrl: string }) {
             rel="noreferrer"
           >
             <SparklesIcon />
-            Open in Claude
+            {labels().openIn("Claude")}
           </MenuLinkItem>
         </MenuContent>
       </Menu>
