@@ -1,7 +1,7 @@
 {
   "note": "Copied from AshlarUI by scripts/sync-ashlar-ui.mjs. Do not edit; sync instead.",
-  "branch": "refactor/i18n",
-  "commit": "4bb413f",
+  "branch": "dev",
+  "commit": "7ba992c",
   "date": "2026-12-19",
   "files": [
     "components/accent-picker.tsx",
