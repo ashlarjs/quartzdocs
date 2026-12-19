@@ -8,11 +8,17 @@ import { Meta, Title } from "@solidjs/meta";
 import { useLocation } from "@solidjs/router";
 import type { JSX } from "@solidjs/web";
 import { createMemo, Show, type ParentProps } from "solid-js";
+import { i18n, useLocale } from "ashlarjs/i18n";
 import { DocsLabelsContext, useDocsLabels, useHref, type DocsLabels } from "../locale.ts";
 import { config, neighbours, pageAt, pageMeta } from "../site.ts";
 import type { DocsPage, PageMeta } from "../types.ts";
 import { BreadcrumbTrail } from "../ui/components/breadcrumb.tsx";
 import { FloatingOutline } from "../ui/components/floating-outline.tsx";
+import {
+  LocaleProvider,
+  useLabels,
+  type UiMessagesInput,
+} from "../ui/components/locale-provider.tsx";
 import { Outline, type OutlineItem } from "../ui/components/outline.tsx";
 import { ArrowLeftIcon, ArrowRightIcon } from "../ui/icons/index.tsx";
 import { CopyPage } from "./copy-page.tsx";
@@ -35,9 +41,10 @@ const card =
 function Pager(props: { prev?: DocsPage; next?: DocsPage }) {
   const href = useHref();
   const labels = useDocsLabels();
+  const ui = useLabels("pagination");
   return (
     <Show when={props.prev || props.next}>
-      <nav aria-label="Pagination" class="flex flex-col gap-3 pt-6 sm:flex-row">
+      <nav aria-label={ui().pagination} class="flex flex-col gap-3 pt-6 sm:flex-row">
         <Show when={props.prev} fallback={<span class="hidden flex-1 sm:block" />}>
           {(prev) => (
             <a href={href(prev().url)} data-focus="self" class={card}>
@@ -75,6 +82,16 @@ export type DocsShellProps = {
    * several languages. Give the current locale's; anything left out stays English.
    */
   labels?: Partial<DocsLabels>;
+  /**
+   * BCP 47 tag for the AshlarUI components inside (dates, numbers, reading direction). Defaults
+   * to the URL's locale when `ashlar({ i18n })` is set; otherwise inherits an outer provider.
+   */
+  locale?: string;
+  /**
+   * Built-in words of the AshlarUI components inside, such as AshlarUI's `ja` or `zhHant`
+   * locale files, or only the keys to change. Merged over an outer LocaleProvider's.
+   */
+  messages?: UiMessagesInput;
 };
 
 /**
@@ -84,34 +101,43 @@ export type DocsShellProps = {
  */
 export function DocsShell(props: ParentProps & DocsShellProps) {
   const centered = config.layout === "centered";
+  const urlLocale = useLocale();
+  const locale = () => props.locale ?? (i18n ? urlLocale() : undefined);
   return (
-    <DocsLabelsContext value={() => props.labels}>
-      <div data-docs-layout={config.layout} class="min-h-svh bg-background">
-        <SiteHeader />
-        <div
-          class={
-            centered
-              ? "relative mx-auto flex min-h-[calc(100svh-3.5rem)] w-full max-w-(--docs-frame) lg:border-x lg:border-border"
-              : "flex"
-          }
-        >
-          <Show when={centered}>
-            <span aria-hidden="true" class={`${corner} -start-[4px]`} />
-            <span aria-hidden="true" class={`${corner} -end-[4px]`} />
-          </Show>
-          <Sidebar>{props.sidebar}</Sidebar>
-          <main data-docs-main class="min-w-0 flex-1 bg-background">
-            {props.children}
-          </main>
+    <LocaleProvider locale={locale()} messages={props.messages}>
+      <DocsLabelsContext value={() => props.labels}>
+        <div data-docs-layout={config.layout} class="min-h-svh bg-background">
+          <SiteHeader />
+          <div
+            class={
+              centered
+                ? "relative mx-auto flex min-h-[calc(100svh-3.5rem)] w-full max-w-(--docs-frame) lg:border-x lg:border-border"
+                : "flex"
+            }
+          >
+            <Show when={centered}>
+              <span aria-hidden="true" class={`${corner} -start-[4px]`} />
+              <span aria-hidden="true" class={`${corner} -end-[4px]`} />
+            </Show>
+            <Sidebar>{props.sidebar}</Sidebar>
+            <main data-docs-main class="min-w-0 flex-1 bg-background">
+              {props.children}
+            </main>
+          </div>
         </div>
-      </div>
-    </DocsLabelsContext>
+      </DocsLabelsContext>
+    </LocaleProvider>
   );
 }
 
 export function DocsLayout(props: ParentProps & DocsShellProps) {
   return (
-    <DocsShell sidebar={props.sidebar} labels={props.labels}>
+    <DocsShell
+      sidebar={props.sidebar}
+      labels={props.labels}
+      locale={props.locale}
+      messages={props.messages}
+    >
       <DocsArticle>{props.children}</DocsArticle>
     </DocsShell>
   );

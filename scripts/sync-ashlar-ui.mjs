@@ -33,6 +33,10 @@ const ENTRIES = [
   "components/drawer.tsx",
   "components/floating-outline.tsx",
   "components/kbd.tsx",
+  // Translations of the components' built-in words, re-exported for DocsLayout `messages`.
+  "components/locales/ja.ts",
+  "components/locales/zh-hans.ts",
+  "components/locales/zh-hant.ts",
   "components/loading/classic-v2.tsx",
   "components/menu.tsx",
   "components/outline.tsx",

@@ -4,7 +4,7 @@ import { cva } from "class-variance-authority";
 import { SearchIcon } from "../icons";
 import { cn } from "../lib/utils";
 import { Kbd } from "./kbd";
-import { useLocale } from "./locale-provider";
+import { useLabels } from "./locale-provider";
 import { WithTooltip } from "./tooltip";
 
 /*
@@ -26,9 +26,9 @@ export type SearchButtonProps = Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>
 
 /** Opens search; the application owns its dialog and keyboard shortcut. */
 export function SearchButton(props: SearchButtonProps) {
-  const locale = useLocale();
+  const labels = useLabels("searchButton");
   const rest = omit(props, "class", "label", "shortcut", "tooltip");
-  const name = () => props.label ?? locale.labels.searchPlaceholder;
+  const name = () => props.label ?? labels().searchPlaceholder;
   const shortcut = createMemo(() => ("shortcut" in props ? props.shortcut : "⌘K"));
   return (
     <WithTooltip tip={props.tooltip} type="button" data-slot="search-button" aria-label={name()} class={cn(searchButtonVariants(), props.class)} {...rest}>

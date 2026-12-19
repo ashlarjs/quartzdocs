@@ -4,6 +4,7 @@ import { For, Show, createContext, omit, useContext } from "solid-js";
 import { CheckIcon, ChevronRightIcon } from "../icons";
 import { PopupGlide } from "../lib/glide";
 import { createOverlayState } from "../lib/presence";
+import { HoverOpenContext, createHoverOpen, useHoverPopup, withHoverTrigger, type HoverOpenProps } from "../lib/hover-open";
 import { popupMotion } from "../lib/motion";
 import { cn, type KobalteAttrs } from "../lib/utils";
 
@@ -22,9 +23,9 @@ export type MenuProps = {
   /** Gap between trigger and menu in px. Default 6. */
   sideOffset?: number;
   alignOffset?: number;
-  /** Block the page while open. Default true. */
+  /** Block the page while open. Default true, or false with `openOnHover` (the pointer must reach the trigger to leave). */
   modal?: boolean;
-};
+} & HoverOpenProps;
 
 function placementOf(side: Side = "bottom", align: Align = "start") {
   return (align === "center" ? side : `${side}-${align}`) as "bottom";
@@ -33,23 +34,26 @@ function placementOf(side: Side = "bottom", align: Align = "start") {
 /** A menu of actions or choices behind a trigger. */
 export function Menu(props: MenuProps) {
   const state = createOverlayState(props);
+  const hover = createHoverOpen(props, state.open, state.setOpen);
   return (
-    <KMenu
-      open={state.open()}
-      onOpenChange={state.setOpen}
-      forceMount={state.forceMount()}
-      placement={placementOf(props.side, props.align)}
-      gutter={props.sideOffset ?? 6}
-      shift={props.alignOffset ?? 0}
-      overflowPadding={8}
-      modal={props.modal ?? true}
-    >
-      {props.children}
-    </KMenu>
+    <HoverOpenContext value={hover}>
+      <KMenu
+        open={state.open()}
+        onOpenChange={hover.setOpen}
+        forceMount={state.forceMount()}
+        placement={placementOf(props.side, props.align)}
+        gutter={props.sideOffset ?? 6}
+        shift={props.alignOffset ?? 0}
+        overflowPadding={8}
+        modal={props.modal ?? !props.openOnHover}
+      >
+        {props.children}
+      </KMenu>
+    </HoverOpenContext>
   );
 }
 
-export const MenuTrigger = KMenu.Trigger;
+export const MenuTrigger = withHoverTrigger(KMenu.Trigger);
 
 /** Shared by Menu and ContextMenu popups. */
 const menuSurface =
@@ -70,10 +74,19 @@ export type MenuContentProps = KobalteAttrs<JSX.HTMLAttributes<HTMLDivElement>> 
 };
 
 export function MenuContent(props: MenuContentProps) {
-  const rest = omit(props, "class", "children");
+  const rest = omit(props, "class", "children", "onPointerEnter", "onPointerLeave", "onCloseAutoFocus", "onFocusOut");
+  const hover = useHoverPopup(props);
   return (
     <KMenu.Portal>
-      <KMenu.Content data-slot="menu-content" class={cn(menuSurface, "data-closed:pointer-events-none", props.class)} {...rest}>
+      <KMenu.Content
+        data-slot="menu-content"
+        class={cn(menuSurface, "data-closed:pointer-events-none", props.class)}
+        onPointerEnter={hover.onPointerEnter}
+        onPointerLeave={hover.onPointerLeave}
+        onCloseAutoFocus={hover.onCloseAutoFocus}
+        onFocusOut={hover.onFocusOut}
+        {...rest}
+      >
         <MenuGlide />
         {props.children}
       </KMenu.Content>
@@ -230,10 +243,11 @@ export function MenuSubTrigger(props: KobalteAttrs<JSX.HTMLAttributes<HTMLDivEle
 }
 
 export function MenuSubContent(props: KobalteAttrs<JSX.HTMLAttributes<HTMLDivElement>>) {
-  const rest = omit(props, "class", "children");
+  const rest = omit(props, "class", "children", "onPointerEnter", "onPointerLeave");
+  const hover = useHoverPopup(props);
   return (
     <KMenu.Portal>
-      <KMenu.SubContent data-slot="menu-sub-content" class={cn(menuPopupClass, props.class)} {...rest}>
+      <KMenu.SubContent data-slot="menu-sub-content" class={cn(menuPopupClass, props.class)} onPointerEnter={hover.onPointerEnter} onPointerLeave={hover.onPointerLeave} {...rest}>
         <MenuGlide />
         {props.children}
       </KMenu.SubContent>

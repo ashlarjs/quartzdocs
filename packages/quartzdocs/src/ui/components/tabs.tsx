@@ -2,6 +2,7 @@ import { Tabs as KTabs, useTabsContext } from "@kobalte/core/tabs";
 import type { JSX } from "@solidjs/web";
 import { createContext, createEffect, createSignal, omit, onSettled, Show, untrack, useContext } from "solid-js";
 import { cva, type VariantProps } from "class-variance-authority";
+import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
 import { cn, type KobalteAttrs } from "../lib/utils";
 import { createIndicatorMotion, SPRING_TABS, syncIndicatorClips } from "../lib/motion";
 
@@ -29,8 +30,8 @@ export const tabsListVariants = cva(
   {
     variants: {
       variant: {
-        default: "gap-0.5 rounded-full bg-secondary/80 p-1",
-        pill: "gap-0.5 rounded-full bg-secondary/80 p-1",
+        default: "gap-0.5 rounded-full bg-well p-1 dark:bg-fill-hover",
+        pill: "gap-0.5 rounded-full bg-well p-1 dark:bg-fill-hover",
         underline:
           "gap-1 shadow-[inset_0_-1px_0_var(--border)] data-[orientation=vertical]:gap-0.5 data-[orientation=vertical]:shadow-[inset_1px_0_0_var(--border)]",
         ghost: "gap-0.5",
@@ -97,7 +98,10 @@ const SELECTED_FALLBACK: Record<TabsVariant, string> = {
   ghost: "data-selected:bg-fill-active data-selected:text-foreground",
   default: "data-selected:bg-foreground data-selected:text-background",
   pill: "data-selected:bg-foreground data-selected:text-background",
-  underline: "data-selected:shadow-[inset_0_-2px_0_var(--foreground)] data-[orientation=vertical]:data-selected:shadow-[inset_2px_0_0_var(--foreground)]",
+  // A flat bar like the indicator's, not an inset shadow: a shadow follows the tab's rounded corners
+  // and curls up at both ends.
+  underline:
+    "data-selected:after:pointer-events-none data-selected:after:absolute data-selected:after:rounded-full data-selected:after:bg-foreground data-[orientation=horizontal]:data-selected:after:inset-x-0 data-[orientation=horizontal]:data-selected:after:bottom-0 data-[orientation=horizontal]:data-selected:after:h-0.5 data-[orientation=vertical]:data-selected:after:inset-y-0 data-[orientation=vertical]:data-selected:after:start-0 data-[orientation=vertical]:data-selected:after:w-0.5",
 };
 
 const INDICATOR: Record<TabsVariant, string> = {
@@ -235,9 +239,14 @@ function TabsIndicator(props: { variant: TabsVariant; onPlaced: () => void }) {
       : { x: box.x, y: box.y + box.height - 2, width: box.width, height: 2 };
   }
 
-  /** The effect passes the tab it tracked; layout callbacks read the current one untracked. */
+  /**
+   * The effect passes the tab it tracked; layout callbacks read the current one untracked. When the
+   * tabs are rebuilt (a list whose items change), that element can be a detached old one measuring
+   * 0×0, which hid the bar: fall back to the selected tab in the list.
+   */
   function place(animated: boolean, tab = untrack(ctx.selectedTab)) {
     if (!el) return;
+    if (!tab?.isConnected) tab = el.parentElement?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]') ?? undefined;
     move(el, tab ? target(tab) : null, animated);
     if (tab && tab.offsetWidth > 0 && tab.offsetHeight > 0) props.onPlaced();
   }
@@ -247,11 +256,21 @@ function TabsIndicator(props: { variant: TabsVariant; onPlaced: () => void }) {
     // Layout shifts (fonts, container width) snap; only selection changes glide.
     const ro = new ResizeObserver(() => place(false));
     const list = el.parentElement;
+    const observeTabs = () => list?.querySelectorAll('[role="tab"]').forEach((t) => ro.observe(t));
+    // Tabs added or rebuilt later need observing too, and the bar re-placing under the new element.
+    const mo = new MutationObserver(() => {
+      observeTabs();
+      place(false);
+    });
     if (list) {
       ro.observe(list);
-      for (const t of list.querySelectorAll('[role="tab"]')) ro.observe(t);
+      observeTabs();
+      mo.observe(list, { childList: true });
     }
-    return () => ro.disconnect();
+    return () => {
+      ro.disconnect();
+      mo.disconnect();
+    };
   });
 
   createEffect(
@@ -277,7 +296,7 @@ function TabsIndicator(props: { variant: TabsVariant; onPlaced: () => void }) {
 export type TabsTabProps = KobalteAttrs<Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, "type">> & {
   value: string;
   disabled?: boolean;
-  /** Square tab holding a single icon. Give it an `aria-label`. */
+  /** Square tab holding a single icon. Give it an `aria-label`: it names the tab and shows as its tooltip. */
   iconOnly?: boolean;
 };
 
@@ -303,8 +322,12 @@ export function TabsTab(props: TabsTabProps) {
     mirror();
   });
 
+  // An icon-only tab names itself in a tooltip as well as to screen readers.
+  const hint = () => (props.iconOnly ? (props["aria-label"] as string | undefined) : undefined);
   return (
-    <KTabs.Trigger
+    <Tooltip disabled={!hint()}>
+    <TooltipTrigger
+      as={KTabs.Trigger}
       ref={trigger}
       data-slot="tabs-tab"
       data-size={list.size}
@@ -326,7 +349,9 @@ export function TabsTab(props: TabsTabProps) {
           style={{ gap: "inherit", padding: "inherit", "clip-path": "inset(0 100% 0 0)" }}
         />
       </Show>
-    </KTabs.Trigger>
+    </TooltipTrigger>
+    <TooltipContent>{hint()}</TooltipContent>
+    </Tooltip>
   );
 }
 

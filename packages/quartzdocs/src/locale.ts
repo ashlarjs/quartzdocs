@@ -24,7 +24,13 @@ export function useHref(): (href: string) => string {
       : href;
 }
 
-/** The words Quartzdocs shows around the docs. Give the ones for the current locale. */
+/**
+ * The words Quartzdocs itself shows around the docs. Give the current locale's through
+ * `DocsLayout labels`; anything left out stays English.
+ *
+ * The AshlarUI components inside (breadcrumb, outline, search, drawer) take their words and
+ * formatting locale from AshlarUI's LocaleProvider instead: see `DocsLayout locale` and `messages`.
+ */
 export type DocsLabels = {
   onThisPage: string;
   previous: string;

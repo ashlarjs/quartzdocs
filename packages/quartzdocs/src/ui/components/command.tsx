@@ -7,6 +7,8 @@ import { SearchIcon } from "../icons";
 import { createOverlayState } from "../lib/presence";
 import { backdropMotion, createIndicatorMotion, paletteMotion } from "../lib/motion";
 import { cn, composing } from "../lib/utils";
+import { VirtualItems, mergeEntries, type VirtualSource } from "../lib/virtual-items";
+import { useLabels } from "./locale-provider";
 
 /*
  * A searchable list of actions: inline (a picker inside a popover or a panel) or in a dialog
@@ -44,6 +46,10 @@ type CommandContextValue = {
   count: Accessor<number>;
   listId: string;
   palette: Accessor<boolean>;
+  /** A CommandVirtualItems block joins the keyboard order; returns the unregister. */
+  registerSource: (source: VirtualSource) => () => void;
+  /** Re-reads the items (a virtual block's values changed). */
+  refresh: () => void;
 };
 
 const CommandContext = createContext<CommandContextValue>();
@@ -87,13 +93,15 @@ export function Command(props: CommandProps) {
   const listId = createUniqueId();
   let root!: HTMLDivElement;
 
-  const items = () => Array.from(root?.querySelectorAll<HTMLElement>(itemSelector) ?? []);
+  // Virtual blocks render only the rows in view, so they report their full order themselves.
+  const sources = new Set<VirtualSource>();
+  const items = () => mergeEntries(Array.from(root?.querySelectorAll<HTMLElement>(itemSelector) ?? []), valueOf, sources);
 
   // Keep the highlight on a visible item and count what is shown.
   const sync = () => {
     const list = items();
     setCount(list.length);
-    if (!list.some((el) => valueOf(el) === active())) setActive(list[0] ? valueOf(list[0]) : null);
+    if (!list.some((e) => e.value === active())) setActive(list[0] ? list[0].value : null);
   };
   onSettled(() => {
     sync();
@@ -110,7 +118,7 @@ export function Command(props: CommandProps) {
     mounted = true;
     queueMicrotask(() => {
       const first = items()[0];
-      setActive(first ? valueOf(first) : null);
+      setActive(first ? first.value : null);
       if (scroll) root?.querySelector("[data-slot=command-list]")?.scrollTo({ top: 0 });
     });
   });
@@ -118,13 +126,16 @@ export function Command(props: CommandProps) {
   const move = (step: number | "first" | "last") => {
     const list = items();
     if (!list.length) return;
-    const at = list.findIndex((el) => valueOf(el) === active());
+    const at = list.findIndex((e) => e.value === active());
     let next = step === "first" ? 0 : step === "last" ? list.length - 1 : at + step;
     if (props.loop) next = (next + list.length) % list.length;
     next = Math.max(0, Math.min(list.length - 1, next));
-    setActive(valueOf(list[next]));
-    list[next].scrollIntoView({ block: "nearest" });
+    const entry = list[next];
+    setActive(entry.value);
+    if (entry.el) entry.el.scrollIntoView({ block: "nearest" });
+    else sourceOf(entry.value)?.reveal(entry.value);
   };
+  const sourceOf = (value: string) => [...sources].find((s) => s.values().includes(value));
 
   const ctx: CommandContextValue = {
     search,
@@ -136,6 +147,15 @@ export function Command(props: CommandProps) {
     count,
     listId,
     palette: () => props.size === "palette",
+    registerSource: (source) => {
+      sources.add(source);
+      sync();
+      return () => {
+        sources.delete(source);
+        sync();
+      };
+    },
+    refresh: () => sync(),
   };
 
   return (
@@ -161,10 +181,11 @@ export function Command(props: CommandProps) {
             e.preventDefault();
             move("last");
           } else if (e.key === "Enter") {
-            const el = items().find((x) => valueOf(x) === active());
-            if (el) {
+            const entry = items().find((x) => x.value === active());
+            if (entry) {
               e.preventDefault();
-              el.click();
+              if (entry.el) entry.el.click();
+              else sourceOf(entry.value)?.select(entry.value);
             }
           }
         }}
@@ -374,6 +395,50 @@ export function CommandItem(props: CommandItemProps) {
   );
 }
 
+export type CommandVirtualItemsProps<T> = {
+  /** Every item; only the rows in view render. */
+  items: readonly T[];
+  /** The row's value (its identity and search text), the same `value` its CommandItem gets. */
+  value: (item: T) => string;
+  /** Extra words that match an item. */
+  keywords?: (item: T) => string[];
+  /** Renders one row; return a `CommandItem` with the same `value`. */
+  children: (item: T) => JSX.Element;
+  /** Row height before measuring. Default 32. */
+  estimateSize?: number;
+  class?: string;
+};
+
+/**
+ * Thousands of rows in a Command: only the ones in view render. Filtering runs on the data with
+ * the Command's filter, and the arrow keys, Home/End and Enter reach rows that are not rendered.
+ *
+ *   <CommandVirtualItems items={files} value={(f) => f.path}>
+ *     {(f) => <CommandItem value={f.path} onSelect={open}>{f.path}</CommandItem>}
+ *   </CommandVirtualItems>
+ */
+export function CommandVirtualItems<T>(props: CommandVirtualItemsProps<T>) {
+  const cmd = useCommand();
+  const shown = () => {
+    const q = cmd.search();
+    if (!cmd.shouldFilter() || !q) return props.items;
+    return props.items.filter((item) => cmd.filter(props.value(item), q, props.keywords?.(item)) > 0);
+  };
+  return (
+    <VirtualItems
+      items={shown()}
+      value={props.value}
+      estimateSize={props.estimateSize ?? 32}
+      register={cmd.registerSource}
+      onValuesChange={cmd.refresh}
+      rowSelector={(v) => `[data-slot=command-item][data-value="${v}"]`}
+      class={props.class}
+    >
+      {props.children}
+    </VirtualItems>
+  );
+}
+
 export function CommandShortcut(props: JSX.HTMLAttributes<HTMLSpanElement>) {
   const rest = omit(props, "class");
   return <span data-slot="command-shortcut" class={cn("ms-auto ps-4 text-ui-xs tracking-widest text-muted-foreground/72", props.class)} {...rest} />;
@@ -417,6 +482,7 @@ export type CommandDialogProps = {
 
 /** The same Command in a centred dialog, for a ⌘K palette. Opening it focuses the input. */
 export function CommandDialog(props: CommandDialogProps) {
+  const labels = useLabels("command");
   // Often opened by a shortcut or a plain button rather than a Trigger part, which the
   // primitive would return focus to; so remember what had focus and return there.
   let returnTo: HTMLElement | null = null;
@@ -476,7 +542,7 @@ export function CommandDialog(props: CommandDialogProps) {
             props.class,
           )}
         >
-          <KDialog.Title class="sr-only">{props.title ?? "Command palette"}</KDialog.Title>
+          <KDialog.Title class="sr-only">{props.title ?? labels().title}</KDialog.Title>
           <Command size={props.size} {...props.commandProps}>
             {props.children}
           </Command>

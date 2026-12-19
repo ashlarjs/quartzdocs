@@ -2,7 +2,7 @@ import type { JSX } from "@solidjs/web";
 import { createEffect, createMemo, createSignal, createUniqueId, For, omit, onSettled } from "solid-js";
 import { cn } from "../lib/utils";
 import { reducedMotion } from "../lib/motion";
-import { useLocale } from "./locale-provider";
+import { useLabels } from "./locale-provider";
 import { createHeadingState, keepInView, OutlineList, type OutlineItem, type OutlineTrack, type OutlineVariant } from "./outline";
 
 /*
@@ -63,7 +63,7 @@ const PANEL_GUTTER = 8;
 
 /** Rail of lines at the screen edge that opens into the page outline. */
 export function FloatingOutline(props: FloatingOutlineProps) {
-  const locale = useLocale();
+  const labels = useLabels("floatingOutline");
   const rest = omit(
     props,
     "items",
@@ -84,7 +84,7 @@ export function FloatingOutline(props: FloatingOutlineProps) {
     "class",
     "style",
   );
-  const title = () => props.title ?? locale.labels.onThisPage;
+  const title = () => props.title ?? labels().onThisPage;
   const side = () => props.side ?? "end";
   const press = () => (props.openOn ?? "hover") === "press";
   const ids = createMemo(() => props.items.map((i) => i.id));

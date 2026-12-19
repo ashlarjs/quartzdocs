@@ -4,6 +4,7 @@ import { Show, omit } from "solid-js";
 import { XIcon } from "../icons";
 import { drawerMotion, drawerScrimClass, type Polymorphic } from "../lib/drawer-motion";
 import { cn } from "../lib/utils";
+import { useLabels } from "./locale-provider";
 
 export type DrawerSide = "left" | "right" | "top" | "bottom";
 
@@ -81,6 +82,7 @@ export type DrawerContentProps = JSX.HTMLAttributes<HTMLDivElement> & {
  * its shadow is left showing; the gutter travels with it, so the panel never touches the edge.
  */
 export function DrawerContent(props: DrawerContentProps) {
+  const labels = useLabels("drawer");
   const rest = omit(props, "class", "children", "showClose", "closeLabel");
   return (
     <D.Portal>
@@ -110,7 +112,7 @@ export function DrawerContent(props: DrawerContentProps) {
           <Show when={props.showClose !== false}>
             <D.Close
               data-slot="drawer-close"
-              aria-label={props.closeLabel ?? "Close"}
+              aria-label={props.closeLabel ?? labels().close}
               class="absolute end-4 top-4 inline-flex size-8 cursor-pointer items-center justify-center rounded-control text-muted-foreground transition-colors duration-instant outline-none hover:bg-fill-hover hover:text-foreground focus-key:focus-border"
             >
               <XIcon size={16} />

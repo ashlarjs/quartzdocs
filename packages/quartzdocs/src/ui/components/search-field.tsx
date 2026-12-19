@@ -3,9 +3,9 @@ import { Show, createSignal, omit } from "solid-js";
 import { cva } from "class-variance-authority";
 import { useControlSize, type ControlSize } from "../core/control-size";
 import { SearchIcon, XIcon } from "../icons";
-import { cn } from "../lib/utils";
+import { cn, composing } from "../lib/utils";
 import { useFieldControl } from "./field";
-import { useLocale } from "./locale-provider";
+import { useLabels } from "./locale-provider";
 import { Spinner } from "./spinner";
 
 /*
@@ -46,7 +46,7 @@ export type SearchFieldProps = Omit<JSX.InputHTMLAttributes<HTMLInputElement>, "
 };
 
 export function SearchField(props: SearchFieldProps) {
-  const locale = useLocale();
+  const labels = useLabels("searchField");
   const field = useFieldControl();
   const size = useControlSize<ControlSize>(() => props.size);
   const [own, setOwn] = createSignal(props.defaultValue ?? "");
@@ -69,7 +69,7 @@ export function SearchField(props: SearchFieldProps) {
         aria-describedby={field["aria-describedby"]}
         aria-invalid={field["aria-invalid"]}
         aria-busy={props.loading ? "true" : undefined}
-        placeholder={props.placeholder ?? locale.labels.searchPlaceholder}
+        placeholder={props.placeholder ?? labels().searchPlaceholder}
         autocomplete="off"
         spellcheck={false}
         class={cn(
@@ -77,8 +77,11 @@ export function SearchField(props: SearchFieldProps) {
           props.inputClass,
         )}
         value={value()}
-        onInput={(e) => set(e.currentTarget.value)}
+        // Mid-composition the text isn't final: report it once the IME commits.
+        onInput={(e) => !composing(e) && set(e.currentTarget.value)}
+        onCompositionEnd={(e) => set(e.currentTarget.value)}
         onKeyDown={(e) => {
+          if (composing(e)) return;
           if (e.key === "Escape" && value()) {
             e.preventDefault();
             e.stopPropagation();
@@ -97,7 +100,7 @@ export function SearchField(props: SearchFieldProps) {
             <button
               type="button"
               tabindex={-1}
-              aria-label={locale.labels.clearSearch}
+              aria-label={labels().clearSearch}
               class={cn("grid shrink-0 cursor-pointer place-items-center rounded-control-sm text-muted-foreground hover:bg-secondary hover:text-foreground [&_svg]:size-3.5", btn())}
               onClick={() => {
                 set("");

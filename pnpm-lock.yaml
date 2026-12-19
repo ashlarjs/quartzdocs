@@ -247,9 +247,15 @@ importers:
       '@sinhong2011/solid-drawer':
         specifier: ^0.1.4
         version: 0.1.4(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5)
+      '@solid-primitives/i18n':
+        specifier: ^3.0.1
+        version: 3.0.1(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5)
       '@tailwindcss/vite':
         specifier: ^4.1.0
         version: 4.3.5(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@22.20.8)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))
+      '@tanstack/virtual-core':
+        specifier: ^3.19.17
+        version: 3.22.1
       ashlarjs:
         specifier: ^0.1.0
         version: 0.1.0(@solidjs/meta@2.0.0(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5))(@solidjs/router@2.0.1(@solidjs/web@2.0.5(solid-js@2.0.5))(filesystem-routing@0.5.0(@types/node@22.20.8)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))(solid-js@2.0.5))(@solidjs/vite-plugin@3.0.1(@solidjs/web@2.0.5(solid-js@2.0.5))(@types/node@22.20.8)(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@22.20.8)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))(jiti@2.7.0)(solid-js@2.0.5)(typescript@7.0.2)(yaml@2.9.1))(@solidjs/web@2.0.5(solid-js@2.0.5))(filesystem-routing@0.5.0(@types/node@22.20.8)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))(rollup@4.71.0)(solid-js@2.0.5)(vite-plus@1.10.0(@types/node@22.20.8)(@vitest/ui@5.1.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))
@@ -1309,6 +1315,9 @@ packages:
     resolution: {integrity: sha512-BCNiY0a1ZjdOHVqw7kyb7U72BwfMF3dfUuN+tQsLWky/J5JOI/r7abibglXfygrZhVO/3u3V+E25kkKTeMkXaQ==}
     peerDependencies:
       vite: ^5.2.0 || ^6 || ^7 || ^8
+
+  '@tanstack/virtual-core@3.22.1':
+    resolution: {integrity: sha512-2J0eSn/KcSCY9uhKQ9FjCKX3itD2U3rHDbI1cJt6c+0VmQI8Al1urfRsUsRlSS7KuFB4iKNdxg870nazEGUW8A==}
 
   '@testing-library/dom@10.4.2':
     resolution: {integrity: sha512-yzr2S9HyAIdhz2/6qHgbs665Q7PKVcDF05vsOlHPxG1mo36gKVesdYVeDLnXgfjJ03CrKRk08knc6+E/9m8v2Q==}
@@ -3544,6 +3553,8 @@ snapshots:
       '@tailwindcss/oxide': 4.3.5
       tailwindcss: 4.3.5
       vite: '@voidzero-dev/vite-plus-core@8.4.2000(@types/node@22.20.8)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1)'
+
+  '@tanstack/virtual-core@3.22.1': {}
 
   '@testing-library/dom@10.4.2':
     dependencies:
