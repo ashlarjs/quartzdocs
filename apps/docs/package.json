@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vp dev",
-    "build": "ashlar build",
+    "build": "quartzdocs build",
     "preview": "vp preview",
     "check": "vp check",
     "typecheck": "tsc --noEmit -p .",
