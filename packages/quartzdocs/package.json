@@ -74,7 +74,7 @@
     "@solid-primitives/i18n": "^3.0.1",
     "@tailwindcss/vite": "^4.1.0",
     "@tanstack/virtual-core": "^3.19.17",
-    "ashlarjs": "^0.1.0",
+    "ashlarjs": "^0.2.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "motion": "14.13.0",
