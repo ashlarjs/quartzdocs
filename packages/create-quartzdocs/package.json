@@ -1,6 +1,6 @@
 {
   "name": "create-quartzdocs",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "Create a Quartzdocs documentation site on AshlarJS and Solid 2",
   "bugs": "https://github.com/ashlarjs/quartzdocs/issues",
   "license": "MIT",
