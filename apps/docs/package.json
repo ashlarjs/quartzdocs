@@ -15,7 +15,7 @@
     "@solidjs/meta": "^2.0.0",
     "@solidjs/router": "2.0.1",
     "@solidjs/web": "^2.0.5",
-    "ashlarjs": "^0.1.0",
+    "ashlarjs": "^0.2.0",
     "quartzdocs": "workspace:*",
     "solid-js": "^2.0.5"
   },
